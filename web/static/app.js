@@ -11462,7 +11462,11 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       onConfirm: async () => {
         try {
           await api.deleteApp(name);
-          navigate("#/applications");
+          if (location.hash === "#/applications" || location.hash === "" || location.hash === "#/") {
+            renderApplications();
+          } else {
+            navigate("#/applications");
+          }
         } catch (e) {
           toast(`Failed to delete application: ${e.message}`, "error");
         }

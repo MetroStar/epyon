@@ -135,6 +135,7 @@ def build_rows(
 
     def schedule(row: dict, key: str, sev: str) -> dict:
         row["Item Key"] = key
+        row["Detected On"] = detected.strftime("%Y-%m-%d")
         row["Default Due Date"] = due(sev)
         manual = overrides.get(key)
         row["Scheduled Completion Date"] = manual or row["Default Due Date"]
@@ -192,9 +193,56 @@ def number_rows(rows: list[dict]) -> list[dict]:
     return rows
 
 
+def reconcile(app: str, rows: list[dict], sla_days: dict[str, int], today: str | None = None,
+              stig_included: bool = True, cve_included: bool = True) -> list[dict]:
+    """Carry POA&M items forward across scans.
+
+    Items still present keep their POA&M ID and first-detected date (so SLA due dates don't
+    reset each scan). Ledger items no longer detected are returned as "Completed" rows.
+    A source with no scan this run (stig/cve) is left untouched rather than closed."""
+    today = today or datetime.utcnow().strftime("%Y-%m-%d")
+    sla = {**SLA_DAYS, **(sla_days or {})}
+    key = app_key(app)
+    with _lock:
+        data = _read()
+        led = data.setdefault("ledger", {}).setdefault(key, {"next": 1, "items": {}})
+        items = led["items"]
+        seen = set()
+        for r in rows:
+            k = r["Item Key"]
+            seen.add(k)
+            it = items.get(k)
+            if not it or it.get("closed"):
+                it = {"id": it["id"] if it else f"POAM-{led['next']:04d}", "first_detected": r.get("Detected On") or today}
+                if not items.get(k):
+                    led["next"] += 1
+                items[k] = it
+            sev = r["Raw Severity"].lower()
+            first = datetime.strptime(it["first_detected"], "%Y-%m-%d")
+            r["POA&M ID"] = it["id"]
+            r["First Detected"] = it["first_detected"]
+            r["Default Due Date"] = (first + timedelta(days=sla[sev])).strftime("%Y-%m-%d")
+            if r["Due Date Basis"] != "Manual":
+                r["Scheduled Completion Date"] = r["Default Due Date"]
+            it["row"] = {c: r.get(c, "") for c in COLUMNS}
+        completed: list[dict] = []
+        for k, it in items.items():
+            if k in seen or "row" not in it:
+                continue
+            is_stig = k.startswith("stig:")
+            if (is_stig and not stig_included) or (not is_stig and not cve_included):
+                continue
+            it.setdefault("closed", today)
+            completed.append({**it["row"], "Item Key": k, "POA&M ID": it["id"], "Status": "Completed",
+                              "Comments": f"Resolved: no longer detected as of {it['closed']}. " + it["row"].get("Comments", "")})
+        _write(data)
+    return completed
+
+
 def summarize(rows: list[dict], today: str | None = None) -> dict:
     """Roll-up counts for one application's POA&M rows."""
     today = today or datetime.utcnow().strftime("%Y-%m-%d")
+    rows = [r for r in rows if r.get("Status") != "Completed"]
     dates = [r["Scheduled Completion Date"] for r in rows]
     sev = {k: 0 for k in ("Critical", "High", "Medium", "Low")}
     for r in rows:

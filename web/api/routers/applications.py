@@ -129,7 +129,7 @@ def delete_application(name: str, request: Request, response: Response):
     name = _require_app_name(name)
     api_main._audit(request, "delete_application", f"app={name}")
     scan_dirs = [
-        d for d in parsers.find_scan_dirs(api_main.EPYON_ROOT, days=35)
+        d for d in parsers.find_scan_dirs(api_main.EPYON_ROOT)
         if parsers.parse_dir_name(d.name)["target"] == name
     ]
     deleted = []
@@ -140,10 +140,14 @@ def delete_application(name: str, request: Request, response: Response):
             raise HTTPException(403, "Access denied")
         shutil.rmtree(d)
         deleted.append(d.name)
+        api_main._scan_db_conn.execute("DELETE FROM scan_archives WHERE scan_id = ?", (d.name,))
+        api_main._scan_db_conn.execute("DELETE FROM scans WHERE scan_id = ?", (d.name,))
+    api_main._scan_db_conn.commit()
     hidden = api_main._load_hidden_apps()
     if name in hidden:
         hidden.discard(name)
         _save_hidden_apps(hidden)
+    api_main._invalidate_scan_cache(reason="delete_scan", scan_id=name)
     return {"deleted": deleted}
 
 

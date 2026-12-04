@@ -77,7 +77,11 @@ export async function deleteApplication(name) {
     onConfirm:    async () => {
       try {
         await api.deleteApp(name);
-        navigate('#/applications');
+        if (location.hash === '#/applications' || location.hash === '' || location.hash === '#/') {
+          renderApplications();
+        } else {
+          navigate('#/applications');
+        }
       } catch (e) {
         toast(`Failed to delete application: ${e.message}`, 'error');
       }

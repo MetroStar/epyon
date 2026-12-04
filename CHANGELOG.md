@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - POA&M items now persist across scans (like STIGs): existing items keep their POA&M ID and first-detected date so SLA due dates no longer reset each scan, and items no longer detected are listed as `Completed`.
 
+### Fixed
+- Deleting an application now removes all of its scans (not only the last 35 days), clears its database rows and caches, and refreshes the Applications list immediately.
+
 ## [3.88.1] - 2026-11-25
 
 ### Fixed

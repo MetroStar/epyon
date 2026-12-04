@@ -64,6 +64,11 @@ def _app_poam(name: str) -> tuple[list[dict], dict, list[str]]:
     """Rows, sources and notes for an application's POA&M."""
     stig, vuln = _latest_poam_scans(name)
     rows = _poam_rows(name, stig["scan_id"] if stig else "", vuln["scan_id"] if vuln else "")
+    done = poam.reconcile(name, rows, poam.get_sla_days(), stig_included=bool(stig), cve_included=bool(vuln))
+    order = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+    rows.sort(key=lambda r: (order[r["Raw Severity"]], r["POA&M ID"]))
+    done.sort(key=lambda r: r["POA&M ID"])
+    rows += done
     notes = []
     if not vuln:
         notes.append("No full or nightly scan yet, so CVEs are not included. Run a full scan to add them.")

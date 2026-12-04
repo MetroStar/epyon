@@ -189,3 +189,26 @@ def test_poam_uses_latest_full_scan_not_a_newer_quick_scan(tmp_path, monkeypatch
     d = client.get("/api/applications/myapp/poam?preview=true").json()
     assert d["rows"] == [] and d["sources"]["vuln"] is None
     assert "No full or nightly scan" in d["notes"][0]
+
+
+def test_poam_reconcile_carries_items_forward_and_completes_resolved(tmp_path, monkeypatch):
+    from web.api import poam
+
+    monkeypatch.setattr(poam, "_CONFIG_FILE", tmp_path / "poam-config.json")
+    sla = poam.SLA_DAYS
+
+    def rows_for(scan_id, vids):
+        f = {"critical_findings": [{"tool": "Grype", "vulnerability_id": v, "package_name": "p"} for v in vids]}
+        return poam.build_rows(scan_id, [], f)
+
+    first = rows_for("app_2026-11-01_10-00-00", ["CVE-1", "CVE-2"])
+    poam.reconcile("app", first, sla, today="2026-11-01")
+    ids = {r["Weakness Identifier"]: r["POA&M ID"] for r in first}
+
+    second = rows_for("app_2026-11-20_10-00-00", ["CVE-2", "CVE-3"])
+    done = poam.reconcile("app", second, sla, today="2026-11-20")
+    by = {r["Weakness Identifier"]: r for r in second}
+    assert by["CVE-2"]["POA&M ID"] == ids["CVE-2"]
+    assert by["CVE-2"]["Scheduled Completion Date"] == "2026-11-08"  # still dated from first detection
+    assert by["CVE-3"]["POA&M ID"] not in ids.values()
+    assert [(r["Weakness Identifier"], r["Status"]) for r in done] == [("CVE-1", "Completed")]

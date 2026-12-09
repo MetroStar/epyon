@@ -100,11 +100,11 @@ COMMIT_SHA=""
 BRANCH=""
 SUBDIR=""
 
-if [[ -n "$TARGET_DIR" ]] && [[ -d "$TARGET_DIR/.git" ]]; then
+if [[ -n "$TARGET_DIR" ]] && [[ "$(git -C "$TARGET_DIR" rev-parse --is-inside-work-tree 2>/dev/null)" == "true" ]]; then
     echo -e "${BLUE}📦 Extracting target repository information...${NC}"
     cd "$TARGET_DIR"
     REPO_URL=$(git config --get remote.origin.url 2>/dev/null || echo "")
-    COMMIT_SHA=$(git rev-parse HEAD 2>/dev/null || echo "")
+    COMMIT_SHA=$(git rev-parse --verify HEAD 2>/dev/null || echo "")
     BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
     cd - > /dev/null
     echo "   Repository: ${REPO_URL:-N/A}"

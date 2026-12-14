@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.91.0] - 2026-12-14
+
+### Changed
+- Scan layers are renumbered 1–26 and grouped by domain: supply chain (1–7), code & secrets (8–12), infrastructure & containers (13–18), cryptography (19), ML/AI (20–25) and compliance (26). The former fractional layers (8.5, 8.6, 11.7, 11.8) now have whole numbers. See `docs/scanning/SCAN_MATRIX.md` for the full old-to-new mapping. Runner execution order is unchanged.
+- The `SKIP_*` / `RUN_*` environment variables are unchanged. Layer numbers change in the Run Scan picker, `--layers` for the self-assessment harness, CI log labels (e.g. `layer-11.5-pip-audit.log` is now `layer-3-pip-audit.log`) and the `layers_requested` scan metadata.
+- New scans record `layer_scheme: 2` in `scan-metadata.json`; scans recorded earlier have their stored `layers_requested` translated to the new numbers when read, so older scans keep displaying correctly.
+
+## [3.90.0] - 2026-12-13
+
+### Added
+- Layer 19 — PQC Readiness (`run-pqc-readiness-scan.sh` / `.py`): cryptographic inventory that flags quantum-vulnerable algorithms (RSA, DH, DSA, ECDH, ECDSA/EdDSA, AES-128) and legacy primitives, detects PQC adoption signals (ML-KEM, ML-DSA, SLH-DSA, hybrid TLS groups, liboqs), and writes a best-effort CycloneDX CBOM plus a markdown report. Runs in `full`/`nightly`; control with `RUN_PQC_READINESS` / `SKIP_PQC_READINESS` / `--skip-tools pqc`.
+- PQC Readiness card in the scan detail view and static dashboard, and a `pqc_readiness` block in `GET /api/scans/{scan_id}`.
+
 ## [3.89.0] - 2026-12-03
 
 ### Added

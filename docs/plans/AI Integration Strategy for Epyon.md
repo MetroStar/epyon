@@ -8,7 +8,7 @@
 
 ## Background
 
-Epyon is a production-grade, 11-layer security orchestration platform with strong end-to-end automation coverage — scanning, dashboards, Jira integration, severity gates, and 90-day trend tracking. It already includes one AI layer: **Garak** (LLM red-team probing, Layer 11).
+Epyon is a production-grade, 11-layer security orchestration platform with strong end-to-end automation coverage — scanning, dashboards, Jira integration, severity gates, and 90-day trend tracking. It already includes one AI layer: **Garak** (LLM red-team probing, Layer 18).
 
 The remaining gaps are not in automation coverage — they are in **intelligence**: moving from *"we have findings"* to *"we understand risk and know what to do."* That is exactly where AI adds the most enterprise value.
 

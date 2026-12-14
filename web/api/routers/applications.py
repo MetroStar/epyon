@@ -159,7 +159,7 @@ def hidden_applications(response: Response):
 
 # Large blocks the Scan History list never renders; the scan detail page loads them on demand.
 _HISTORY_OMIT = frozenset({
-    "suppressed_findings", "inference_security", "network_discovery",
+    "suppressed_findings", "inference_security", "pqc_readiness", "network_discovery",
     "build_evidence", "enrichment", "file_statistics",
 })
 

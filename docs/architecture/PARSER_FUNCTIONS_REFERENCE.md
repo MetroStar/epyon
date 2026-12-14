@@ -358,7 +358,7 @@ Complete reference for all parsing functions in the Epyon security scanner.
 
 ### `parse_pip_audit_dir(scan_dir: Path) -> list[dict]`
 **Location:** [web/api/parsers.py:474](../../web/api/parsers.py#L474)  
-**Layer:** 8.5 - Direct Dependency Scanning
+**Layer:** 3 - Direct Dependency Scanning
 
 **Purpose:** Parses pip-audit direct Python dependency vulnerability scan results. Complements SBOM-based scanners by checking Python dependencies directly against OSV database.
 
@@ -394,7 +394,7 @@ Complete reference for all parsing functions in the Epyon security scanner.
 
 ### `parse_safety_dir(scan_dir: Path) -> list[dict]`
 **Location:** [web/api/parsers.py:520](../../web/api/parsers.py#L520)  
-**Layer:** 11.6 - Python Safety Check
+**Layer:** 4 - Python Safety Check
 
 **Purpose:** Parses Safety Python vulnerability scan results. Complements pip-audit by checking dependencies against Safety's vulnerability database (NVD + PyPI advisories).
 
@@ -898,9 +898,9 @@ Complete reference for all parsing functions in the Epyon security scanner.
     "stig_cklb_url": str,
     
     # Layer-specific data (if present)
-    "picklescan": dict,            # Layer 14
-    "modelcard": dict,             # Layer 15
-    "network_discovery": dict,     # Layer 16
+    "picklescan": dict,            # Layer 20
+    "modelcard": dict,             # Layer 21
+    "network_discovery": dict,     # Layer 17
     "test_coverage": dict,
     "suppressed_findings": list[dict],
     "enrichment": dict

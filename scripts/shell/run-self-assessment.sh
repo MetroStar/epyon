@@ -8,11 +8,11 @@
 # that a normal scan of a real, unlabeled target can't reveal on its own.
 #
 # Usage:
-#   scripts/shell/run-self-assessment.sh [--output PATH] [--keep-scan] [--layers 1,2,7,8]
+#   scripts/shell/run-self-assessment.sh [--output PATH] [--keep-scan] [--layers 1,2,8,15]
 #
 # --layers restricts the run to only the given manifest layer numbers (as
 # they appear in tests/fixtures/self-assessment/expected-findings.json,
-# e.g. "8.5" for the pip-audit layer). Any layer NOT in the list is skipped
+# e.g. "3" for the pip-audit layer). Any layer NOT in the list is skipped
 # in the underlying scan (via --skip-tools) and reported with status
 # "skipped" instead of pass/fail/not_validated. Omit --layers to run
 # everything, matching prior behavior.
@@ -32,14 +32,14 @@ KEEP_SCAN=false
 LAYERS_FILTER=""
 
 # Maps each togglable manifest layer number to the --skip-tools token that
-# disables its underlying scan step in run-target-security-scan.sh. Layer 3
-# (SonarQube) and Layer 20 (ML Runtime, opt-in only) are intentionally
+# disables its underlying scan step in run-target-security-scan.sh. Layer 10
+# (SonarQube) and Layer 24 (ML Runtime, opt-in only) are intentionally
 # excluded — they're never run by this harness regardless of --layers.
 declare -A LAYER_TOOL_TOKEN=(
-    [1]=sbom [2]=trufflehog [4]=clamav [5]=helm [6]=checkov [7]=trivy
-    [8]=grype [9]=xeol [10]=anchore [11]=api [13]=stig [14]=picklescan
-    [15]=modelcard [16]=network [18]=model-provenance [19]=inference-security
-    [21]=compromised-source
+    [1]=sbom [2]=grype [6]=xeol [7]=compromised-source [8]=trufflehog
+    [11]=clamav [13]=checkov [14]=helm [15]=trivy [16]=anchore [17]=network
+    [18]=api [20]=picklescan [21]=modelcard [22]=model-provenance
+    [23]=inference-security [26]=stig
 )
 
 while [[ $# -gt 0 ]]; do
@@ -80,7 +80,7 @@ fi
 
 # Build the --skip-tools list for run-target-security-scan.sh from the
 # (inverse of the) --layers selection, and decide whether to run the direct
-# pip-audit step (Layer 8.5, not wired into run-target-security-scan.sh).
+# pip-audit step (Layer 3, not wired into run-target-security-scan.sh).
 RUN_PIP_AUDIT=true
 RUN_XEOL_IMAGE=true
 EXTRA_SKIP_TOOLS=""
@@ -90,10 +90,10 @@ if [[ -n "$LAYERS_FILTER" ]]; then
     for l in "${SELECTED_LAYERS[@]}"; do
         SELECTED_SET["$(echo "$l" | tr -d '[:space:]')"]=1
     done
-    if [[ -z "${SELECTED_SET[8.5]:-}" ]]; then
+    if [[ -z "${SELECTED_SET[3]:-}" ]]; then
         RUN_PIP_AUDIT=false
     fi
-    if [[ -z "${SELECTED_SET[9]:-}" ]]; then
+    if [[ -z "${SELECTED_SET[6]:-}" ]]; then
         RUN_XEOL_IMAGE=false
     fi
     for layer_num in "${!LAYER_TOOL_TOKEN[@]}"; do
@@ -125,14 +125,14 @@ printf 'X5O!P%%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' 
 # Defender, macOS XProtect, corporate agents) commonly deletes the EICAR
 # string the instant it's written to disk — this is *correct, desired*
 # host-level behavior, but it means the file never reaches Epyon's own
-# ClamAV layer, so Layer 4 can't be validated on such a machine. Detect
+# ClamAV layer, so Layer 11 can't be validated on such a machine. Detect
 # this and downgrade to a soft skip instead of a false "scanner is broken"
 # failure. Run inside CI (no desktop AV) for a true end-to-end check.
 EICAR_PERSISTED=false
 if [[ -f "$EICAR_FILE" ]] && grep -q 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE' "$EICAR_FILE" 2>/dev/null; then
     EICAR_PERSISTED=true
 else
-    echo -e "${YELLOW}⚠️  EICAR test file was removed immediately by local antivirus/EDR before the scan could run — this is expected, correct AV behavior. Layer 4 (Malware Detection) can't be validated on this machine and will be reported as environment-limited, not failed. Run this in CI (no desktop AV) for a true end-to-end check.${NC}"
+    echo -e "${YELLOW}⚠️  EICAR test file was removed immediately by local antivirus/EDR before the scan could run — this is expected, correct AV behavior. Layer 11 (Malware Detection) can't be validated on this machine and will be reported as environment-limited, not failed. Run this in CI (no desktop AV) for a true end-to-end check.${NC}"
 fi
 
 echo -e "${GREEN}▶ Running self-assessment scan against $FIXTURE_DIR${NC}"
@@ -173,19 +173,19 @@ if [[ -z "$NEW_SCAN_DIR" || ! -d "$NEW_SCAN_DIR" ]]; then
     exit 1
 fi
 
-# Layer 8.5 (pip-audit) is only wired into the CI orchestrator
+# Layer 3 (pip-audit) is only wired into the CI orchestrator
 # (run-epyon-scan-ci.sh), not run-target-security-scan.sh — invoke it
 # directly here so the self-assessment covers it too.
 if [[ "$RUN_PIP_AUDIT" == "true" ]]; then
-    echo -e "${GREEN}▶ Running pip-audit directly (Layer 8.5 — not part of run-target-security-scan.sh)${NC}"
+    echo -e "${GREEN}▶ Running pip-audit directly (Layer 3 — not part of run-target-security-scan.sh)${NC}"
     chmod +x "$SCRIPT_DIR/run-pip-audit-scan.sh" 2>/dev/null || true
     TARGET_DIR="$FIXTURE_DIR" SCAN_DIR="$NEW_SCAN_DIR" "$SCRIPT_DIR/run-pip-audit-scan.sh" || \
-        echo -e "${YELLOW}⚠️  pip-audit scan step exited non-zero — treated as a soft failure for Layer 8.5${NC}"
+        echo -e "${YELLOW}⚠️  pip-audit scan step exited non-zero — treated as a soft failure for Layer 3${NC}"
 else
-    echo -e "${YELLOW}⚠️  Skipping Layer 8.5 (pip-audit) — not selected${NC}"
+    echo -e "${YELLOW}⚠️  Skipping Layer 3 (pip-audit) — not selected${NC}"
 fi
 
-# Layer 9 (EOL Detection / Xeol): the regular filesystem-mode Xeol scan
+# Layer 6 (EOL Detection / Xeol): the regular filesystem-mode Xeol scan
 # (run-xeol-scan.sh, via run-target-security-scan.sh) can never detect
 # anything for this fixture — Xeol's binary/package catalogers only match
 # real installed runtimes inside an actual container image, not a
@@ -193,7 +193,7 @@ fi
 # Dockerfile (pinned to a permanently-EOL python:2.7-slim base) into a real
 # image and run Xeol in `docker:` mode against it instead.
 if [[ "$RUN_XEOL_IMAGE" == "true" ]]; then
-    echo -e "${GREEN}▶ Building fixture image and running Xeol in docker mode (Layer 9 — dir-mode scanning can't detect EOL runtimes)${NC}"
+    echo -e "${GREEN}▶ Building fixture image and running Xeol in docker mode (Layer 6 — dir-mode scanning can't detect EOL runtimes)${NC}"
     XEOL_IMAGE_TAG="epyon-self-assessment-xeol-fixture:latest"
     XEOL_OUT_DIR="$NEW_SCAN_DIR/xeol"
     mkdir -p "$XEOL_OUT_DIR"
@@ -205,21 +205,21 @@ if [[ "$RUN_XEOL_IMAGE" == "true" ]]; then
             > "$XEOL_OUT_DIR/xeol-image-results.json" 2>/dev/null; then
             echo -e "${GREEN}✔ Xeol image-mode scan complete${NC}"
         else
-            echo -e "${YELLOW}⚠️  Xeol image-mode scan exited non-zero — treated as a soft failure for Layer 9${NC}"
+            echo -e "${YELLOW}⚠️  Xeol image-mode scan exited non-zero — treated as a soft failure for Layer 6${NC}"
         fi
         docker rmi "$XEOL_IMAGE_TAG" >/dev/null 2>&1 || true
     else
-        echo -e "${YELLOW}⚠️  Docker unavailable or fixture image build failed — Layer 9 will report as a failure/not_validated based on the (missing) results file${NC}"
+        echo -e "${YELLOW}⚠️  Docker unavailable or fixture image build failed — Layer 6 will report as a failure/not_validated based on the (missing) results file${NC}"
     fi
 else
-    echo -e "${YELLOW}⚠️  Skipping Layer 9 (Xeol EOL detection) — not selected${NC}"
+    echo -e "${YELLOW}⚠️  Skipping Layer 6 (Xeol EOL detection) — not selected${NC}"
 fi
 
 echo -e "${GREEN}▶ Comparing results in $NEW_SCAN_DIR against $MANIFEST${NC}"
 COMPARE_EXIT=0
 COMPARE_ARGS=(--scan-dir "$NEW_SCAN_DIR" --manifest "$MANIFEST" --output "$OUTPUT_FILE")
 if [[ "$EICAR_PERSISTED" != "true" ]]; then
-    COMPARE_ARGS+=(--environment-limited-layer 4)
+    COMPARE_ARGS+=(--environment-limited-layer 11)
 fi
 if [[ -n "$LAYERS_FILTER" ]]; then
     COMPARE_ARGS+=(--only-layers "$LAYERS_FILTER")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Layer 18 — Model Provenance & Threat Intelligence
+Layer 22 — Model Provenance & Threat Intelligence
 Validates ML model provenance, checks signatures, and cross-references against threat intelligence.
 
 Validates:
@@ -598,7 +598,7 @@ class ModelProvenanceChecker:
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Layer 18 — Model Provenance & Threat Intelligence'
+        description='Layer 22 — Model Provenance & Threat Intelligence'
     )
     parser.add_argument('--target', required=True, help='Target directory to scan')
     parser.add_argument('--scan-dir', required=True, help='Output directory for results')

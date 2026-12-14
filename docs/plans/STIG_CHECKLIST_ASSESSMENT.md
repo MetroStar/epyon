@@ -1,7 +1,7 @@
 # STIG assessment: checklist of verified statements
 
 Status: proposed, for discussion. Nothing here is implemented.
-Scope: Layer 13 AI STIG assessment only (`scripts/shell/run-stig-assessment.py`,
+Scope: Layer 26 AI STIG assessment only (`scripts/shell/run-stig-assessment.py`,
 `stig_citations.py`, `stig_records.py`). Other layers are unaffected.
 
 Builds on `STIG_ASSESSMENT_ETK_ALIGNMENT.md` (done) and

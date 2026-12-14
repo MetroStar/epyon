@@ -94,71 +94,71 @@
           <mxGeometry x="20" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer2" value="Layer 2: Secrets&#xa;TruffleHog" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer2" value="Layer 8: Secrets&#xa;TruffleHog" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="135" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer3" value="Layer 3: Quality&#xa;SonarQube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer3" value="Layer 10: Quality&#xa;SonarQube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="250" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer4" value="Layer 4: Malware&#xa;ClamAV" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer4" value="Layer 11: Malware&#xa;ClamAV" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="365" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer5" value="Layer 5: Helm&#xa;Chart Build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer5" value="Layer 14: Helm&#xa;Chart Build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="480" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer6" value="Layer 6: IaC&#xa;Checkov" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer6" value="Layer 13: IaC&#xa;Checkov" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="595" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer7" value="Layer 7: Container&#xa;Trivy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer7" value="Layer 15: Container&#xa;Trivy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="710" y="35" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer8" value="Layer 8: Vuln Scan&#xa;Grype" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer8" value="Layer 2: Vuln Scan&#xa;Grype" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="825" y="35" width="110" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer8-5" value="Layer 8.5: Direct&#xa;pip-audit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer8-5" value="Layer 3: Direct&#xa;pip-audit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="20" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer9" value="Layer 9: EOL&#xa;Xeol" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer9" value="Layer 6: EOL&#xa;Xeol" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="135" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer10" value="Layer 10: Analysis&#xa;Anchore" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer10" value="Layer 16: Analysis&#xa;Anchore" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="250" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer11" value="Layer 11: API&#xa;Discovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer11" value="Layer 18: API&#xa;Discovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="365" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer11-6" value="Layer 11.6: Safety&#xa;Python Safety" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer11-6" value="Layer 4: Safety&#xa;Python Safety" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="480" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer12" value="Layer 12: LLM&#xa;Garak (opt-in)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer12" value="Layer 25: LLM&#xa;Garak (opt-in)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="595" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer13" value="Layer 13: STIG&#xa;AI Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;fontStyle=1" vertex="1" parent="scan-engine">
+        <mxCell id="layer13" value="Layer 26: STIG&#xa;AI Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;fontStyle=1" vertex="1" parent="scan-engine">
           <mxGeometry x="710" y="90" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer14" value="Layer 14: Pickle&#xa;picklescan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer14" value="Layer 20: Pickle&#xa;picklescan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="825" y="90" width="110" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer15" value="Layer 15: Model&#xa;Card Check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer15" value="Layer 21: Model&#xa;Card Check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="20" y="145" width="100" height="40" as="geometry"/>
         </mxCell>
         
-        <mxCell id="layer16" value="Layer 16: Network&#xa;nmap" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
+        <mxCell id="layer16" value="Layer 17: Network&#xa;nmap" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="scan-engine">
           <mxGeometry x="135" y="145" width="100" height="40" as="geometry"/>
         </mxCell>
         

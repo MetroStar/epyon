@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for Enhanced Layer 14 — Comprehensive Model File Analysis
+# Tests for Enhanced Layer 20 — Comprehensive Model File Analysis
 # Tests run-picklescan.py and run-picklescan.sh
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
@@ -29,7 +29,7 @@ teardown() {
 @test "Enhanced picklescan scanner: --help flag works" {
     run python3 "$PYTHON_SCANNER" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Enhanced Layer 14" ]]
+    [[ "$output" =~ "Enhanced Layer 20" ]]
     [[ "$output" =~ "Comprehensive Model File Analysis" ]]
 }
 
@@ -190,7 +190,7 @@ print('OK')
 @test "Bash wrapper: displays help text" {
     run "$BASH_WRAPPER" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 14" ]]
+    [[ "$output" =~ "Layer 20" ]]
     [[ "$output" =~ "Pickle" ]]
 }
 

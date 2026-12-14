@@ -211,7 +211,7 @@
                 <mxCell id="e_dec_no" value="No" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;strokeColor=#82b366;strokeWidth=2;" parent="1" source="d_scan_mode" target="ph1_bg" edge="1">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="e_dec_stig" value="Yes (stig only)&#xa;Layers 1–12 skipped" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;fontStyle=1;strokeColor=#b85450;strokeWidth=2;" parent="1" source="d_scan_mode" target="l13_stig" edge="1">
+                <mxCell id="e_dec_stig" value="Yes (stig only)&#xa;All layers except 26 skipped" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;fontStyle=1;strokeColor=#b85450;strokeWidth=2;" parent="1" source="d_scan_mode" target="l13_stig" edge="1">
                     <mxGeometry relative="1" as="geometry">
                         <Array as="points">
                             <mxPoint x="1666" y="623"/>

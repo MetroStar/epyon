@@ -1,4 +1,4 @@
-"""Minimal FastAPI app used only as a deterministic fixture for Layer 11
+"""Minimal FastAPI app used only as a deterministic fixture for Layer 18
 (API Discovery). Plants a small, fixed set of routes so
 run-api-discovery.sh's Python/FastAPI route extractor always has something
 real to find, regardless of what else is (or isn't) in this repo.

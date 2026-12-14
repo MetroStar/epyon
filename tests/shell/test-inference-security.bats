@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for Layer 19 — Inference Environment Security
+# Tests for Layer 23 — Inference Environment Security
 # Tests run-inference-security-scan.sh
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
@@ -27,7 +27,7 @@ teardown() {
 @test "Inference security scanner: --help flag works" {
     run "$BASH_SCRIPT" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 19" ]]
+    [[ "$output" =~ "Layer 23" ]]
     [[ "$output" =~ "Inference Environment" ]]
 }
 

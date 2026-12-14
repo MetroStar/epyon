@@ -137,7 +137,7 @@ header row, no sticky controls.
 > re-run), derived from the explicit Run Scan page layer picker or the scan mode's
 > default set (`SCAN_MODE_LAYER_DEFAULTS` in `jobs.py`, mirroring
 > `docs/scanning/SCAN_MATRIX.md`). The ML/AI Security card uses it: it no longer renders
-> at all when none of layers 14/15/18/19/20 were requested, instead of always showing
+> at all when none of layers 20/21/22/23/24 were requested, instead of always showing
 > an empty shell. Not done: the same `not_requested` gating for SBOM/API
 > discovery/network discovery/misconfigurations cards (they still rely on the
 > "empty data → hide" heuristic, which doesn't distinguish "ran with zero findings"
@@ -189,7 +189,7 @@ status.json".
   with all layers checked, plus Select all / none, so users see they can deselect. Keep it
   collapsible but expanded by default.
 - **4d Remove nightly:** in `scripts/shell/run-epyon-scan-ci.sh` the only difference
-  between `nightly` and `full` is Layer 13 (STIG) — nightly excludes it, full may run it —
+  between `nightly` and `full` is Layer 26 (STIG) — nightly excludes it, full may run it —
   and STIG is opt-in in both. Remove from the UI picker; keep `nightly` accepted by the
   CLI/API for the GitHub schedule and historical scans (the "Full / Nightly" history tab
   already groups them). Update `SCAN_MATRIX.md` and the scan-type tooltips.
@@ -284,14 +284,14 @@ Verified from code/docs unless marked *(verify)*.
 
 | Candidate | Overlaps with | Notes |
 |---|---|---|
-| Layer 10 Anchore | Layer 8 Grype (+ Layer 1 Syft) | `run-anchore-scan.sh` uses `anchore/grype` — same engine; value is mostly the extra config/baseline handling. Strongest removal candidate. |
-| Safety (8.6) | pip-audit (8.5), Grype/Trivy on the SBOM | Three-to-four Python CVE sources; consider keeping pip-audit + Grype only. |
-| npm audit (11.7) | Grype/Trivy on SBOM/lockfile | Keep only if lockfile-less resolution adds real finds *(verify with a diff on a few apps)*. |
-| SonarQube (3) | Semgrep (11.8) SAST | Sonar is the heaviest image (2.2 GB + 1.4 GB scanner). Keep only if code-quality/coverage metrics are used. |
-| Checkov (6) vs Layer 19 vs Trivy config | Dockerfile/K8s/IaC misconfig | Three overlapping IaC/config checks *(verify rule overlap)*. |
+| Layer 16 Anchore | Layer 2 Grype (+ Layer 1 Syft) | `run-anchore-scan.sh` uses `anchore/grype` — same engine; value is mostly the extra config/baseline handling. Strongest removal candidate. |
+| Safety (4) | pip-audit (3), Grype/Trivy on the SBOM | Three-to-four Python CVE sources; consider keeping pip-audit + Grype only. |
+| npm audit (5) | Grype/Trivy on SBOM/lockfile | Keep only if lockfile-less resolution adds real finds *(verify with a diff on a few apps)*. |
+| SonarQube (10) | Semgrep (9) SAST | Sonar is the heaviest image (2.2 GB + 1.4 GB scanner). Keep only if code-quality/coverage metrics are used. |
+| Checkov (13) vs Layer 23 vs Trivy config | Dockerfile/K8s/IaC misconfig | Three overlapping IaC/config checks *(verify rule overlap)*. |
 | Xeol (9) | endoflife.date fallback already in repo | Two EOL paths. |
-| Layer 16 static network discovery | Layer 19 + Checkov | Mostly static config parsing. |
-| ML layers 14/15/18/19/21 | none, but no-op without models | Auto-detect and don't run/show when no model files exist (ties to item 3). |
+| Layer 17 static network discovery | Layer 23 + Checkov | Mostly static config parsing. |
+| ML layers 7/20/21/22/23 | none, but no-op without models | Auto-detect and don't run/show when no model files exist (ties to item 3). |
 | Multiple tool tags/builds | — | Local image list has 3 ClamAV, 2 Trivy, 2 TruffleHog variants; standardise one. |
 
 **Approach:** measure before deleting — diff findings per tool across a handful of apps
@@ -326,7 +326,7 @@ exists in `run-anchore-scan.sh` (`command -v grype`).
 
 ### 9a. Quick vs full
 
-Quick (`SCAN_MODE=quick`): layers 1, 2, 7, 8, 8.5, 8.6, 11.7, 11.8. Full adds 3, 4, 5, 6,
+Quick (`SCAN_MODE=quick`): layers 1, 2, 3, 4, 5, 8, 9, 15. Full adds 3, 4, 5, 6,
 9, 10, 11, 14, 15, 16, 18, 19, 21 (+ STIG on request; 12 and 20 are always opt-in).
 
 | | Quick | Full-only additions |
@@ -370,8 +370,8 @@ mappings, and remediation text.
   config is never read from the scanned directory (good, matches Epyon's trust rules).
 
 **Fit with Epyon**
-- *Overlap:* SBOM, secrets, Dockerfile/K8s/Helm posture (Checkov, Layer 19, Trivy
-  config), CI detection, AI model detection (Layers 14/18). Overlapping checks would
+- *Overlap:* SBOM, secrets, Dockerfile/K8s/Helm posture (Checkov, Layer 23, Trivy
+  config), CI detection, AI model detection (Layers 20/22). Overlapping checks would
   duplicate findings unless deduplicated.
 - *Unique value:* chain-of-custody hash and archive integrity, image-layer/digest
   verification, setuid/world-writable/empty-password checks, hardened-base and
@@ -387,7 +387,7 @@ mappings, and remediation text.
   (pinned version, checksum-verified download, no network at scan time).
   Run it only with a trusted, Epyon-owned config because of the shell check type.
 - *Suggested next step if approved:* a spike that runs the evaluator against one app's
-  image and source, then diffs its findings against Checkov/Layer 19/Trivy to measure
+  image and source, then diffs its findings against Checkov/Layer 23/Trivy to measure
   unique value before committing to a layer.
 
 ---
@@ -542,7 +542,7 @@ Use the status vocabulary and provenance fields agreed in item 15 once defined; 
 1. **Declared:** a person adds them on the project page (name, type, used by, owner).
    This is the only route for SaaS and services.
 2. **Discovered:** suggested from scans, accepted by a person. Candidates: base images
-   (Trivy/Dockerfile `FROM`), Helm chart dependencies, models (layers 14/18), vendored
+   (Trivy/Dockerfile `FROM`), Helm chart dependencies, models (layers 20/22), vendored
    directories, and third-party GitHub Actions. Discovered candidates are not added
    automatically; they appear in a "suggested" list to avoid noise.
 3. Direct package dependencies stay in the SBOM and are **not** duplicated here, but each
@@ -552,8 +552,8 @@ Use the status vocabulary and provenance fields agreed in item 15 once defined; 
 
 - A scheduled job (the web-UI cron from item 6; a manual "Check now" button also works)
   runs once a month per project over assets with `scannable: true`.
-- It reuses existing tools (Syft/Grype/Trivy for artifacts and images, the layer 18
-  provenance check for models) against the asset's own artifact. It is not a full 21-layer scan.
+- It reuses existing tools (Syft/Grype/Trivy for artifacts and images, the layer 22
+  provenance check for models) against the asset's own artifact. It is not a full 26-layer scan.
 - Results update `trust` and push the old value onto `trust_history`. Non-scannable
   assets are not checked; they show "not assessed" and an optional review-due date the
   owner confirms manually.

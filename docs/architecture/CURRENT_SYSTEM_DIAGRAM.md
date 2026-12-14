@@ -26,8 +26,8 @@ flowchart LR
 
   subgraph Layers[Scan layers - scripts/shell/run-*]
     L1[SBOM, secrets, SAST,<br/>Trivy, Grype, Checkov,<br/>ClamAV, Xeol, Anchore]
-    LML[ML layers 14, 18, 19, 20<br/>pip-audit ML-aware]
-    LSTIG[STIG layer 13<br/>run-stig-scan.sh]
+    LML[ML layers 20, 22, 23, 24<br/>pip-audit ML-aware]
+    LSTIG[STIG layer 26<br/>run-stig-scan.sh]
   end
 
   SCANS[(scans/app_timestamp/<br/>tool outputs, stig-results-slug.json,<br/>security-findings-summary.json)]
@@ -52,7 +52,7 @@ flowchart LR
   TGT -.->|HMAC webhooks| WH[(Webhook sink)]
 ```
 
-## 2. STIG assessment pipeline (layer 13)
+## 2. STIG assessment pipeline (layer 26)
 
 ```mermaid
 flowchart TD

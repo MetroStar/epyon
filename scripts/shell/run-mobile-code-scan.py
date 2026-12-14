@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run-mobile-code-scan.py — Layer 17: Mobile Code Detection
+run-mobile-code-scan.py — Layer 12: Mobile Code Detection
 
 Scans target repositories for mobile code that requires authorization and monitoring
 per DoD mobile code policy and STIG requirements (APSC-DV-002870, APSC-DV-003300).
@@ -129,7 +129,7 @@ MOBILE_CODE_PATTERNS = {
 
 def parse_args():
     """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description="Layer 17: Mobile Code Detection Scanner")
+    parser = argparse.ArgumentParser(description="Layer 12: Mobile Code Detection Scanner")
     parser.add_argument("--target", required=True, help="Path to target repository")
     parser.add_argument("--scan-dir", required=True, help="Path to scan output directory")
     parser.add_argument("--app-name", required=True, help="Application name")
@@ -499,7 +499,7 @@ def main():
     policy, policy_status = load_policy(policy_file)
     
     print("=" * 70)
-    print("Layer 17: Mobile Code Detection Scanner")
+    print("Layer 12: Mobile Code Detection Scanner")
     print("=" * 70)
     print(f"Target:    {target_dir}")
     print(f"Scan Dir:  {scan_dir}")
@@ -525,7 +525,7 @@ def main():
         "scan_timestamp": datetime.now(timezone.utc).isoformat(),
         "scan_date": datetime.now(timezone.utc).isoformat(),
         "scanner_version": f"1.0.0+{datetime.now(timezone.utc).strftime('%Y%m%d')}",  # Version with date
-        "layer": 17,
+        "layer": 12,
         "layer_name": "Mobile Code Detection",
         "scan_duration_seconds": round(scan_duration, 2),
         "policy_file": str(policy_file) if policy_file else None,

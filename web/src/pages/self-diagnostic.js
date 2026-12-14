@@ -62,7 +62,7 @@ export async function pollSelfDiagnosticJob(jobId) {
     const job = await api.getJob(jobId);
 
     statusDiv.textContent = job.status === 'running'
-      ? '⏳ Running full 21-layer scan against the self-assessment fixture…'
+      ? '⏳ Running full 26-layer scan against the self-assessment fixture…'
       : `Status: ${ucFirst(job.status)}`;
 
     const lines = job.output || [];

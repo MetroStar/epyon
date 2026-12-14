@@ -427,12 +427,12 @@ def stig_reference_delete(name: str, request: Request, response: Response):
 
 
 # Mirrors the togglable layer numbers in
-# tests/fixtures/self-assessment/expected-findings.json (Layer 3/SonarQube
-# and Layer 20/ML-Runtime are intentionally excluded — never run by the
+# tests/fixtures/self-assessment/expected-findings.json (Layer 10/SonarQube
+# and Layer 24/ML-Runtime are intentionally excluded — never run by the
 # harness regardless of selection).
 _SELF_ASSESSMENT_VALID_LAYERS = {
-    "1", "2", "4", "5", "6", "7", "8", "8.5", "9", "10", "11",
-    "13", "14", "15", "16", "18", "19", "21",
+    "1", "2", "3", "6", "7", "8", "11", "13", "14", "15", "16", "17", "18",
+    "20", "21", "22", "23",
 }
 
 
@@ -448,8 +448,8 @@ async def trigger_self_assessment(body: SelfAssessmentRunRequest, request: Reque
     GET /api/metrics/self-assessment for the final per-layer verdict.
 
     `body.layers`, if given, restricts the run to only those manifest layer
-    numbers (e.g. ["1", "2", "7", "8", "8.5"]) so a user can validate a
-    subset of scanners instead of the full 21-layer run. Unknown values are
+    numbers (e.g. ["1", "2", "3", "8", "15"]) so a user can validate a
+    subset of scanners instead of the full 26-layer run. Unknown values are
     rejected (400) rather than silently ignored."""
     api_main._sec_headers(response)
     layers = body.layers

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Layer 21 — Compromised Source / Supply Chain Incident Detection
+Layer 7 — Compromised Source / Supply Chain Incident Detection
 
 Cross-references a target repository against a registry of disclosed
 artifact-repository / package-registry compromises (configuration/compromised-sources.json)
@@ -83,7 +83,7 @@ class CompromisedSourceChecker:
     def _load_exclude_patterns(self) -> List[str]:
         """Load non-expired `type: path` glob rules from the target's
         .epyon-ignore.yml so a normal scan never flags deliberately-suppressed
-        content (mirrors Layer 18's model-provenance convention)."""
+        content (mirrors Layer 22's model-provenance convention)."""
         ignore_file = self.target_dir / '.epyon-ignore.yml'
         if not ignore_file.exists():
             return []
@@ -323,7 +323,7 @@ def _downgrade(severity: str) -> str:
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Layer 21 — Compromised Source / Supply Chain Incident Detection'
+        description='Layer 7 — Compromised Source / Supply Chain Incident Detection'
     )
     parser.add_argument('--target', required=True, help='Target directory to scan')
     parser.add_argument('--scan-dir', required=True, help='Output directory for results')

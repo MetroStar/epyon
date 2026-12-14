@@ -677,11 +677,11 @@ def score_security(scan_dir: Path, findings: Dict) -> Dict[str, Any]:
 
     # ML/AI layers — each capped at 25 pts so one noisy layer cannot zero the dimension.
     ml_details: Dict[str, Any] = {}
-    layers = [("ml-picklescan", "Layer 14 model file analysis", pick_path, pick_items)]
+    layers = [("ml-picklescan", "Layer 20 model file analysis", pick_path, pick_items)]
     for eid, label, sub, fname in (
-        ("ml-provenance", "Layer 18 model provenance", "model-provenance", "model-provenance-results.json"),
-        ("ml-inference", "Layer 19 inference environment", "inference-security", "inference-security-results.json"),
-        ("ml-runtime", "Layer 20 ML runtime behaviour", "ml-runtime", "ml-runtime-analysis-results.json"),
+        ("ml-provenance", "Layer 22 model provenance", "model-provenance", "model-provenance-results.json"),
+        ("ml-inference", "Layer 23 inference environment", "inference-security", "inference-security-results.json"),
+        ("ml-runtime", "Layer 24 ML runtime behaviour", "ml-runtime", "ml-runtime-analysis-results.json"),
     ):
         lpath, _, litems = load_layer(scan_dir, sub, fname)
         layers.append((eid, label, lpath, litems))
@@ -1307,7 +1307,7 @@ def get_blockers(dimension_scores: Dict[str, Dict]) -> List[str]:
     if sec.get("kev_count", 0) > 0:
         blockers.append(f"CRITICAL: {sec['kev_count']} CISA Known Exploited Vulnerabilit(y/ies) present")
     if sec.get("pickle_issues"):
-        blockers.append("CRITICAL: Dangerous content detected in model files (Layer 14)")
+        blockers.append("CRITICAL: Dangerous content detected in model files (Layer 20)")
     
     sc = dimension_scores["supply_chain"]["details"]
     if sc.get("critical_eol", 0) > 0:

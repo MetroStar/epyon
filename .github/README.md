@@ -199,7 +199,7 @@ env:
 - ~10-20 minutes
 
 **STIG Mode** (`stig`)
-- Runs only Layer 13 (STIG Compliance Assessment)
+- Runs only Layer 26 (STIG Compliance Assessment)
 - Used for focused compliance assessment
 - Also used by weekly scheduled STIG runs
 

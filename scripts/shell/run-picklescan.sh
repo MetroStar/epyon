@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Layer 14 — Pickle/Serialization Safety Scanner
+# Layer 20 — Pickle/Serialization Safety Scanner
 # Scans ML model files for malicious pickle opcodes using picklescan.
 # Targets: .pkl .pt .pth .bin .ckpt .npy .npz .joblib .h5 .hdf5
 # No Docker required — uses pip-installed picklescan.
@@ -13,7 +13,7 @@ WHITE='\033[1;37m'
 NC='\033[0m'
 
 show_help() {
-    echo -e "${WHITE}Layer 14 — Pickle/Serialization Safety Scanner${NC}"
+    echo -e "${WHITE}Layer 20 — Pickle/Serialization Safety Scanner${NC}"
     echo ""
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -63,7 +63,7 @@ init_scan_environment "picklescan"
 
 TARGET_SCAN_DIR="${TARGET_DIR:-$(pwd)}"
 if [[ -z "$TARGET_SCAN_DIR" ]]; then
-    echo "[INFO] TARGET_DIR is not set — skipping Layer 14 (picklescan)" >&2
+    echo "[INFO] TARGET_DIR is not set — skipping Layer 20 (picklescan)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/picklescan-results.json" <<EOF
 {
@@ -84,7 +84,7 @@ EOF
     exit 0
 fi
 TARGET_SCAN_DIR=$(realpath "${TARGET_SCAN_DIR}" 2>/dev/null) || {
-    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 14 (picklescan)" >&2
+    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 20 (picklescan)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/picklescan-results.json" <<EOF
 {
@@ -124,7 +124,7 @@ SCAN_LOG="$OUTPUT_DIR/picklescan.log"
 mkdir -p "$OUTPUT_DIR"
 
 echo -e "${WHITE}============================================${NC}"
-echo -e "${WHITE}Layer 14 — Pickle/Serialization Safety${NC}"
+echo -e "${WHITE}Layer 20 — Pickle/Serialization Safety${NC}"
 echo -e "${WHITE}============================================${NC}"
 echo "Target Directory : $TARGET_SCAN_DIR"
 echo "Output Directory : $OUTPUT_DIR"

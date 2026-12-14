@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-# Unit tests for run-modelcard-check.sh (Layer 15 — Model Card Compliance)
+# Unit tests for run-modelcard-check.sh (Layer 21 — Model Card Compliance)
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
 SCRIPT_PATH="${SCRIPT_DIR}/run-modelcard-check.sh"
@@ -103,6 +103,6 @@ SCRIPT_PATH="${SCRIPT_DIR}/run-modelcard-check.sh"
     grep -q '"file_checked"' "$SCRIPT_PATH"
 }
 
-@test "run-modelcard-check.sh identifies Layer 15 in comments or output" {
-    grep -q "Layer 15\|layer 15\|layer-15" "$SCRIPT_PATH"
+@test "run-modelcard-check.sh identifies Layer 21 in comments or output" {
+    grep -q "Layer 21\|layer 21\|layer-15" "$SCRIPT_PATH"
 }

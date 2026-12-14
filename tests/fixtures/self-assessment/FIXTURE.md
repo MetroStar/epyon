@@ -27,7 +27,7 @@ static fixture).
 
 | Path | Layer(s) | Issue |
 |---|---|---|
-| `requirements.txt` | 8, 8.5, 1 | `pyyaml==5.3.1`, `requests==2.6.0` — known CVEs |
+| `requirements.txt` | 2, 3, 1 | `pyyaml==5.3.1`, `requests==2.6.0` — known CVEs |
 | `package.json` | 8, 1 | `lodash==4.17.4` — known CVE |
 | `iac/main.tf` | 6 | Open ingress SG, unencrypted S3, public RDS |
 | `secrets_test/canary.env` | 2 | Randomly generated fake AWS/GitHub credentials (never valid) |

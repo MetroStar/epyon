@@ -43,7 +43,7 @@ History is used for three different things, and it matters which:
 | Input | Source |
 |---|---|
 | **Security findings (CVEs, secrets, SAST, IaC, malware inputs)** | **Latest scan with a consolidated `security-findings-summary.json` only.** |
-| **ML layers 14 / 18 / 19 / 20** | Latest scan only (`load_layer`). |
+| **ML layers 20 / 22 / 23 / 24** | Latest scan only (`load_layer`). |
 | **STIG controls** | Newest scan with `stig-results-*.json`. |
 | **API endpoints** | Maximum endpoint count across all scans (API discovery may not run every time). |
 | **Other artifacts** (SBOM, Xeol, SonarQube, Checkov results, Helm, network, ClamAV, Garak, model card) | `locate()`: newest copy across history. Not carried-forward *findings*, but the most recent result of that tool. |
@@ -124,8 +124,8 @@ Caps are applied after deductions; the lowest applicable cap wins.
 |---|---|---|
 | `sec-cap-secrets` | any **critical or high** TruffleHog finding | 30 |
 | `sec-cap-malware` | ClamAV `infected_files > 0` | 20 |
-| `sec-cap-model` | dangerous imports or critical/high findings in Layer 14 | 40 |
-| `sec-cap-provenance` | a critical Layer 18 provenance finding | 40 |
+| `sec-cap-model` | dangerous imports or critical/high findings in Layer 20 | 40 |
+| `sec-cap-provenance` | a critical Layer 22 provenance finding | 40 |
 | `sec-cap-garak` | Garak pass rate below 80% | 50 |
 
 TruffleHog findings below high do not deduct anywhere: secrets are not CVEs, and only Checkov feeds `sec-misconfig`.
@@ -146,7 +146,7 @@ Starts at 100:
 | `sc-eol` | each EOL component | −5 |
 | `sc-density` | (critical + high + medium CVEs) ÷ SBOM components, × 10 | −10 × ratio |
 | `sc-patchable` | each critical/high CVE that already has a fixed version | −2, **max −20** |
-| `sc-typosquat` | each possible typosquatted model (Layer 18) | −10, **max −30** |
+| `sc-typosquat` | each possible typosquatted model (Layer 22) | −10, **max −30** |
 
 An end-of-support component is counted under both `sc-eol-critical` and `sc-eol` (25 points total).
 

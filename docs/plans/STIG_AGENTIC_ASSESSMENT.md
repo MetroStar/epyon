@@ -4,7 +4,7 @@ Status: proposed. Follows `STIG_ASSESSMENT_ETK_ALIGNMENT.md` (phases 1-3 done).
 
 ## Problem
 
-Layer 13 sends a pre-built context window to a tool-less model. The model
+Layer 26 sends a pre-built context window to a tool-less model. The model
 cannot search, so `path:line` citations and `assessment_method` are its own
 claims, and a control whose evidence did not make it into the window is
 marked Open even when the repository settles it. The ETK `stig-review` skill

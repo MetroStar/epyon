@@ -4,6 +4,7 @@ import { buildAPISection } from '../components/scan/api-endpoints.js';
 import { buildBuildEvidenceCard, buildMisconfigurationsCard, buildSSPEvidenceCard } from '../components/scan/evidence.js';
 import { buildFindingsSection } from '../components/scan/findings.js';
 import { buildModelSecurityCard } from '../components/scan/model-security.js';
+import { buildPqcReadinessCard } from '../components/scan/pqc-readiness.js';
 import { buildNetworkDiscoveryCard } from '../components/scan/network-enrichment.js';
 import { buildSBOMSection } from '../components/scan/sbom.js';
 import { buildSuppressedSection } from '../components/scan/suppressed.js';
@@ -176,6 +177,8 @@ export function renderStaticScanDetail(scan) {
     ${stigCard}
 
     ${buildModelSecurityCard(scan)}
+
+    ${buildPqcReadinessCard(scan)}
 
     ${buildMisconfigurationsCard(scan)}
 

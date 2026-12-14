@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.89.1] - 2026-12-09
+
+### Fixed
+- CI scan manifests receive the actual scanned target directory and retain its Git repository and resolved commit, including subdirectories and gitfile-backed checkouts. Missing commits remain unknown rather than being reported as `HEAD`.
+
 ## [3.89.0] - 2026-12-03
 
 ### Added

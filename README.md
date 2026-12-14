@@ -57,7 +57,12 @@ Cache storage must be writable only by trusted scanner jobs. Do not mount it
 into untrusted pull-request workloads.
 Epyon is a **production-ready, enterprise-grade** 21-layer DevSecOps security platform with a FastAPI-backed web UI, comprehensive test coverage, baseline scanning, automated comparison, and isolated scan directory architecture. Built for real-world applications with Docker-based tooling and 886 automated tests.
 
-**Version: 3.14.4** · **Updated: September 16, 2026**
+**Version: 3.89.1** · **Updated: December 9, 2026**
+
+CI scan manifests record the repository and exact commit of the supplied scanned
+checkout, including subdirectory and gitfile-backed targets. A non-Git target or
+an unborn checkout retains unknown identity fields; a successful scan alone does
+not establish that an assessment's requested revision was scanned.
 
 ## 🌍 Platform Support
 

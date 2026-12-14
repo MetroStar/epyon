@@ -292,7 +292,7 @@ export function startNewScanRun() {
 // "Nightly" is intentionally not offered here — it is accepted by the
 // CLI/API for the GitHub Actions schedule and historical scans (the
 // "Full / Nightly" history tab groups them), but behaves identically to
-// `full` for a manually-submitted scan except that STIG (Layer 13) is
+// `full` for a manually-submitted scan except that STIG (Layer 26) is
 // excluded, which `full` already treats as opt-in anyway.
 // "Baseline" is also not offered here — every layer-gating check in the
 // backend (run-epyon-scan-ci.sh, optInModes below) treats it identically
@@ -309,7 +309,7 @@ const SCAN_TYPE_OPTIONS = [
     desc: 'A fast subset: SBOM (Syft), Secret Detection (TruffleHog), Container Security (Trivy), Vulnerability Scanning (Grype), Direct Dependency Scanning (pip-audit), Node Dependency Audit, SAST (Semgrep), and Python Safety Check — the first five can be toggled off individually in Scan Layers below.' },
   { id: 'stig',        label: 'STIG — STIG compliance assessment only (on demand)',
     icon: '📋', title: 'STIG',
-    desc: 'Only the AI-powered STIG compliance assessment (Layer 13) against the configured STIG checklists — no other security layers run. Requires OPENAI_API_KEY.' },
+    desc: 'Only the AI-powered STIG compliance assessment (Layer 26) against the configured STIG checklists — no other security layers run. Requires OPENAI_API_KEY.' },
 ];
 // 'container_image' and 'local_model' are intentionally not Scan Type
 // checkboxes here — unlike the types above, neither is combinable with
@@ -322,7 +322,7 @@ const SCAN_TYPE_OPTIONS = [
 // with that type.
 const CONTAINER_IMAGE_TYPE = { id: 'container_image', label: 'Container Image — Scan a local/registry/URL image (TruffleHog, Trivy, Grype, Xeol)',
   icon: '📦', title: 'Container Image', desc: 'Scan a local/registry/URL image' };
-const LOCAL_MODEL_TYPE = { id: 'local_model', label: 'Local Model — Scan model weights in a local directory (layers 14–15)',
+const LOCAL_MODEL_TYPE = { id: 'local_model', label: 'Local Model — Scan model weights in a local directory (layers 20–21)',
   icon: '🧠', title: 'Local Model', desc: 'Scan model weights in a local directory' };
 // Kept only for label lookups (job/history display) of pre-existing
 // baseline-type scans — not offered as a checkbox, see comment above.
@@ -346,8 +346,8 @@ const EXCLUSIVE_SCAN_TYPES = ['full', 'quick', 'stig'];
 // since the modal's markup is torn down on close).
 let _modalScanTypeIds  = ['full'];  // at least one always selected
 let _modalScanLayerIds = null;      // null == every layer (the default)
-let _modalRunGarak = false;         // Layer 12 — opt-in, requires OPENAI_API_KEY
-let _modalRunStig  = false;         // Layer 13 — opt-in, requires OPENAI_API_KEY
+let _modalRunGarak = false;         // Layer 25 — opt-in, requires OPENAI_API_KEY
+let _modalRunStig  = false;         // Layer 26 — opt-in, requires OPENAI_API_KEY
 
 // Which Scan Layers set to render: Quick only ever honors QUICK_LAYER_NUMS,
 // everything else (Full/Baseline) gets the full picker. Tracked separately
@@ -488,31 +488,32 @@ function _updateRunBarSummary(types, layers) {
 
 // Layers selectable in the "Scan Layers" picker on the Run Scan page —
 // mirrors the Performance page's self-diagnostic layer picker (SELF_DIAG_LAYERS)
-// and the LAYER_SKIP_ENV mapping in web/api/jobs.py. Layer 3 (Sonar, gated on
-// SONAR_TOKEN) is excluded. Layer 12 (Garak) and Layer 13 (STIG) are rendered
+// and the LAYER_SKIP_ENV mapping in web/api/jobs.py. Layer 10 (Sonar, gated on
+// SONAR_TOKEN) is excluded. Layer 25 (Garak) and Layer 26 (STIG) are rendered
 // alongside these as separate opt-in pills (see renderScanLayerPicker) since
 // the backend toggles them via dedicated run_garak/run_stig flags, not the
 // LAYER_SKIP_ENV list — "Select All" includes them too (still requires
 // OPENAI_API_KEY to actually run; see setScanLayerCheckboxes).
-// Layer 20 (ML Runtime) is opt-in-only and not yet exposed as a picker option.
+// Layer 24 (ML Runtime) is opt-in-only and not yet exposed as a picker option.
 const SCAN_LAYER_OPTIONS = [
-  { n: '1',  name: 'SBOM Generation' },
-  { n: '2',  name: 'Secret Detection' },
-  { n: '4',  name: 'Malware Detection' },
-  { n: '5',  name: 'Helm Chart Build' },
-  { n: '6',  name: 'IaC Security' },
-  { n: '7',  name: 'Container Security' },
-  { n: '8',  name: 'Vulnerability Scanning' },
-  { n: '8.5', name: 'Direct Dependency Scanning (pip-audit)' },
-  { n: '9',  name: 'EOL Detection' },
-  { n: '10', name: 'Container Analysis' },
-  { n: '11', name: 'API Discovery' },
-  { n: '14', name: 'Model File Analysis' },
-  { n: '15', name: 'Model Card Compliance' },
-  { n: '16', name: 'Network Discovery' },
-  { n: '18', name: 'Model Provenance & Threat Intel' },
-  { n: '19', name: 'Inference Environment Security' },
-  { n: '21', name: 'Compromised Source Detection' },
+  { n: '1', name: 'SBOM Generation' },
+  { n: '2', name: 'Vulnerability Scanning' },
+  { n: '3', name: 'Direct Dependency Scanning (pip-audit)' },
+  { n: '6', name: 'EOL Detection' },
+  { n: '7', name: 'Compromised Source Detection' },
+  { n: '8', name: 'Secret Detection' },
+  { n: '11', name: 'Malware Detection' },
+  { n: '13', name: 'IaC Security' },
+  { n: '14', name: 'Helm Chart Build' },
+  { n: '15', name: 'Container Security' },
+  { n: '16', name: 'Container Analysis' },
+  { n: '17', name: 'Network Discovery' },
+  { n: '18', name: 'API Discovery' },
+  { n: '19', name: 'PQC Readiness' },
+  { n: '20', name: 'Model File Analysis' },
+  { n: '21', name: 'Model Card Compliance' },
+  { n: '22', name: 'Model Provenance & Threat Intel' },
+  { n: '23', name: 'Inference Environment Security' },
 ];
 
 // Quick only ever runs this subset (run-epyon-scan-ci.sh hard-skips every
@@ -520,7 +521,7 @@ const SCAN_LAYER_OPTIONS = [
 // picker only lists the layers Quick can actually toggle, so nothing shown
 // is a no-op. Garak/STIG add-ons don't apply to Quick (STIG runs only in
 // full/stig mode; Garak is gated out for quick in the CI script).
-const QUICK_LAYER_NUMS = ['1', '2', '7', '8', '8.5'];
+const QUICK_LAYER_NUMS = ['1', '2', '3', '8', '15'];
 
 function _layerPill({ cls, id, value, checked, label, title, onChange, onChangeArgs }) {
   return `
@@ -638,7 +639,7 @@ function _applyTargetKindUI(kind) {
         'A local image name/tag or tarball path only works if it already exists on THIS SERVER\u2019s filesystem/Docker daemon — ' +
         'for an image on your own machine, use "Upload image tarball" below instead.'
       : isLocalModel
-      ? 'Absolute local directory path containing model weight files (.pkl, .pt, .safetensors, etc.) and card metadata — scans layers 14–15 only.'
+      ? 'Absolute local directory path containing model weight files (.pkl, .pt, .safetensors, etc.) and card metadata — scans layers 20–21 only.'
       : 'Absolute local directory path, relative path, or Git repository URL (HTTPS/SSH)';
   }
 

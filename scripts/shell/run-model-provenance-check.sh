@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Layer 18 — Model Provenance & Threat Intelligence Scanner
+# Layer 22 — Model Provenance & Threat Intelligence Scanner
 # Validates ML model provenance, checks signatures, and cross-references against threat intelligence.
 # No Docker required — pure Python + optional GPG.
 
@@ -12,7 +12,7 @@ WHITE='\033[1;37m'
 NC='\033[0m'
 
 show_help() {
-    echo -e "${WHITE}Layer 18 — Model Provenance & Threat Intelligence Scanner${NC}"
+    echo -e "${WHITE}Layer 22 — Model Provenance & Threat Intelligence Scanner${NC}"
     echo ""
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -72,7 +72,7 @@ init_scan_environment "model-provenance"
 
 TARGET_SCAN_DIR="${TARGET_DIR:-$(pwd)}"
 if [[ -z "$TARGET_SCAN_DIR" ]]; then
-    echo "[INFO] TARGET_DIR is not set — skipping Layer 18 (model-provenance)" >&2
+    echo "[INFO] TARGET_DIR is not set — skipping Layer 22 (model-provenance)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/model-provenance-results.json" <<EOF
 {
@@ -89,7 +89,7 @@ EOF
     exit 0
 fi
 TARGET_SCAN_DIR=$(realpath "${TARGET_SCAN_DIR}" 2>/dev/null) || {
-    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 18 (model-provenance)" >&2
+    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 22 (model-provenance)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/model-provenance-results.json" <<EOF
 {
@@ -121,7 +121,7 @@ SCAN_LOG="$OUTPUT_DIR/model-provenance.log"
 mkdir -p "$OUTPUT_DIR"
 
 echo -e "${WHITE}============================================${NC}"
-echo -e "${WHITE}Layer 18 — Model Provenance & Threat Intel${NC}"
+echo -e "${WHITE}Layer 22 — Model Provenance & Threat Intel${NC}"
 echo -e "${WHITE}============================================${NC}"
 echo "Target Directory : $TARGET_SCAN_DIR"
 echo "Output Directory : $OUTPUT_DIR"

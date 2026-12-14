@@ -4,7 +4,7 @@ This document provides guidance on creating and maintaining manual STIG document
 
 ## Purpose
 
-The Epyon STIG assessment engine (Layer 13) automatically collects and reads documentation files from target repositories, including:
+The Epyon STIG assessment engine (Layer 26) automatically collects and reads documentation files from target repositories, including:
 - `docs/stig-findings.md` or `docs/security/stig-findings.md` (highest priority)
 - `COMPLIANCE.md`
 - `STIG.md`

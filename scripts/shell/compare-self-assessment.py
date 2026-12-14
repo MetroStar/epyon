@@ -94,7 +94,7 @@ def _count_checkov_findings(scan_dir: Path) -> int:
 
 def _count_trivy_dockerfile_findings(scan_dir: Path) -> int:
     """Counts Trivy filesystem-scan misconfigurations specifically for the
-    planted inference/Dockerfile (Layer 7: Container Security)."""
+    planted inference/Dockerfile (Layer 15: Container Security)."""
     data = _load_json(scan_dir / RAW_RESULT_FILES["trivy"])
     if not isinstance(data, dict):
         return 0
@@ -113,7 +113,7 @@ def _count_grype_findings(scan_dir: Path) -> int:
 
 
 def _anchore_policy_gate_stopped(scan_dir: Path) -> int:
-    """Layer 10's source of truth is the policy GATE (stop/warn/go), not a
+    """Layer 16's source of truth is the policy GATE (stop/warn/go), not a
     raw CVE count — Anchore's actual differentiator from Trivy/Grype is
     policy-based compliance gating, not another vulnerability list. Returns
     1 if the policy evaluation ran and its gate correctly STOPped on this
@@ -151,7 +151,7 @@ def _count_xeol_findings(scan_dir: Path) -> int:
 
 def _stig_tool_ran(scan_dir: Path) -> bool:
     """Best-effort "did the STIG assessment actually execute" check for
-    Layer 13. Its manifest entry is permanently validate:false (STIG status
+    Layer 26. Its manifest entry is permanently validate:false (STIG status
     isn't a plantable finding-count problem), but that previously meant the
     UI reported "not_validated" identically whether the layer was properly
     selected+run or silently never invoked. Look for any
@@ -239,7 +239,7 @@ def _count_model_provenance_typosquat(scan_dir: Path) -> int:
 
 
 def _count_model_card_findings(scan_dir: Path) -> int:
-    """Layer 15 (Model Card Compliance) is implemented by
+    """Layer 21 (Model Card Compliance) is implemented by
     run-modelcard-check.sh, writing modelcard/modelcard-results.json —
     a distinct, more thorough check than model-provenance's own internal
     _check_model_cards() helper."""
@@ -275,21 +275,21 @@ def _count_compromised_source_findings(scan_dir: Path) -> int:
 # file's mtime is a reasonable proxy for "this layer had finished by time T".
 LAYER_OUTPUT_FILES: dict[float, str] = {
     1: "sbom",  # directory — newest file inside used instead of a single path
-    2: RAW_RESULT_FILES["trufflehog"],
-    4: RAW_RESULT_FILES["clamav"],
-    5: "helm/helm-results.json",
-    6: RAW_RESULT_FILES["checkov"],
-    7: RAW_RESULT_FILES["trivy"],
-    8: RAW_RESULT_FILES["grype"],
-    8.5: RAW_RESULT_FILES["pip-audit"],
-    9: RAW_RESULT_FILES["xeol"],
-    10: "anchore/anchore-policy-evaluation.json",
-    11: "api/api-discovery.json",
-    14: RAW_RESULT_FILES["picklescan-enhanced"],
-    15: "modelcard/modelcard-results.json",
-    18: "model-provenance/model-provenance-results.json",
-    19: "inference-security/inference-security-results.json",
-    21: "compromised-source/compromised-source-results.json",
+    2: RAW_RESULT_FILES["grype"],
+    3: RAW_RESULT_FILES["pip-audit"],
+    6: RAW_RESULT_FILES["xeol"],
+    7: "compromised-source/compromised-source-results.json",
+    8: RAW_RESULT_FILES["trufflehog"],
+    11: RAW_RESULT_FILES["clamav"],
+    13: RAW_RESULT_FILES["checkov"],
+    14: "helm/helm-results.json",
+    15: RAW_RESULT_FILES["trivy"],
+    16: "anchore/anchore-policy-evaluation.json",
+    18: "api/api-discovery.json",
+    20: RAW_RESULT_FILES["picklescan-enhanced"],
+    21: "modelcard/modelcard-results.json",
+    22: "model-provenance/model-provenance-results.json",
+    23: "inference-security/inference-security-results.json",
 }
 
 
@@ -298,7 +298,7 @@ def _layer_completed_at(scan_dir: Path, layer_num: float) -> float | None:
     a proxy for "when this step finished". Returns None if the layer has no
     known output mapping, or its file never materialized (e.g. skipped,
     tool not applicable, or crashed before writing output)."""
-    if layer_num == 13:
+    if layer_num == 26:
         candidates = sorted(scan_dir.glob("stig-results-*.json"))
         if not candidates:
             return None
@@ -429,7 +429,7 @@ def main() -> int:
     ap.add_argument(
         "--only-layers",
         default=None,
-        help="Comma-separated manifest layer numbers (e.g. '1,2,7,8,8.5') "
+        help="Comma-separated manifest layer numbers (e.g. '1,2,8,15,3') "
              "to restrict validation to. Any layer not in this list is "
              "reported with status 'skipped' rather than pass/fail/"
              "not_validated. Omit to validate every layer (default).",

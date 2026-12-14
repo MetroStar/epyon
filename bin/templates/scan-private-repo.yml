@@ -11,6 +11,15 @@ concurrency:
   cancel-in-progress: false
 
 on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+    branches:
+      - main
+      - master
   schedule:
     # Scheduled nightly scan — runs every night at 2 AM UTC (Mon-Sat)
     - cron: '0 2 * * 1-6'
@@ -53,6 +62,41 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # Quick gate scan on pull requests — fast feedback, no full report generation.
+  # Skipped for draft PRs; re-runs automatically once marked "Ready for review"
+  # (which fires a synchronize/ready_for_review event) or on the next push.
+  security-scan-pr:
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      security-events: write
+      issues: write
+      id-token: write
+    uses: ./.github/workflows/epyon-scan.yml
+    with:
+      scanner_ref: ${{ github.sha }}
+      scan_mode: quick
+      skip_garak: true
+      # Note: STIG (Layer 26) is opt-in by default. Set run_stig: true to enable.
+    secrets:
+      ECR_SCAN_AWS_ACCESS_KEY_ID: ${{ secrets.ECR_SCAN_AWS_ACCESS_KEY_ID }}
+      ECR_SCAN_AWS_SECRET_ACCESS_KEY: ${{ secrets.ECR_SCAN_AWS_SECRET_ACCESS_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+      JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
   security-scan-main:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     permissions:

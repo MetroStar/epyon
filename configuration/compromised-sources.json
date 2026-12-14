@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "last_updated": "2026-09-30T00:00:00Z",
-  "description": "Registry of disclosed artifact-repository / package-registry compromises. Epyon's Layer 21 scanner cross-references target repositories against this list to flag references to known-compromised hosts and generate incident-response tasks. Add new entries as advisories are confirmed; never delete — mark resolved incidents with \"status\": \"closed\" instead.",
+  "description": "Registry of disclosed artifact-repository / package-registry compromises. Epyon's Layer 7 scanner cross-references target repositories against this list to flag references to known-compromised hosts and generate incident-response tasks. Add new entries as advisories are confirmed; never delete — mark resolved incidents with \"status\": \"closed\" instead.",
   "incidents": [
     {
       "id": "nordix-artifactory-2026-08",

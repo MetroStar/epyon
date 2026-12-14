@@ -984,19 +984,19 @@ EOF
 
     # Process ML/AI Security Layers (14, 18, 19, 20)
     
-    # Layer 14 — Comprehensive Model File Analysis (Enhanced Picklescan)
-    # NOTE: ML findings (layers 14, 18, 19, 20) are intentionally excluded from
+    # Layer 20 — Comprehensive Model File Analysis (Enhanced Picklescan)
+    # NOTE: ML findings (layers 20, 22, 23, 24) are intentionally excluded from
     # security-findings-summary.json. They are displayed in the ML/AI Security card
     # and are NOT synced to Jira as vulnerability findings.
     
-    # Layer 18 — Model Provenance & Threat Intelligence
-    # Excluded from security-findings-summary.json (see Layer 14 note above)
+    # Layer 22 — Model Provenance & Threat Intelligence
+    # Excluded from security-findings-summary.json (see Layer 20 note above)
     
-    # Layer 19 — Inference Environment Security
-    # Excluded from security-findings-summary.json (see Layer 14 note above)
+    # Layer 23 — Inference Environment Security
+    # Excluded from security-findings-summary.json (see Layer 20 note above)
     
-    # Layer 20 — ML Runtime Behavioral Analysis (Opt-in)
-    # Excluded from security-findings-summary.json (see Layer 14 note above)
+    # Layer 24 — ML Runtime Behavioral Analysis (Opt-in)
+    # Excluded from security-findings-summary.json (see Layer 20 note above)
 
     # Deduplicate findings to avoid counting the same vulnerability multiple times    echo -e "${CYAN}🔄 Deduplicating findings across tools...${NC}"
     

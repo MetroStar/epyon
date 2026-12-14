@@ -4,7 +4,7 @@
 # their own containers via the host's Docker/Podman engine, so the Docker CLI
 # is installed here and the host's container socket must be bind-mounted at
 # runtime (see docker-compose.yml). Git is required for scan scripts that
-# clone target repositories. The Helm CLI is installed directly (Layer 5 —
+# clone target repositories. The Helm CLI is installed directly (Layer 14 —
 # Helm Chart Build — shells out to `helm` itself rather than running it in
 # its own container, unlike most other scan layers). `jq` is required by
 # nearly every scan script's own result-summary/count logic (SBOM, Checkov,
@@ -102,7 +102,7 @@ COPY . /app
 # Immutable, build-time copy of the shipped STIG source files. docker-compose.yml
 # bind-mounts ./configuration over /app/configuration to persist STIG scan state
 # and any user-added STIG files across image rebuilds — but that also means an
-# empty/missing host-side configuration/stigs directory silently breaks Layer 13
+# empty/missing host-side configuration/stigs directory silently breaks Layer 26
 # (STIG Compliance Assessment). This backup lives outside /app so the bind mount
 # can never shadow it; run-stig-scan.sh self-heals from it if configuration/stigs
 # is empty or missing at scan time. See CHANGELOG for details.

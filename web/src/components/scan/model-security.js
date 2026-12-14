@@ -10,9 +10,9 @@ export function buildModelCardCard(scan) { return ''; }  // merged into buildMod
 export function buildModelSecurityCard(scan) {
   // Supports 5 ML security layers - shown even with zero findings as long as
   // at least one of them was actually requested for this scan (so a clean
-  // result still proves the layer ran). Layer 14: picklescan (enhanced),
-  // Layer 15: modelcard, Layer 18: model-provenance, Layer 19:
-  // inference-security, Layer 20: ml-runtime.
+  // result still proves the layer ran). Layer 20: picklescan (enhanced),
+  // Layer 21: modelcard, Layer 22: model-provenance, Layer 23:
+  // inference-security, Layer 24: ml-runtime.
   const ps = scan.picklescan;
   const mc = scan.modelcard;
   const mp = scan.model_provenance;
@@ -21,17 +21,17 @@ export function buildModelSecurityCard(scan) {
 
   // Scans record which layers were requested (web UI layer picker, or the
   // scan mode's default set — quick/stig never request ML layers). When
-  // present and none of 14/15/18/19/20 were requested, hide the whole card
+  // present and none of 20/21/22/23/24 were requested, hide the whole card
   // instead of rendering an empty "no ML layers detected" shell. Older
   // scans without `layers_requested` fall back to the previous behaviour
   // (always show) since we can't tell whether the layers were requested.
-  const ML_LAYER_NUMS = ['14', '15', '18', '19', '20'];
+  const ML_LAYER_NUMS = ['20', '21', '22', '23', '24'];
   const requested = scan.layers_requested;
   if (Array.isArray(requested) && !ML_LAYER_NUMS.some(n => requested.includes(n))) {
     return '';
   }
 
-  // ── Layer 14: Enhanced Picklescan section ──
+  // ── Layer 20: Enhanced Picklescan section ──
   let pickleSection = '';
   if (ps && Array.isArray(ps)) {
     // New enhanced schema: ps is an array of findings
@@ -67,7 +67,7 @@ export function buildModelSecurityCard(scan) {
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🥒</span>
-            <span>Layer 14 — Comprehensive Model File Analysis</span>
+            <span>Layer 20 — Comprehensive Model File Analysis</span>
             <span class="hf-tool-name">picklescan-enhanced</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel)}</span>
@@ -98,7 +98,7 @@ export function buildModelSecurityCard(scan) {
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🥒</span>
-            <span>Layer 14 — Pickle / Serialization Safety</span>
+            <span>Layer 20 — Pickle / Serialization Safety</span>
             <span class="hf-tool-name">picklescan</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel)}</span>
@@ -146,7 +146,7 @@ export function buildModelSecurityCard(scan) {
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">📋</span>
-            <span>Layer 15 — Model Card Compliance</span>
+            <span>Layer 21 — Model Card Compliance</span>
             ${fileLabel}
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel)}</span>
@@ -161,7 +161,7 @@ export function buildModelSecurityCard(scan) {
       </div>`;
   }
 
-  // ── Layer 18: Model Provenance & Threat Intelligence ──
+  // ── Layer 22: Model Provenance & Threat Intelligence ──
   let provenanceSection = '';
   if (mp && Array.isArray(mp) && mp.length > 0) {
     const findingsCount = mp.length;
@@ -196,7 +196,7 @@ export function buildModelSecurityCard(scan) {
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🔐</span>
-            <span>Layer 18 — Model Provenance & Threat Intelligence</span>
+            <span>Layer 22 — Model Provenance & Threat Intelligence</span>
             <span class="hf-tool-name">model-provenance</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel)}</span>
@@ -210,7 +210,7 @@ export function buildModelSecurityCard(scan) {
       </div>`;
   }
 
-  // ── Layer 19: Inference Environment Security ──
+  // ── Layer 23: Inference Environment Security ──
   let inferenceSection = '';
   if (is && Array.isArray(is) && is.length > 0) {
     const findingsCount = is.length;
@@ -245,7 +245,7 @@ export function buildModelSecurityCard(scan) {
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🐳</span>
-            <span>Layer 19 — Inference Environment Security</span>
+            <span>Layer 23 — Inference Environment Security</span>
             <span class="hf-tool-name">inference-security</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel)}</span>
@@ -259,7 +259,7 @@ export function buildModelSecurityCard(scan) {
       </div>`;
   }
 
-  // ── Layer 20: ML Runtime Behavioral Analysis (Opt-in) ──
+  // ── Layer 24: ML Runtime Behavioral Analysis (Opt-in) ──
   let runtimeSection = '';
   if (mr && Array.isArray(mr) && mr.length > 0) {
     const findingsCount = mr.length;
@@ -294,7 +294,7 @@ export function buildModelSecurityCard(scan) {
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">⚡</span>
-            <span>Layer 20 — ML Runtime Behavioral Analysis</span>
+            <span>Layer 24 — ML Runtime Behavioral Analysis</span>
             <span class="hf-tool-name">ml-runtime</span>
             <span class="tool-tag" style="background:var(--purple-bg);color:var(--purple);border:1px solid #7c3aed66;margin-left:6px">OPT-IN</span>
           </div>
@@ -333,7 +333,7 @@ export function buildModelSecurityCard(scan) {
   const emptyState = !anyLayersRan ? `
     <div style="padding:16px;text-align:center;color:var(--text-muted);font-size:13px">
       <div style="margin-bottom:8px">ℹ️ No ML/AI security layers detected in this scan</div>
-      <div style="font-size:12px;color:var(--text-dim)">ML security scanning (layers 14, 15, 18, 19, 20) only runs for repositories containing ML models or AI artifacts</div>
+      <div style="font-size:12px;color:var(--text-dim)">ML security scanning (layers 20, 21, 22, 23, 24) only runs for repositories containing ML models or AI artifacts</div>
     </div>` : '';
 
   return `

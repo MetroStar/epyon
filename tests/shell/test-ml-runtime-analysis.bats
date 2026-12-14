@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for Layer 20 — ML Runtime Behavioral Analysis
+# Tests for Layer 24 — ML Runtime Behavioral Analysis
 # Tests run-ml-runtime-analysis.sh
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
@@ -35,7 +35,7 @@ teardown() {
 @test "ML runtime scanner: --help flag works" {
     run "$BASH_SCRIPT" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 20" ]]
+    [[ "$output" =~ "Layer 24" ]]
     [[ "$output" =~ "Runtime Behavioral Analysis" ]]
     [[ "$output" =~ "WARNING" ]]
 }

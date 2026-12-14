@@ -1,5 +1,5 @@
 #!/bin/bash
-# Layer 20 — ML Runtime Behavioral Analysis
+# Layer 24 — ML Runtime Behavioral Analysis
 # Executes ML models in sandboxed environments and monitors runtime behavior.
 #
 # WARNING: This layer executes potentially malicious code in a sandbox.
@@ -38,7 +38,7 @@ NC='\033[0m' # No Color
 
 show_help() {
     cat << EOF
-Layer 20 — ML Runtime Behavioral Analysis
+Layer 24 — ML Runtime Behavioral Analysis
 
 Executes ML models in sandboxed environments and monitors runtime behavior.
 
@@ -141,7 +141,7 @@ TIMEOUT="${ML_RUNTIME_TIMEOUT:-60}"
 SANDBOX="${ML_RUNTIME_SANDBOX:-docker}"
 
 log_info "═══════════════════════════════════════════════════════════════"
-log_info "Layer 20 — ML Runtime Behavioral Analysis"
+log_info "Layer 24 — ML Runtime Behavioral Analysis"
 log_info "═══════════════════════════════════════════════════════════════"
 log_info "Target: $TARGET_DIR"
 log_info "Output: $OUTPUT_DIR"

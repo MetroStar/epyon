@@ -55,7 +55,7 @@ so the default 16,384-token reservation does not unnecessarily halve the input
 window. All controls, evidence requirements, safety and completeness gates remain.
 Cache storage must be writable only by trusted scanner jobs. Do not mount it
 into untrusted pull-request workloads.
-Epyon is a **production-ready, enterprise-grade** 21-layer DevSecOps security platform with a FastAPI-backed web UI, comprehensive test coverage, baseline scanning, automated comparison, and isolated scan directory architecture. Built for real-world applications with Docker-based tooling and 886 automated tests.
+Epyon is a **production-ready, enterprise-grade** 26-layer DevSecOps security platform with a FastAPI-backed web UI, comprehensive test coverage, baseline scanning, automated comparison, and isolated scan directory architecture. Built for real-world applications with Docker-based tooling and 886 automated tests.
 
 **Version: 3.89.1** · **Updated: December 9, 2026**
 
@@ -241,7 +241,7 @@ aws --version
 aws sts get-caller-identity
 ```
 
-### 📊 SonarQube Setup (Layer 7 - Code Quality Analysis)
+### 📊 SonarQube Setup (Layer 15 - Code Quality Analysis)
 
 SonarQube provides code quality analysis, test coverage metrics, and security vulnerability detection. You can use either a hosted SonarQube server or run one locally.
 
@@ -440,7 +440,7 @@ fi
 if [ -f ".env.sonar" ]; then
     echo "✅ SonarQube: .env.sonar file found"
 else
-    echo "⚠️  SonarQube: .env.sonar not found (Layer 7 will be skipped)"
+    echo "⚠️  SonarQube: .env.sonar not found (Layer 15 will be skipped)"
 fi
 
 echo "🎯 Prerequisites check complete!"
@@ -458,14 +458,14 @@ Epyon ships a FastAPI-backed single-page web UI for running scans, browsing resu
 - **SBOM & Dependency Analysis**: Interactive tables with sorting, searching, and supply chain verification
 - **Metrics Dashboard**: MTTR tracking, vulnerability trends, app monitoring classification, GitHub signals, SLA compliance, and suppression rate tracking
 - **Verified STIG evidence**: every `File:` citation in AI evidence is checked against the target repo (file exists, line exists, quoted text matches) with no extra model calls. Failed citations, Not Applicable answers with no stated search, and controls owned by an identity provider, infrastructure or vendor are recorded as `Open` (confidence capped at 60, so never frozen) with the reason in the review record.
-- **STIG output format switch**: `EPYON_STIG_FORMAT=legacy|etk` (default `legacy` for CLI/CI runs; scans started from the dashboard default to `etk`) selects the Layer 13 output. `legacy` keeps the original `findings-{app}.md` and `docs/stig-findings.md` PR flow unchanged; `etk` turns on the records, citation verification, publishing and human-review locking described below. Roll back by unsetting it. `scripts/shell/compare-stig-formats.py` compares two scans. See `docs/compliance/STIG_SCANNING_TECHNICAL_REFERENCE.md`.
-- **ETK-format STIG records** (with `EPYON_STIG_FORMAT=etk`): Layer 13 also writes `stig-reviews-{slug}/v-xxxxx.md` (one per control) and a `README.md` index in the scan directory, following the ETK `stig-review` record layout (changes that may affect the control, automation recommendation). Without an AI key every record is `Open` with the evidence needed. In CI with a token, `create-stig-pr.sh` publishes them to `docs/stig-reviews/` via a PR (human-reviewed entries are kept and locked on the next scan unless a path they list changed or a file or identifier they cite can no longer be found; those are verified against the code by the model, and a claim that no longer holds re-opens the control as Open). ETK evidence rules are editable in `configuration/stig-policy/etk-rules.md` (override path with `EPYON_STIG_POLICY_FILE`). A target repository can add `.epyon-stig-reference.md` at its root (where to look, known traps, owners of out-of-scope controls) to guide the assessment. In the web UI, Settings → STIG Guidance accepts uploaded organization rules and per-application references for dashboard-started scans (the repository file wins). Assessments also carry optional `owner`, `assessment_method` and `component_statuses` fields, and ETK evidence must cite `path:line`. Existing `stig-results-*.json`, `.md` and `.cklb` outputs are unchanged.
+- **STIG output format switch**: `EPYON_STIG_FORMAT=legacy|etk` (default `legacy` for CLI/CI runs; scans started from the dashboard default to `etk`) selects the Layer 26 output. `legacy` keeps the original `findings-{app}.md` and `docs/stig-findings.md` PR flow unchanged; `etk` turns on the records, citation verification, publishing and human-review locking described below. Roll back by unsetting it. `scripts/shell/compare-stig-formats.py` compares two scans. See `docs/compliance/STIG_SCANNING_TECHNICAL_REFERENCE.md`.
+- **ETK-format STIG records** (with `EPYON_STIG_FORMAT=etk`): Layer 26 also writes `stig-reviews-{slug}/v-xxxxx.md` (one per control) and a `README.md` index in the scan directory, following the ETK `stig-review` record layout (changes that may affect the control, automation recommendation). Without an AI key every record is `Open` with the evidence needed. In CI with a token, `create-stig-pr.sh` publishes them to `docs/stig-reviews/` via a PR (human-reviewed entries are kept and locked on the next scan unless a path they list changed or a file or identifier they cite can no longer be found; those are verified against the code by the model, and a claim that no longer holds re-opens the control as Open). ETK evidence rules are editable in `configuration/stig-policy/etk-rules.md` (override path with `EPYON_STIG_POLICY_FILE`). A target repository can add `.epyon-stig-reference.md` at its root (where to look, known traps, owners of out-of-scope controls) to guide the assessment. In the web UI, Settings → STIG Guidance accepts uploaded organization rules and per-application references for dashboard-started scans (the repository file wins). Assessments also carry optional `owner`, `assessment_method` and `component_statuses` fields, and ETK evidence must cite `path:line`. Existing `stig-results-*.json`, `.md` and `.cklb` outputs are unchanged.
 - **Project role overrides and published edits (v3.82.0+)**: `configuration/stig-policy/project-roles.json` sets which project roles are required per control in the roll-up; edits a scan confirmed against the code are published to `docs/stig-reviews/` as human-reviewed entries.
 - **Edit a control's assessment (v3.81.0+)**: in the STIG viewer drawer, status, evidence and an optional justification are editable (Check Content and Remediation come from the STIG). Edits are saved per application in `web/data/stig-edits/` and applied by every later scan, which verifies them against the code: a confirmed edit is locked with your text kept as written, a contradicted one stays Open with a note and your edit kept. If the STIG release changes, the edit is not carried over and the control is re-assessed.
 - **Add STIG controls to Jira manually**: in the STIG viewer, tick controls (or open one and click **Add to Jira**), pick the Jira board key (MID, SAP, IRIS…), issue type, Epic and an optional tracking ticket, then create. The board is shown and editable for every request, tickets are deduplicated per board, and you stay on the page. Scan-time posting below stays off by default.
 - **Projects (v3.79.0+)**: the **Projects** page groups several applications (repositories built by different teams) into one system / ATO boundary. Each project has a name, optional description and Jira board key, and a list of repositories with a role (frontend, backend, infrastructure, other). An application can belong to several projects. Projects are saved in `web/data/projects.json`; each project has a **STIG roll-up** (v3.80.0+) that combines every member repository's latest STIG scan per control: a control is Not a Finding only when all repositories satisfy their part, Open if any is Open, otherwise Evidence needed.
 - **Run STIG for selected controls (v3.84.0+)**: check controls in the STIG Findings toolbar (or open one in the drawer) and choose Run STIG. Only those controls are reassessed into a new `stig` scan whose parent is the scan you started from; all other controls are carried forward unchanged and marked "carried forward from" the scan they were assessed in. Locked or high-confidence closed controls ask for an explicit override. From the CLI: `run-stig-assessment.py --only V-222425,V-222426 --carry-from scans/<previous scan>`. Needs the AI endpoint to be reachable.
-- **STIG gaps in Jira (opt-in)**: set `EPYON_STIG_JIRA=true` (plus the usual `JIRA_*` environment credentials) and Layer 13 posts one summary comment to the tracking ticket and files one ticket per confirmed Open control, linked to the tracker. The tracker is the key in the record index's "Tracked in Jira by" line, else an open ticket labelled `stig-tracking`; set `EPYON_STIG_JIRA_CREATE_TRACKER=true` to let Epyon create one. Re-runs never duplicate tickets, at most `EPYON_STIG_JIRA_MAX_TICKETS` (default 25) are created per run, and Jira problems never block the scan. Controls that are Not Reviewed, failed citation checks or need owner confirmation are in the comment but get no ticket.
+- **STIG gaps in Jira (opt-in)**: set `EPYON_STIG_JIRA=true` (plus the usual `JIRA_*` environment credentials) and Layer 26 posts one summary comment to the tracking ticket and files one ticket per confirmed Open control, linked to the tracker. The tracker is the key in the record index's "Tracked in Jira by" line, else an open ticket labelled `stig-tracking`; set `EPYON_STIG_JIRA_CREATE_TRACKER=true` to let Epyon create one. Re-runs never duplicate tickets, at most `EPYON_STIG_JIRA_MAX_TICKETS` (default 25) are created per run, and Jira problems never block the scan. Controls that are Not Reviewed, failed citation checks or need owner confirmation are in the comment but get no ticket.
 - **Consistent STIG statuses**: the web UI, Score Card and dashboard use the same four statuses and counts. "Not Reviewed" is shown as **Evidence needed** (open until evidence is supplied) and is never folded into Not Applicable; the Score Card counts it as applicable and not passing. The control drawer shows the review record (changes that may affect the control, automation recommendation, verification notes, human-reviewed marker); confidence is secondary. Older scans without record fields still render.
 - **ISSO Compliance Summary**: Per-application ISSO compliance report combining STIG controls, severity findings, and suppression data — exportable as a structured document
 - **Summary Document Export**: One-click export of AI-generated executive + technical summaries with embedded metrics and ISSO compliance table
@@ -524,9 +524,9 @@ The web image uses patched Wolfi runtime packages with Python 3.12 and Node 24, 
 
 > **Why a deployed scan can find fewer/different results than a local (`./epyon.sh`) or GitHub Actions CI run of the same target**: local runs and CI runners execute every scan tool directly against the real filesystem — there's no container indirection, so bind-mount paths are always correct. The deployed web UI is the *only* mode that spawns scan tools as sibling containers via `HOST_PROJECT_DIR`/`to_host_path()` translation, above. Every scan script that shells out to a Docker-based tool (Trivy, Checkov, Safety, Anchore, TruffleHog, ClamAV, Grype, Xeol, Syft's Docker fallback) must apply this translation to its `docker run -v` paths — a script that doesn't will still "succeed" but silently scan an empty/nonexistent directory, producing a false-clean 0-findings result with no error surfaced. If you deploy a build and see a layer report 0 findings that a local/CI run of the same target catches, check that its scan script has been updated to translate its target/output paths through `to_host_path()`. Two other differences to be aware of: the deployed image must have **`jq` installed** (nearly every scan script's own summary/count logic depends on it — without it, tools still write correct results files but their own printed "N found" summary silently falls back to 0), and the **self-assessment fixture specifically** (`tests/fixtures/self-assessment/`, baked into the image at build time) has no host-filesystem equivalent on an SSH-deployed instance, so `run-self-assessment.sh` stages a host-shared copy of it into `tmp/` before scanning — this staging step is unique to the self-assessment harness and doesn't apply to real scan targets, which are always cloned/uploaded into `tmp/` already.
 >
-> **Two environments scanning the *same* target (e.g. two Web UI deployments, or Web UI vs. GitHub Actions) can still legitimately report very different vulnerability counts** even with no bugs involved, because of real host differences: (1) **Vulnerability database freshness** — Grype/Trivy/Xeol's CVE databases update independently per host; a host that hasn't refreshed its DB in a while under-reports relative to one with a current DB. (2) **Git history depth** — the Web UI and GitHub Actions workflow both now perform a full clone by default (shallow only for HuggingFace targets), so TruffleHog's historical secret scan and Layer 21's git-log confidence scoring see the same history either way.
+> **Two environments scanning the *same* target (e.g. two Web UI deployments, or Web UI vs. GitHub Actions) can still legitimately report very different vulnerability counts** even with no bugs involved, because of real host differences: (1) **Vulnerability database freshness** — Grype/Trivy/Xeol's CVE databases update independently per host; a host that hasn't refreshed its DB in a while under-reports relative to one with a current DB. (2) **Git history depth** — the Web UI and GitHub Actions workflow both now perform a full clone by default (shallow only for HuggingFace targets), so TruffleHog's historical secret scan and Layer 7's git-log confidence scoring see the same history either way.
 >
-> **Layer 10 "Approved Base Images" baseline scan now auto-discovers each target's real base image by default** — Trivy and Anchore/Grype both resolve the baseline image via the same shared `discover_dockerfile_base_images()` helper (`scripts/shell/scan-directory-template.sh`): if no `PRIMARY_BASELINE_IMAGE`/`APPROVED_BASE_IMAGES` entry is explicitly configured in `configuration/approved-base-images.conf`, they extract the target's own Dockerfile `FROM`-line image(s) — a public image, always pullable without special registry credentials, and genuinely relevant to that repo. `configuration/approved-base-images.conf` no longer ships a `dhi/*` (Docker Hardened Images) default, since those tags require a paid Docker Hub DHI entitlement (`docker login`) that not every environment has — previously, whichever host happened to have that entitlement configured silently got a richer baseline scan than every other host. `anchore/status.json`'s `baseline_image_source` field (`"configured"` vs `"auto-discovered from Dockerfile"`) and the **Environment Notes banner** on the Scan Details page surface which path was used. DHI images remain available opt-in via the named `APPROVED_*` variables in the conf file for orgs that do have that entitlement.
+> **Layer 16 "Approved Base Images" baseline scan now auto-discovers each target's real base image by default** — Trivy and Anchore/Grype both resolve the baseline image via the same shared `discover_dockerfile_base_images()` helper (`scripts/shell/scan-directory-template.sh`): if no `PRIMARY_BASELINE_IMAGE`/`APPROVED_BASE_IMAGES` entry is explicitly configured in `configuration/approved-base-images.conf`, they extract the target's own Dockerfile `FROM`-line image(s) — a public image, always pullable without special registry credentials, and genuinely relevant to that repo. `configuration/approved-base-images.conf` no longer ships a `dhi/*` (Docker Hardened Images) default, since those tags require a paid Docker Hub DHI entitlement (`docker login`) that not every environment has — previously, whichever host happened to have that entitlement configured silently got a richer baseline scan than every other host. `anchore/status.json`'s `baseline_image_source` field (`"configured"` vs `"auto-discovered from Dockerfile"`) and the **Environment Notes banner** on the Scan Details page surface which path was used. DHI images remain available opt-in via the named `APPROVED_*` variables in the conf file for orgs that do have that entitlement.
 >
 > **Phase 0 container image build (`BUILD_ENABLED`) now defaults to `true` everywhere** — Web UI, local CLI (`./epyon.sh` / `run-target-security-scan.sh`), and GitHub Actions all build and scan the target's *actual* container image by default (SLSA provenance + cosign signature evidence, plus routing the real built image into Trivy/Anchore as the baseline). This used to default to `false` on the Web UI (never built at all) and on local CLI (unless `--build-image` was passed), while GitHub Actions defaulted to `true` — meaning Web UI/local scans of a target only ever saw a generic base image or source-only findings, while a GitHub Actions scan of the identical target saw the real OS-package/dependency CVEs baked into the shipped artifact, with no indication a whole scan phase had been silently skipped. Pass `--no-build-image` to the local CLI to opt back out (e.g. no Docker available, or scanning a non-containerized repo); the Web UI skips this phase automatically for `local_model` and `stig` scan types.
 >
@@ -536,7 +536,7 @@ The web image uses patched Wolfi runtime packages with Python 3.12 and Node 24, 
 
 > **Scanning a local project once Epyon is deployed remotely**: the "Run New Scan" form's "Target" field (an absolute path) is resolved against the **server's own filesystem**, not your machine — typing a path from your laptop won't find anything there. Either push the project to a Git remote the server can reach and use the URL field, or use the "Upload archive" toggle (.zip or .tar.gz) to upload the project directly; it's extracted server-side and scanned like a local path.
 >
-> **Scanning a container image or a local model directory via the Web UI**: use the **Scanning** toggle above the Target field to pick **Container Image** or **Local Model** instead of Project/Repository — each is its own standalone scan with nothing else to configure (no scan type/layer picker), so clicking Run Scan starts it directly. For **Container Image**, the Target field then accepts a registry reference (e.g. `ghcr.io/org/app:tag`, pulled server-side) or an `https://` URL to an image tarball (downloaded server-side); for an image that only exists on your own machine (not yet pushed to a registry), `docker save -o image.tar name:tag` it and use the **"Upload image tarball"** toggle instead — same remote-deployment caveat as local project paths applies to a locally-typed tarball path or image name/tag. For **Local Model**, the Target field takes an absolute directory path containing model weight files (`.pkl`, `.pt`, `.safetensors`, etc.) and card metadata, and runs only Layers 14–15 (Model File Analysis + Model Card Compliance); use **"Upload model archive"** for a directory that only exists on your own machine.
+> **Scanning a container image or a local model directory via the Web UI**: use the **Scanning** toggle above the Target field to pick **Container Image** or **Local Model** instead of Project/Repository — each is its own standalone scan with nothing else to configure (no scan type/layer picker), so clicking Run Scan starts it directly. For **Container Image**, the Target field then accepts a registry reference (e.g. `ghcr.io/org/app:tag`, pulled server-side) or an `https://` URL to an image tarball (downloaded server-side); for an image that only exists on your own machine (not yet pushed to a registry), `docker save -o image.tar name:tag` it and use the **"Upload image tarball"** toggle instead — same remote-deployment caveat as local project paths applies to a locally-typed tarball path or image name/tag. For **Local Model**, the Target field takes an absolute directory path containing model weight files (`.pkl`, `.pt`, `.safetensors`, etc.) and card metadata, and runs only Layers 20–21 (Model File Analysis + Model Card Compliance); use **"Upload model archive"** for a directory that only exists on your own machine.
 
 ```bash
 # Manual equivalent (local only)
@@ -680,8 +680,8 @@ GitHub Secrets are write-only: Epyon cannot fetch their values through the GitHu
 7. **Select scan mode**:
    - **quick** - Fast scan (~2-4 minutes) ⚡
    - **full** - Complete analysis (~10-20 minutes) 🔍
-   - **nightly** - Full layers 1–12 without STIG, for scheduled runs 🌙
-   - **stig** - STIG-only assessment (Layer 13) 📋
+   - **nightly** - All default layers without STIG, for scheduled runs 🌙
+   - **stig** - STIG-only assessment (Layer 26) 📋
 8. **Click "Run workflow"** to start
 9. **View results**:
    - Click on the workflow run
@@ -958,7 +958,7 @@ The workflow checks out both your repository and Epyon, then runs Epyon's scanne
 
 ### 🐳 Approved Base Images
 
-Epyon's Layer 10 "Approved Base Images" baseline scan defaults to **auto-discovering each target's own Dockerfile `FROM`-line image** — a public, always-pullable image that's genuinely relevant to that repo, resolved via a shared helper (`discover_dockerfile_base_images()`) used by both Trivy and Anchore/Grype so the two tools agree on the same baseline. Only the **final build stage** of each Dockerfile is scanned; throwaway multi-stage builder images (e.g. `FROM golang:1.24-alpine AS builder`) that never ship in the deployed artifact are skipped, and `FROM <stage-name>` references are resolved back to the real external image that stage was built from.
+Epyon's Layer 16 "Approved Base Images" baseline scan defaults to **auto-discovering each target's own Dockerfile `FROM`-line image** — a public, always-pullable image that's genuinely relevant to that repo, resolved via a shared helper (`discover_dockerfile_base_images()`) used by both Trivy and Anchore/Grype so the two tools agree on the same baseline. Only the **final build stage** of each Dockerfile is scanned; throwaway multi-stage builder images (e.g. `FROM golang:1.24-alpine AS builder`) that never ship in the deployed artifact are skipped, and `FROM <stage-name>` references are resolved back to the real external image that stage was built from.
 
 **Why not a fixed default image?** A single hardcoded default (previously `dhi/caddy:latest`, a Docker Hardened Images tag) is both **gated** — DHI images require a paid Docker Hub entitlement (`docker login`), so hosts without it silently got zero baseline findings while authenticated hosts got a full batch — and **semantically irrelevant** to most repos (comparing a Caddy web-server image against an unrelated Python/Node/Go application isn't a meaningful baseline). Auto-discovery avoids both problems and keeps results consistent across local/CI/deployed environments.
 
@@ -991,11 +991,12 @@ Epyon's Layer 10 "Approved Base Images" baseline scan defaults to **auto-discove
 15. **🌐 Network Discovery** - Port, protocol, and service enumeration from config files and manifests
 16. **🥒 PickleScan** - ML model serialization safety scanning (`.pkl`, `.pt`, `.bin`, `.h5`, `.ckpt`, etc.)
 17. **📄 Model Card Compliance** - HuggingFace model card validation against documentation standards
-18. **📋 STIG Compliance** - AI-assisted DISA STIG assessment (Layer 13; `full`/`stig` modes)
-19. **🔗 Model Provenance** - Blocklist, typosquatting and signature checks for ML models (Layer 18)
-20. **🏗️ Inference Environment Security** - Dockerfile/Compose/Kubernetes misconfiguration checks for inference stacks (Layer 19)
-21. **🧪 ML Runtime Analysis** - Sandboxed model-loading behaviour analysis (Layer 20; opt-in with `RUN_ML_RUNTIME=true`)
-22. **🧬 Compromised Source Detection** - Package-manager config and source cross-checks (Layer 21)
+18. **📋 STIG Compliance** - AI-assisted DISA STIG assessment (Layer 26; `full`/`stig` modes)
+19. **🔗 Model Provenance** - Blocklist, typosquatting and signature checks for ML models (Layer 22)
+20. **🏗️ Inference Environment Security** - Dockerfile/Compose/Kubernetes misconfiguration checks for inference stacks (Layer 23)
+21. **🧪 ML Runtime Analysis** - Sandboxed model-loading behaviour analysis (Layer 24; opt-in with `RUN_ML_RUNTIME=true`)
+22. **🧬 Compromised Source Detection** - Package-manager config and source cross-checks (Layer 7)
+23. **🔐 PQC Readiness** - Cryptographic inventory and quantum-vulnerable algorithm detection with a CycloneDX CBOM (Layer 19)
 
 The numbered list above is feature order; layer numbers in parentheses and in the scan matrix are the canonical IDs, and the highest is 21.
 
@@ -1049,14 +1050,14 @@ Epyon enriches CVE findings from **seven global vulnerability feeds** for compre
 - Scheduled runs every 89 days to maintain artifact retention
 
 **✅ Cross-Layer Self-Assessment (Scanner Validation):**
-- `scripts/shell/run-self-assessment.sh` runs a real full (21-layer) scan against a synthetic, intentionally-vulnerable fixture (`tests/fixtures/self-assessment/`) with known planted findings, then `scripts/shell/compare-self-assessment.py` checks that each layer actually detected what it should have — proving the scanners work, not just that they didn't crash.
+- `scripts/shell/run-self-assessment.sh` runs a real full (26-layer) scan against a synthetic, intentionally-vulnerable fixture (`tests/fixtures/self-assessment/`) with known planted findings, then `scripts/shell/compare-self-assessment.py` checks that each layer actually detected what it should have — proving the scanners work, not just that they didn't crash.
 - Layers that can't be deterministically planted in a static fixture (e.g. SonarQube requires a live server, ClamAV is often preempted by desktop antivirus) are reported as `not_validated` / `environment_limited` with an explanation, never a false pass.
 - Runnable via CI (`.github/workflows/self-assessment.yml`) or on demand from the Web Dashboard's **Performance** page via the **"▶ Run Self-Diagnostic"** button, which streams live progress and refreshes a per-layer pass/fail/skip table (🟢/🔴/🟡/⚪) with a plain-language reason for each result once the run completes. The table also includes a "Ran at" column and a chronological step-by-step timeline (reconstructed from each layer's own output-file mtime), so you can see when each layer finished even after reloading the page — the live console log itself is not persisted.
-- Individual layers can be toggled on/off before running (`run-self-assessment.sh --layers 1,2,7,8`, or via checkboxes in the Web Dashboard panel) to validate only specific scanners instead of the full ~5 minute run; unselected layers are reported as `"skipped"` rather than pass/fail.
+- Individual layers can be toggled on/off before running (`run-self-assessment.sh --layers 1,2,8,15`, or via checkboxes in the Web Dashboard panel) to validate only specific scanners instead of the full ~5 minute run; unselected layers are reported as `"skipped"` rather than pass/fail.
 - **Note the inverted polarity for real scans**: self-assessment PASSes a layer when it *does* detect a planted finding (proving the scanner works). A real scan of your own target is the opposite — see the PASS/FAIL gate below.
 
 **✅ Overall Scan PASS/FAIL Gate:**
-- Every scan gets a dashboard-only 🟢 PASS / 🔴 FAIL verdict that mirrors `scripts/shell/check-severity-gate.sh`'s default CI policy (`FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true`, `HIGH_THRESHOLD=4`): FAIL if any Critical severity vulnerability, malware hit, or secret/compromised-source finding (TruffleHog, Layer 21) is present, or if High severity vulnerabilities + misconfigurations (Checkov) meet or exceed the threshold; PASS otherwise. A small number of High findings below the threshold intentionally PASSes, matching the real severity gate.
+- Every scan gets a dashboard-only 🟢 PASS / 🔴 FAIL verdict that mirrors `scripts/shell/check-severity-gate.sh`'s default CI policy (`FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true`, `HIGH_THRESHOLD=4`): FAIL if any Critical severity vulnerability, malware hit, or secret/compromised-source finding (TruffleHog, Layer 7) is present, or if High severity vulnerabilities + misconfigurations (Checkov) meet or exceed the threshold; PASS otherwise. A small number of High findings below the threshold intentionally PASSes, matching the real severity gate.
 - Shown on the Overview app cards, each application's scan timeline, and the Scan Details page header.
 - Does not affect GitHub Actions workflow exit codes or CI job status — this is a dashboard/API-only verdict (`gate_status` field on `GET /api/scans/{scan_id}` and `/api/applications`), computed from the scan's findings independently of the actual `check-severity-gate.sh` run for that scan.
 
@@ -1195,7 +1196,7 @@ Scan any external application or directory with comprehensive security analysis 
 
 ```bash
 # Quickest start — use the root entry point (no need to remember script paths)
-./epyon.sh /path/to/your/project           # Full scan (all 21 layers)
+./epyon.sh /path/to/your/project           # Full scan (all 26 layers)
 ./epyon.sh /path/to/your/project quick     # Quick scan
 ./epyon.sh --help                          # Full option reference
 
@@ -1298,7 +1299,7 @@ open scans/$LATEST_SCAN/consolidated-reports/dashboards/security-dashboard.html
 ```bash
 cd /path/to/epyon
 
-# Full scan - all 21 layers (recommended)
+# Full scan - all 26 layers (recommended)
 ./epyon.sh "/path/to/project" full
 
 # Individual Layer Execution using TARGET_DIR method:
@@ -1306,40 +1307,40 @@ cd /path/to/epyon
 # Layer 1: SBOM Generation (Syft - CycloneDX + Syft JSON)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-sbom-scan.sh
 
-# Layer 2: Secret Detection (TruffleHog)
+# Layer 8: Secret Detection (TruffleHog)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-trufflehog-scan.sh filesystem
 
-# Layer 3: Code Quality Analysis (SonarQube)
+# Layer 10: Code Quality Analysis (SonarQube)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-sonar-analysis.sh
 
-# Layer 4: Malware Detection (ClamAV)
+# Layer 11: Malware Detection (ClamAV)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-clamav-scan.sh
 
-# Layer 5: Helm Chart Building - Interactive ECR authentication
+# Layer 14: Helm Chart Building - Interactive ECR authentication
 TARGET_DIR="/path/to/project" ./scripts/shell/run-helm-build.sh
 
-# Layer 6: IaC Security (Checkov)
+# Layer 13: IaC Security (Checkov)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-checkov-scan.sh filesystem
 
-# Layer 7: Container Security (Trivy)
+# Layer 15: Container Security (Trivy)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-trivy-scan.sh filesystem
 
-# Layer 8: Vulnerability Scanning (Grype)
+# Layer 2: Vulnerability Scanning (Grype)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-grype-scan.sh filesystem
 
-# Layer 9: EOL Detection (Xeol)
+# Layer 6: EOL Detection (Xeol)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-xeol-scan.sh filesystem
 
-# Layer 10: Container Analysis (Anchore)
+# Layer 16: Container Analysis (Anchore)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-anchore-scan.sh
 
-# Layer 12: LLM Security Probing (Garak — opt-in via RUN_GARAK=true)
+# Layer 25: LLM Security Probing (Garak — opt-in via RUN_GARAK=true)
 TARGET_DIR="/path/to/project" ./scripts/shell/run-garak-scan.sh
 
-# Layer 14: Pickle/Serialization Safety
+# Layer 20: Pickle/Serialization Safety
 TARGET_DIR="/path/to/model-repo" ./scripts/shell/run-picklescan.sh
 
-# Layer 15: Model Card Compliance
+# Layer 21: Model Card Compliance
 TARGET_DIR="/path/to/model-repo" ./scripts/shell/run-modelcard-check.sh
 
 # Report Consolidation (integrated into complete scan)
@@ -1559,15 +1560,15 @@ Epyon provides **excellent security coverage for Python applications** with comp
 
 **Current AI/ML Capabilities:**
 - ✅ **Python ML Libraries**: Scans vulnerabilities in TensorFlow, PyTorch, scikit-learn, etc.
-- ✅ **Dependency Security**: Detects CVEs in ML framework dependencies + typosquatted ML packages (Layer 8.5)
+- ✅ **Dependency Security**: Detects CVEs in ML framework dependencies + typosquatted ML packages (Layer 3)
 - ✅ **Container Security**: Scans ML model serving containers (TensorFlow Serving, TorchServe)
 - ✅ **Code Quality**: Analyzes ML training scripts and inference code
-- ✅ **LLM Safety (Garak)**: Prompt injection, jailbreaking, and safety probe testing (Layer 12)
-- ✅ **Comprehensive Model File Analysis**: Multi-format scanner for pickle, PyTorch JIT, ONNX, TensorFlow exploits (Layer 14)
-- ✅ **Model Card Compliance**: Validates HuggingFace model cards against documentation standards (Layer 15)
-- ✅ **Model Provenance & Threat Intelligence**: Blocklist matching, typosquatting detection, signature verification (Layer 18)
-- ✅ **Inference Environment Security**: Dockerfile/K8s manifest security analysis for 25+ misconfigurations (Layer 19)
-- ✅ **ML Runtime Behavioral Analysis**: Opt-in sandboxed model loading with behavior monitoring (Layer 20)
+- ✅ **LLM Safety (Garak)**: Prompt injection, jailbreaking, and safety probe testing (Layer 25)
+- ✅ **Comprehensive Model File Analysis**: Multi-format scanner for pickle, PyTorch JIT, ONNX, TensorFlow exploits (Layer 20)
+- ✅ **Model Card Compliance**: Validates HuggingFace model cards against documentation standards (Layer 21)
+- ✅ **Model Provenance & Threat Intelligence**: Blocklist matching, typosquatting detection, signature verification (Layer 22)
+- ✅ **Inference Environment Security**: Dockerfile/K8s manifest security analysis for 25+ misconfigurations (Layer 23)
+- ✅ **ML Runtime Behavioral Analysis**: Opt-in sandboxed model loading with behavior monitoring (Layer 24)
 - ✅ **ML STIG Compliance**: 15 AI/ML security controls assessed via rule-based analysis; opt-in with `EPYON_STIG_ML_CONTROLS=true`, not part of the default STIG scan
 
 ### Recommended Usage for Python/AI Projects
@@ -1583,11 +1584,11 @@ Epyon provides **excellent security coverage for Python applications** with comp
 
 #### Python ML/AI Application
 ```bash
-# Full ML security scan — all 20 layers including ML provenance + infrastructure
+# Full ML security scan — all 26 layers including ML provenance + infrastructure
 RUN_MODEL_PROVENANCE=true RUN_INFERENCE_SECURITY=true \
   ./scripts/shell/run-target-security-scan.sh "/path/to/ml-app" full
 
-# Quick ML security check — Layers 1, 2, 7, 8, 8.5, 14, 18 only
+# Quick ML security check — Layers 1, 2, 3, 8, 15, 20, 22 only
 RUN_PICKLESCAN=true RUN_MODEL_PROVENANCE=true \
   ./scripts/shell/run-target-security-scan.sh "/path/to/ml-app" quick
 
@@ -2073,14 +2074,15 @@ export TARGET_DIR="/workspace" && ./scripts/shell/run-target-security-scan.sh "$
 - ✅ **Deduplication of suppressed findings** across both dashboards
 
 ### 🆕 Previous Updates (v3.1.0) - HuggingFace Scanning Suite & STIG Confidence
-- ✅ **Layer 14 — Comprehensive Model File Analysis** (`run-picklescan.py`): Multi-format scanner detects malicious code in pickle (`.pkl`, `.pth`, `.bin`), PyTorch JIT (`.pt`), ONNX (`.onnx`), TensorFlow SavedModel, and config files; identifies dangerous imports (subprocess, socket, eval), JIT exploits, operator injection, and obfuscation patterns (base64, hex escapes); outputs normalized findings array to `picklescan/picklescan-results.json`
-- ✅ **Layer 15 — Model Card Compliance** (`run-modelcard-check.sh`): validates HuggingFace-style model cards against 10 documentation standards (required sections, YAML frontmatter fields, safetensors format recommendation); flexible pattern matching handles diverse card conventions
-- ✅ **Layer 18 — Model Provenance & Threat Intelligence** (`run-model-provenance-check.py`): Validates model authenticity via blocklist matching (SHA256 hashes, compromised authors/repos in `ml-blocklist.json`), typosquatting detection (Levenshtein distance < 3), optional GPG signature verification, and HuggingFace reputation checks (requires `HF_TOKEN`); supports remote threat feeds via URL
-- ✅ **Layer 19 — Inference Environment Security** (`run-inference-security-scan.sh`): Pure-bash static analysis of Dockerfile, docker-compose, and Kubernetes manifests for 25+ misconfigurations (privileged mode, root user execution, dangerous capabilities like SYS_ADMIN, missing `runAsNonRoot`, disabled AppArmor/seccomp); outputs findings to `inference-security/inference-security-results.json`
-- ✅ **Layer 20 — ML Runtime Behavioral Analysis** (`run-ml-runtime-analysis.py`): **Opt-in only** — Sandboxed model loading in isolated Docker/Podman container with network disabled, read-only filesystem, and all capabilities dropped; monitors for network attempts, unauthorized file access, subprocess execution, and timeouts; resource-intensive (~1 minute per model); requires `RUN_ML_RUNTIME=true`. Supports sandboxing against a remote engine via `--docker-host`/`ML_RUNTIME_DOCKER_HOST` (or the standard `DOCKER_HOST` env var) for hosts without local container support.
-- ✅ **Layer 21 — Compromised Source Detection** (`run-compromised-source-check.py`): Cross-references package manager configs (`.npmrc`, `pip.conf`, `pom.xml`, `go.mod`, etc.), container/Helm manifests, and SBOMs against a registry of disclosed artifact-repository compromises (`configuration/compromised-sources.json`, e.g. CVE-2026-82329 / OpenInfra Nordix Artifactory); rates each match `high`/`medium`/`low` confidence based on whether the reference was last modified inside the confirmed incident window (best-effort via `git log`); findings include the attack path, NIST 800-53 control IDs (CM-5, CM-8, SA-11, SA-12, SI-7, SR-3, SR-4, SR-11), and a remediation checklist (quarantine, hash/signature comparison, rebuild, credential rotation, evidence retention). No Docker required; auto-enables in `full`/`nightly`.
+- ✅ **Layer 20 — Comprehensive Model File Analysis** (`run-picklescan.py`): Multi-format scanner detects malicious code in pickle (`.pkl`, `.pth`, `.bin`), PyTorch JIT (`.pt`), ONNX (`.onnx`), TensorFlow SavedModel, and config files; identifies dangerous imports (subprocess, socket, eval), JIT exploits, operator injection, and obfuscation patterns (base64, hex escapes); outputs normalized findings array to `picklescan/picklescan-results.json`
+- ✅ **Layer 21 — Model Card Compliance** (`run-modelcard-check.sh`): validates HuggingFace-style model cards against 10 documentation standards (required sections, YAML frontmatter fields, safetensors format recommendation); flexible pattern matching handles diverse card conventions
+- ✅ **Layer 22 — Model Provenance & Threat Intelligence** (`run-model-provenance-check.py`): Validates model authenticity via blocklist matching (SHA256 hashes, compromised authors/repos in `ml-blocklist.json`), typosquatting detection (Levenshtein distance < 3), optional GPG signature verification, and HuggingFace reputation checks (requires `HF_TOKEN`); supports remote threat feeds via URL
+- ✅ **Layer 23 — Inference Environment Security** (`run-inference-security-scan.sh`): Pure-bash static analysis of Dockerfile, docker-compose, and Kubernetes manifests for 25+ misconfigurations (privileged mode, root user execution, dangerous capabilities like SYS_ADMIN, missing `runAsNonRoot`, disabled AppArmor/seccomp); outputs findings to `inference-security/inference-security-results.json`
+- ✅ **Layer 24 — ML Runtime Behavioral Analysis** (`run-ml-runtime-analysis.py`): **Opt-in only** — Sandboxed model loading in isolated Docker/Podman container with network disabled, read-only filesystem, and all capabilities dropped; monitors for network attempts, unauthorized file access, subprocess execution, and timeouts; resource-intensive (~1 minute per model); requires `RUN_ML_RUNTIME=true`. Supports sandboxing against a remote engine via `--docker-host`/`ML_RUNTIME_DOCKER_HOST` (or the standard `DOCKER_HOST` env var) for hosts without local container support.
+- ✅ **Layer 7 — Compromised Source Detection** (`run-compromised-source-check.py`): Cross-references package manager configs (`.npmrc`, `pip.conf`, `pom.xml`, `go.mod`, etc.), container/Helm manifests, and SBOMs against a registry of disclosed artifact-repository compromises (`configuration/compromised-sources.json`, e.g. CVE-2026-82329 / OpenInfra Nordix Artifactory); rates each match `high`/`medium`/`low` confidence based on whether the reference was last modified inside the confirmed incident window (best-effort via `git log`); findings include the attack path, NIST 800-53 control IDs (CM-5, CM-8, SA-11, SA-12, SI-7, SR-3, SR-4, SR-11), and a remediation checklist (quarantine, hash/signature comparison, rebuild, credential rotation, evidence retention). No Docker required; auto-enables in `full`/`nightly`.
+- ✅ **Layer 19 — PQC Readiness** (`run-pqc-readiness-scan.py`): Stdlib-only cryptographic inventory of source, config, PEM keys/certificates (via `openssl` when available) and dependency manifests. Flags quantum-vulnerable algorithms (RSA, DH, DSA, ECDH/X25519, ECDSA/EdDSA, AES-128) and weak legacy primitives (3DES, RC4, MD5/SHA-1, RSA < 2048), and records PQC adoption signals (ML-KEM, ML-DSA, SLH-DSA, hybrid TLS groups such as `X25519MLKEM768`, liboqs). Key-establishment findings (harvest-now-decrypt-later exposure) rate Medium, signatures Low; findings are advisory migration items, not CVEs, and are not synced to Jira. Outputs `pqc-readiness/pqc-readiness-results.json`, `cbom.cdx.json` (best-effort CycloneDX 1.6 CBOM) and `pqc-readiness-findings.md`; shown in the PQC Readiness card. No Docker required; auto-enables in `full`/`nightly`. Skip with `SKIP_PQC_READINESS=true` or `--skip-tools pqc`.
 - ✅ **`scan-huggingface.yml` workflow**: dedicated GitHub Actions entry-point for scanning HuggingFace model, Space, and dataset repositories; resolves HF URLs automatically by type; supports optional Garak LLM probing for model repos
-- ✅ **`huggingface` scan mode**: new scan mode in `run-epyon-scan-ci.sh` that enables Layers 14–15 by default and skips irrelevant layers; added to all scan mode dropdowns
+- ✅ **`huggingface` scan mode**: new scan mode in `run-epyon-scan-ci.sh` that enables Layers 20–21 by default and skips irrelevant layers; added to all scan mode dropdowns
 - ✅ **STIG confidence scoring**: each STIG control now receives an AI-generated confidence score (0–100) based on evidence quality, specificity, and certainty; displayed as color-coded badges in the web UI and appended to `.md`/`.cklb` findings
 - ✅ **STIG JSON download**: the web UI offers `↓ findings.json` (all STIGs or one via `?slug=`) next to `.md`/`.cklb`, served by `GET /api/scans/{id}/stig-findings-json`
 - ✅ **POA&M export**: scan detail has a POA&M card (roll-up tiles, `↓ POA&M.csv`, **View POA&M Inline** for the full table) (Open STIG controls + Critical/High CVEs, severity-SLA completion dates), served by `GET /api/scans/{id}/poam`. Every POA&M view shows its source scans; the per-application POA&M takes CVEs only from the latest full/nightly scan (never a partial quick scan), and a POA&M opened from a quick scan is flagged as incomplete SLA days per severity are configurable in the section (default 7/30/90/180) and each item's date can be set manually; both persist in `web/data/poam-config.json`. The **POA&M** nav page rolls items up per application (totals, severity, overdue) and **View POA&M** opens the full table on its own page

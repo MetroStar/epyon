@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for Layer 21 — Compromised Source / Supply Chain Incident Detection
+# Tests for Layer 7 — Compromised Source / Supply Chain Incident Detection
 # Tests run-compromised-source-check.py and run-compromised-source-check.sh
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
@@ -26,7 +26,7 @@ teardown() {
 @test "Compromised-source scanner: --help flag works" {
     run python3 "$PYTHON_SCANNER" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 21" ]]
+    [[ "$output" =~ "Layer 7" ]]
     [[ "$output" =~ "Compromised Source" ]]
 }
 
@@ -154,7 +154,7 @@ EOF
 @test "Compromised-source wrapper: --help flag works" {
     run bash "$BASH_WRAPPER" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 21" ]]
+    [[ "$output" =~ "Layer 7" ]]
 }
 
 @test "Compromised-source wrapper: runs end-to-end via orchestrator environment" {

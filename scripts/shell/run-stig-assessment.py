@@ -3370,7 +3370,7 @@ def assess_ml_controls(
     target_dir: str,
 ) -> None:
     """
-    Assess ML-specific security controls based on findings from Layers 14, 18, 19, 20.
+    Assess ML-specific security controls based on findings from Layers 20, 22, 23, 24.
     
     This function:
     1. Loads ML-Security-Checklist.json control definitions
@@ -3512,7 +3512,7 @@ def _assess_ml_control(
             files = ", ".join(set(f.get("file", "unknown") for f in dangerous_import_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 14 detected dangerous imports in model files: {files}. "
+                "evidence": f"Layer 20 detected dangerous imports in model files: {files}. "
                            f"Found {len(dangerous_import_findings)} instances of dangerous imports "
                            f"(subprocess, os.system, socket, eval, exec). These could lead to arbitrary "
                            f"code execution during model loading.",
@@ -3520,7 +3520,7 @@ def _assess_ml_control(
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 14 scanned model files and found no dangerous imports.",
+            "evidence": "Layer 20 scanned model files and found no dangerous imports.",
             "confidence": 90,
         }
     
@@ -3532,13 +3532,13 @@ def _assess_ml_control(
             files = ", ".join(set(f.get("file", "unknown") for f in obfuscation_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 14 detected obfuscated payloads in configuration files: {files}. "
+                "evidence": f"Layer 20 detected obfuscated payloads in configuration files: {files}. "
                            f"Found {len(obfuscation_findings)} instances of base64/hex encoding or escape sequences.",
                 "confidence": 92,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 14 scanned configuration files and found no obfuscation patterns.",
+            "evidence": "Layer 20 scanned configuration files and found no obfuscation patterns.",
             "confidence": 88,
         }
     
@@ -3550,13 +3550,13 @@ def _assess_ml_control(
             operators = ", ".join(set(f.get("evidence", "").split(": ")[-1] for f in onnx_findings if ": " in f.get("evidence", "")))
             return {
                 "status": "Open",
-                "evidence": f"Layer 14 detected dangerous ONNX operators: {operators}. "
+                "evidence": f"Layer 20 detected dangerous ONNX operators: {operators}. "
                            f"These custom operators could execute arbitrary code.",
                 "confidence": 93,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 14 scanned ONNX models and found no dangerous custom operators.",
+            "evidence": "Layer 20 scanned ONNX models and found no dangerous custom operators.",
             "confidence": 87,
         }
     
@@ -3568,13 +3568,13 @@ def _assess_ml_control(
             files = ", ".join(set(f.get("file", "unknown") for f in pytorch_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 14 detected embedded Python code in PyTorch files: {files}. "
+                "evidence": f"Layer 20 detected embedded Python code in PyTorch files: {files}. "
                            f"JIT exploits with embedded code could execute during model loading.",
                 "confidence": 94,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 14 scanned PyTorch models and found no embedded Python code.",
+            "evidence": "Layer 20 scanned PyTorch models and found no embedded Python code.",
             "confidence": 86,
         }
     
@@ -3586,13 +3586,13 @@ def _assess_ml_control(
             hashes = ", ".join(set(f.get("file", "unknown") for f in blocked_hash_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 18 detected models matching blocked hashes: {hashes}. "
+                "evidence": f"Layer 22 detected models matching blocked hashes: {hashes}. "
                            f"These models are known malicious per threat intelligence database.",
                 "confidence": 99,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 18 validated model hashes against blocklist - no matches found.",
+            "evidence": "Layer 22 validated model hashes against blocklist - no matches found.",
             "confidence": 95,
         }
     
@@ -3604,13 +3604,13 @@ def _assess_ml_control(
             authors = ", ".join(set(f.get("evidence", "").split(": ")[-1] for f in blocked_author_findings if ": " in f.get("evidence", "")))
             return {
                 "status": "Open",
-                "evidence": f"Layer 18 detected models from blocked authors: {authors}. "
+                "evidence": f"Layer 22 detected models from blocked authors: {authors}. "
                            f"These authors are listed in threat intelligence as compromised or malicious.",
                 "confidence": 96,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 18 validated model authors against blocklist - no matches found.",
+            "evidence": "Layer 22 validated model authors against blocklist - no matches found.",
             "confidence": 92,
         }
     
@@ -3622,13 +3622,13 @@ def _assess_ml_control(
             models = ", ".join(set(f"{f.get('file', 'unknown')} (distance from {f.get('evidence', '').split('from ')[-1].split(')')[0] if 'from' in f.get('evidence', '') else 'unknown'})" for f in typosquat_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 18 detected potential typosquatting: {models}. "
+                "evidence": f"Layer 22 detected potential typosquatting: {models}. "
                            f"Model names have Levenshtein distance < 3 from popular models.",
                 "confidence": 91,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 18 checked model names for typosquatting - none detected.",
+            "evidence": "Layer 22 checked model names for typosquatting - none detected.",
             "confidence": 89,
         }
     
@@ -3640,13 +3640,13 @@ def _assess_ml_control(
             count = len(unverified_findings)
             return {
                 "status": "Open",
-                "evidence": f"Layer 18 found {count} models without GPG signatures. "
+                "evidence": f"Layer 22 found {count} models without GPG signatures. "
                            f"Models should be signed for authenticity verification.",
                 "confidence": 75,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 18 verified all models have GPG signatures or models are internally developed.",
+            "evidence": "Layer 22 verified all models have GPG signatures or models are internally developed.",
             "confidence": 70,
         }
     
@@ -3658,13 +3658,13 @@ def _assess_ml_control(
             count = len(incomplete_card_findings)
             return {
                 "status": "Open",
-                "evidence": f"Layer 18 found {count} models with incomplete model cards. "
+                "evidence": f"Layer 22 found {count} models with incomplete model cards. "
                            f"Model cards should document intended use, limitations, and training data.",
                 "confidence": 60,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 18 verified all models have complete model cards with required sections.",
+            "evidence": "Layer 22 verified all models have complete model cards with required sections.",
             "confidence": 55,
         }
     
@@ -3676,13 +3676,13 @@ def _assess_ml_control(
             files = ", ".join(set(f.get("file", "unknown") for f in root_user_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 19 detected Dockerfiles running as root: {files}. "
+                "evidence": f"Layer 23 detected Dockerfiles running as root: {files}. "
                            f"Containers must specify non-root USER directive.",
                 "confidence": 97,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 19 verified all Dockerfiles specify non-root USER directive.",
+            "evidence": "Layer 23 verified all Dockerfiles specify non-root USER directive.",
             "confidence": 93,
         }
     
@@ -3699,13 +3699,13 @@ def _assess_ml_control(
             types = ", ".join(set(f.get("type", "unknown") for f in k8s_security_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 19 detected Kubernetes security context issues: {types}. "
+                "evidence": f"Layer 23 detected Kubernetes security context issues: {types}. "
                            f"Pods must enforce runAsNonRoot, readOnlyRootFilesystem, and drop capabilities.",
                 "confidence": 94,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 19 verified Kubernetes pods enforce proper securityContext settings.",
+            "evidence": "Layer 23 verified Kubernetes pods enforce proper securityContext settings.",
             "confidence": 90,
         }
     
@@ -3721,13 +3721,13 @@ def _assess_ml_control(
             types = ", ".join(set(f.get("type", "unknown") for f in privileged_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 19 detected privileged mode or dangerous capabilities: {types}. "
+                "evidence": f"Layer 23 detected privileged mode or dangerous capabilities: {types}. "
                            f"Containers must not run in privileged mode or with SYS_ADMIN/SYS_PTRACE capabilities.",
                 "confidence": 98,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 19 verified no containers run in privileged mode or with dangerous capabilities.",
+            "evidence": "Layer 23 verified no containers run in privileged mode or with dangerous capabilities.",
             "confidence": 95,
         }
     
@@ -3736,7 +3736,7 @@ def _assess_ml_control(
         if not layer20:
             return {
                 "status": "Not Reviewed",
-                "evidence": "Layer 20 (ML Runtime Behavioral Analysis) was not executed. "
+                "evidence": "Layer 24 (ML Runtime Behavioral Analysis) was not executed. "
                            "This is an opt-in layer requiring RUN_ML_RUNTIME=true. "
                            "Runtime network communication cannot be verified without sandbox analysis.",
                 "confidence": 0,
@@ -3747,13 +3747,13 @@ def _assess_ml_control(
             models = ", ".join(set(f.get("file", "unknown") for f in network_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 20 detected network communication attempts in models: {models}. "
+                "evidence": f"Layer 24 detected network communication attempts in models: {models}. "
                            f"Models attempted socket connections during sandbox execution.",
                 "confidence": 96,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 20 sandbox analysis found no network communication attempts.",
+            "evidence": "Layer 24 sandbox analysis found no network communication attempts.",
             "confidence": 88,
         }
     
@@ -3762,7 +3762,7 @@ def _assess_ml_control(
         if not layer20:
             return {
                 "status": "Not Reviewed",
-                "evidence": "Layer 20 (ML Runtime Behavioral Analysis) was not executed. "
+                "evidence": "Layer 24 (ML Runtime Behavioral Analysis) was not executed. "
                            "This is an opt-in layer requiring RUN_ML_RUNTIME=true. "
                            "Runtime file system access cannot be verified without sandbox analysis.",
                 "confidence": 0,
@@ -3773,13 +3773,13 @@ def _assess_ml_control(
             models = ", ".join(set(f.get("file", "unknown") for f in file_access_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 20 detected sensitive file access attempts in models: {models}. "
+                "evidence": f"Layer 24 detected sensitive file access attempts in models: {models}. "
                            f"Models attempted to access /etc/passwd, /etc/shadow, or /root/ during execution.",
                 "confidence": 97,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 20 sandbox analysis found no sensitive file access attempts.",
+            "evidence": "Layer 24 sandbox analysis found no sensitive file access attempts.",
             "confidence": 89,
         }
     
@@ -3788,7 +3788,7 @@ def _assess_ml_control(
         if not layer20:
             return {
                 "status": "Not Reviewed",
-                "evidence": "Layer 20 (ML Runtime Behavioral Analysis) was not executed. "
+                "evidence": "Layer 24 (ML Runtime Behavioral Analysis) was not executed. "
                            "This is an opt-in layer requiring RUN_ML_RUNTIME=true. "
                            "Runtime subprocess execution cannot be verified without sandbox analysis.",
                 "confidence": 0,
@@ -3799,13 +3799,13 @@ def _assess_ml_control(
             models = ", ".join(set(f.get("file", "unknown") for f in subprocess_findings))
             return {
                 "status": "Open",
-                "evidence": f"Layer 20 detected subprocess execution attempts in models: {models}. "
+                "evidence": f"Layer 24 detected subprocess execution attempts in models: {models}. "
                            f"Models attempted to execute shell commands during sandbox execution.",
                 "confidence": 98,
             }
         return {
             "status": "Not a Finding",
-            "evidence": "Layer 20 sandbox analysis found no subprocess execution attempts.",
+            "evidence": "Layer 24 sandbox analysis found no subprocess execution attempts.",
             "confidence": 90,
         }
     

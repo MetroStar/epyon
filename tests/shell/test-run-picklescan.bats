@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-# Unit tests for run-picklescan.sh (Layer 14 — Pickle/Serialization Safety)
+# Unit tests for run-picklescan.sh (Layer 20 — Pickle/Serialization Safety)
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
 SCRIPT_PATH="${SCRIPT_DIR}/run-picklescan.sh"
@@ -115,6 +115,6 @@ SCRIPT_PATH="${SCRIPT_DIR}/run-picklescan.sh"
     grep -q '"status": "skipped"' "$SCRIPT_PATH"
 }
 
-@test "run-picklescan.sh identifies Layer 14 in comments or output" {
-    grep -q "Layer 14\|layer 14\|layer-14" "$SCRIPT_PATH"
+@test "run-picklescan.sh identifies Layer 20 in comments or output" {
+    grep -q "Layer 20\|layer 20\|layer-14" "$SCRIPT_PATH"
 }

@@ -340,7 +340,7 @@ if [ "$SCAN_MODE" != "filesystem" ]; then
         # Extract FROM images from any Dockerfiles present in the repo, honoring
         # the same `.epyon-ignore.yml` path exclusions as the fs/config scans
         # above (e.g. Epyon's own self-assessment fixture's Dockerfile, which
-        # is deliberately pinned to an EOL base image for Layer 9 testing and
+        # is deliberately pinned to an EOL base image for Layer 6 testing and
         # must never be treated as a real base image in a normal scan).
         # Shared with run-anchore-scan.sh via discover_dockerfile_base_images()
         # (scan-directory-template.sh) so both tools baseline against the same

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from . import openai_summary
+from .layers import LAYER_SCHEME
 from . import github_config
 from . import stig_policy_store
 
@@ -89,42 +90,43 @@ def _compute_file_statistics(target_dir: str) -> dict:
 
 # Maps each togglable scan layer number to the SKIP_<TOOL> environment
 # variable run-epyon-scan-ci.sh checks to decide whether to run it, letting
-# the Run Scan page's layer picker override scan-type defaults. Layer 3
-# (Sonar, gated on SONAR_TOKEN), Layer 12 (Garak) and Layer 13 (STIG) are
+# the Run Scan page's layer picker override scan-type defaults. Layer 10
+# (Sonar, gated on SONAR_TOKEN), Layer 25 (Garak) and Layer 26 (STIG) are
 # deliberately excluded — they already have their own dedicated opt-in
-# controls — and Layer 20 (ML Runtime) is opt-in-only and not yet exposed
-# as a picker option. Mirrors (minus 13) _SELF_ASSESSMENT_VALID_LAYERS in
+# controls — and Layer 24 (ML Runtime) is opt-in-only and not yet exposed
+# as a picker option. Mirrors (minus 26) _SELF_ASSESSMENT_VALID_LAYERS in
 # web/api/main.py, which validates the same layer numbers for the
 # self-assessment harness.
 LAYER_SKIP_ENV: dict[str, str] = {
     "1":    "SKIP_SBOM",
-    "2":    "SKIP_TRUFFLEHOG",
-    "4":    "SKIP_CLAMAV",
-    "5":    "SKIP_HELM",
-    "6":    "SKIP_CHECKOV",
-    "7":    "SKIP_TRIVY",
-    "8":    "SKIP_GRYPE",
-    "8.5":  "SKIP_PIP_AUDIT",
-    "9":    "SKIP_XEOL",
-    "10":   "SKIP_ANCHORE",
-    "11":   "SKIP_API_DISCOVERY",
-    "14":   "SKIP_PICKLESCAN",
-    "15":   "SKIP_MODELCARD",
-    "16":   "SKIP_NETWORK_DISCOVERY",
-    "18":   "SKIP_MODEL_PROVENANCE",
-    "19":   "SKIP_INFERENCE_SECURITY",
-    "21":   "SKIP_COMPROMISED_SOURCE",
+    "2":    "SKIP_GRYPE",
+    "3":    "SKIP_PIP_AUDIT",
+    "6":    "SKIP_XEOL",
+    "7":    "SKIP_COMPROMISED_SOURCE",
+    "8":    "SKIP_TRUFFLEHOG",
+    "11":   "SKIP_CLAMAV",
+    "13":   "SKIP_CHECKOV",
+    "14":   "SKIP_HELM",
+    "15":   "SKIP_TRIVY",
+    "16":   "SKIP_ANCHORE",
+    "17":   "SKIP_NETWORK_DISCOVERY",
+    "18":   "SKIP_API_DISCOVERY",
+    "19":   "SKIP_PQC_READINESS",
+    "20":   "SKIP_PICKLESCAN",
+    "21":   "SKIP_MODELCARD",
+    "22":   "SKIP_MODEL_PROVENANCE",
+    "23":   "SKIP_INFERENCE_SECURITY",
 }
 
 # Default layer set per scan mode, mirroring docs/scanning/SCAN_MATRIX.md.
 # `nightly` and `full` run an identical layer set today; `quick` runs only
-# the fast dependency/secret layers; `stig` runs nothing but Layer 13.
-# Layers 12 (Garak), 13 (STIG) and 20 (ML Runtime) are always opt-in and
+# the fast dependency/secret layers; `stig` runs nothing but Layer 26.
+# Layers 25 (Garak), 26 (STIG) and 24 (ML Runtime) are always opt-in and
 # are added on top of these defaults from their own dedicated flags
 # (run_garak/run_stig/RUN_ML_RUNTIME), never from scan mode alone.
-_QUICK_LAYERS: frozenset[str] = frozenset({"1", "2", "7", "8", "8.5", "8.6", "11.7", "11.8"})
+_QUICK_LAYERS: frozenset[str] = frozenset({"1", "2", "3", "4", "5", "8", "9", "15"})
 _NIGHTLY_FULL_EXTRA_LAYERS: frozenset[str] = frozenset(
-    {"3", "4", "5", "6", "9", "10", "11", "14", "15", "16", "18", "19", "21"}
+    {"6", "7", "10", "11", "13", "14", "16", "17", "18", "19", "20", "21", "22", "23"}
 )
 SCAN_MODE_LAYER_DEFAULTS: dict[str, frozenset[str]] = {
     "quick":       _QUICK_LAYERS,
@@ -133,7 +135,7 @@ SCAN_MODE_LAYER_DEFAULTS: dict[str, frozenset[str]] = {
     "stig":        frozenset(),
     # Local model-weight scans only run picklescan + modelcard (see
     # scan_type == "local_model" SKIP_* overrides below).
-    "local_model": frozenset({"14", "15"}),
+    "local_model": frozenset({"20", "21"}),
 }
 
 
@@ -147,7 +149,7 @@ def _resolve_layers_requested(
     for the web UI's "hide tools that did not run" feature. Uses the
     explicit Run Scan page layer-picker selection when given, otherwise
     falls back to the scan mode's default layer set (SCAN_MATRIX.md).
-    Always-opt-in layers (12/Garak, 13/STIG) are added on top when their
+    Always-opt-in layers (25/Garak, 26/STIG) are added on top when their
     own flags are set. Returns a sorted list of layer-number strings.
     """
     if selected_layers is not None and scan_type not in ("local_model", "stig"):
@@ -155,9 +157,9 @@ def _resolve_layers_requested(
     else:
         layers = set(SCAN_MODE_LAYER_DEFAULTS.get(scan_type, SCAN_MODE_LAYER_DEFAULTS["full"]))
     if run_garak:
-        layers.add("12")
+        layers.add("25")
     if run_stig or scan_type == "stig":
-        layers.add("13")
+        layers.add("26")
     return sorted(layers, key=lambda n: (float(n), n))
 
 
@@ -432,7 +434,8 @@ async def _run_scan_job_inner(
             "triggered_by":     "web-ui",
             # Container-focused layer set only (see SKIP_* below): secrets,
             # Trivy, Grype, Xeol.
-            "layers_requested": ["2", "7", "8", "9"],
+            "layers_requested": ["2", "6", "8", "15"],
+            "layer_scheme":     LAYER_SCHEME,
         }
         (scan_dir / "scan-metadata.json").write_text(_json.dumps(scan_meta, indent=2))
 
@@ -469,6 +472,7 @@ async def _run_scan_job_inner(
             "SKIP_MODEL_PROVENANCE=true",
             "SKIP_INFERENCE_SECURITY=true",
             "SKIP_COMPROMISED_SOURCE=true",
+            "SKIP_PQC_READINESS=true",
             "SKIP_STIG=true",
             "SKIP_GARAK=true",
             # No source checkout exists for an image-only scan, so the Python
@@ -705,6 +709,7 @@ async def _run_scan_job_inner(
         "epyon_version":    epyon_version,
         "triggered_by":     "web-ui",
         "layers_requested": _resolve_layers_requested(scan_type, selected_layers, run_garak, run_stig),
+        "layer_scheme":     LAYER_SCHEME,
     }
     (scan_dir / "scan-metadata.json").write_text(_json.dumps(scan_meta, indent=2))
 
@@ -718,7 +723,7 @@ async def _run_scan_job_inner(
 
         # Mirror the reusable GitHub Actions workflow's clone strategy
         # (.github/workflows/epyon-scan.yml) so TruffleHog's historical
-        # secret scan and Layer 21's git-log confidence scoring see the same
+        # secret scan and Layer 7's git-log confidence scoring see the same
         # commit history here as they do in CI, instead of this path's
         # previous unconditional --depth=1 silently truncating history and
         # producing different findings for an identical target.
@@ -768,7 +773,7 @@ async def _run_scan_job_inner(
            "NONINTERACTIVE":   "1",
            "DEBIAN_FRONTEND":  "noninteractive",
            "TERM":             "dumb",
-           # Garak is opt-in only (layer 12). `/tmp/epyon-env` (written above
+           # Garak is opt-in only (layer 25). `/tmp/epyon-env` (written above
            # from env_lines) only ever *sets* RUN_GARAK=true when requested —
            # it never clears SKIP_GARAK. run_garak_layer() in
            # run-epyon-scan-ci.sh treats SKIP_GARAK as a hard stop that wins
@@ -1125,7 +1130,8 @@ async def _run_stig_rerun_inner(
         "triggered_by": "web-ui",
         "parent_scan_id": parent_dir.name,
         "stig_rerun": {"controls": vuln_ids, "by": requested_by, "at": started},
-        "layers_requested": ["13"],
+        "layers_requested": ["26"],
+        "layer_scheme": LAYER_SCHEME,
     }, indent=2))
     job["scan_name"] = scan_name
     _append_line(job, f"[stig-rerun] New scan {scan_name} from {parent_dir.name}: {', '.join(vuln_ids)}")
@@ -1199,7 +1205,7 @@ async def run_self_assessment_job(
     progress instead of requiring someone to run it from a terminal.
 
     `layers`, if given, restricts validation to the listed manifest layer
-    numbers (e.g. ["1", "2", "7", "8", "8.5"]) via the harness's --layers
+    numbers (e.g. ["1", "2", "3", "8", "15"]) via the harness's --layers
     flag — every other layer's underlying scan step is skipped and it's
     reported with status "skipped" rather than pass/fail/not_validated.
     Omit (or pass None/empty) to run the full self-assessment, unchanged.

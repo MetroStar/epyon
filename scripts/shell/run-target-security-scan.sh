@@ -120,7 +120,7 @@ show_help() {
     echo "      --list-modes    Print available scan types and exit"
     echo "  --subdir PATH       Scan only a specific subdirectory within a Git repository"
     echo "                      (only works with Git URLs, uses sparse-checkout)"
-    echo "      --skip-tools    Comma-separated tools to skip (example: sonar,clamav,garak,stig,picklescan,model-provenance,inference-security,compromised-source)"
+    echo "      --skip-tools    Comma-separated tools to skip (example: sonar,clamav,garak,stig,picklescan,model-provenance,inference-security,compromised-source,pqc)"
     echo "      --no-garak      Skip Garak probing"
     echo "      --baseline-image IMAGE"
     echo "                      Override baseline image prompt/default"
@@ -149,25 +149,25 @@ show_help() {
     echo ""
     echo "Security Layers (full mode):"
     echo "  Layer 1:  SBOM Generation (Syft)"
-    echo "  Layer 2:  Secret Detection (TruffleHog)"
-    echo "  Layer 3:  Code Quality (SonarQube)"
-    echo "  Layer 4:  Malware Detection (ClamAV)"
-    echo "  Layer 5:  Helm Chart Build"
-    echo "  Layer 6:  IaC Security (Checkov)"
-    echo "  Layer 7:  Container Security (Trivy)"
-    echo "  Layer 8:  Vulnerability Scanning (Grype)"
-    echo "  Layer 9:  EOL Detection (Xeol)"
-    echo "  Layer 10: Container Analysis (Anchore)"
-    echo "  Layer 11: API Discovery (OpenAPI, REST, GraphQL)"
-    echo "  Layer 12: LLM Security Probing (Garak, opt-in via RUN_GARAK=true)"
-    echo "  Layer 13: STIG Compliance Assessment (requires OPENAI_API_KEY)"
-    echo "  Layer 14: Comprehensive Model File Analysis (Enhanced Picklescan)"
-    echo "  Layer 15: Model Card Compliance (ModelCard)"
-    echo "  Layer 16: Network Discovery (Ports, Protocols, Services)"
-    echo "  Layer 17: Mobile Code Detection"
-    echo "  Layer 18: Model Provenance & Threat Intelligence"
-    echo "  Layer 19: Inference Environment Security"
-    echo "  Layer 20: ML Runtime Behavioral Analysis (opt-in via RUN_ML_RUNTIME=true)"
+    echo "  Layer 8:  Secret Detection (TruffleHog)"
+    echo "  Layer 10:  Code Quality (SonarQube)"
+    echo "  Layer 11:  Malware Detection (ClamAV)"
+    echo "  Layer 14:  Helm Chart Build"
+    echo "  Layer 13:  IaC Security (Checkov)"
+    echo "  Layer 15:  Container Security (Trivy)"
+    echo "  Layer 2:  Vulnerability Scanning (Grype)"
+    echo "  Layer 6:  EOL Detection (Xeol)"
+    echo "  Layer 16: Container Analysis (Anchore)"
+    echo "  Layer 18: API Discovery (OpenAPI, REST, GraphQL)"
+    echo "  Layer 25: LLM Security Probing (Garak, opt-in via RUN_GARAK=true)"
+    echo "  Layer 26: STIG Compliance Assessment (requires OPENAI_API_KEY)"
+    echo "  Layer 20: Comprehensive Model File Analysis (Enhanced Picklescan)"
+    echo "  Layer 21: Model Card Compliance (ModelCard)"
+    echo "  Layer 17: Network Discovery (Ports, Protocols, Services)"
+    echo "  Layer 12: Mobile Code Detection"
+    echo "  Layer 22: Model Provenance & Threat Intelligence"
+    echo "  Layer 23: Inference Environment Security"
+    echo "  Layer 24: ML Runtime Behavioral Analysis (opt-in via RUN_ML_RUNTIME=true)"
     echo ""
     echo "Output:"
     echo "  Results saved to: scans/{TARGET}_{USER}_{TIMESTAMP}/"
@@ -257,6 +257,7 @@ apply_skip_tools() {
             inference-security|inference) SKIP_INFERENCE_SECURITY=true ;;
             ml-runtime) SKIP_ML_RUNTIME=true ;;
             compromised-source|supply-chain) SKIP_COMPROMISED_SOURCE=true ;;
+            pqc|pqc-readiness|quantum) SKIP_PQC_READINESS=true ;;
             *)
                 echo -e "${YELLOW}⚠️  Unknown tool in --skip-tools: $tool${NC}"
                 ;;
@@ -1259,13 +1260,13 @@ case "$SCAN_TYPE" in
         [[ "${SKIP_SBOM:-false}" != "true" ]] && run_security_tool "Complete SBOM Generation" "$SCRIPT_DIR/run-complete-sbom-scan.sh" || echo -e "${YELLOW}⏭️  Skipping SBOM (SKIP_SBOM=true)${NC}"
         export SBOM_FILE="$SCAN_DIR/sbom/filesystem.json"
 
-        # Layer 2: Secret Detection
+        # Layer 8: Secret Detection
         [[ "${SKIP_TRUFFLEHOG:-false}" != "true" ]] && run_security_tool "TruffleHog Secret Detection" "$SCRIPT_DIR/run-trufflehog-scan.sh" "filesystem" || echo -e "${YELLOW}⏭️  Skipping TruffleHog (SKIP_TRUFFLEHOG=true)${NC}"
 
-        # Layer 5: Helm (quick includes this, unlike ClamAV/Sonar/Checkov/Anchore)
+        # Layer 14: Helm (quick includes this, unlike ClamAV/Sonar/Checkov/Anchore)
         [[ "${SKIP_HELM:-false}" != "true" ]] && run_security_tool "Helm Chart Build" "$SCRIPT_DIR/run-helm-build.sh" || echo -e "${YELLOW}⏭️  Skipping Helm (SKIP_HELM=true)${NC}"
 
-        # Layer 7: Trivy (filesystem + base image)
+        # Layer 15: Trivy (filesystem + base image)
         if [[ "${SKIP_TRIVY:-false}" != "true" ]]; then
             run_security_tool "Trivy Security Analysis (Filesystem)" "$SCRIPT_DIR/run-trivy-scan.sh" "filesystem"
             run_security_tool "Trivy Base Image Analysis" "$SCRIPT_DIR/run-trivy-scan.sh" "base"
@@ -1273,7 +1274,7 @@ case "$SCAN_TYPE" in
             echo -e "${YELLOW}⏭️  Skipping Trivy (SKIP_TRIVY=true)${NC}"
         fi
 
-        # Layer 8: Grype (SBOM + images)
+        # Layer 2: Grype (SBOM + images)
         if [[ "${SKIP_GRYPE:-false}" != "true" ]]; then
             run_security_tool "Grype Vulnerability Scanning (SBOM)" "$SCRIPT_DIR/run-grype-scan.sh" "sbom"
             run_security_tool "Grype Vulnerability Scanning (Images)" "$SCRIPT_DIR/run-grype-scan.sh" "images"
@@ -1281,14 +1282,14 @@ case "$SCAN_TYPE" in
             echo -e "${YELLOW}⏭️  Skipping Grype (SKIP_GRYPE=true)${NC}"
         fi
 
-        # Layer 9: Xeol EOL detection
+        # Layer 6: Xeol EOL detection
         [[ "${SKIP_XEOL:-false}" != "true" ]] && run_security_tool "Xeol End-of-Life Detection" "$SCRIPT_DIR/run-xeol-scan.sh" || echo -e "${YELLOW}⏭️  Skipping Xeol (SKIP_XEOL=true)${NC}"
 
-        # Layer 11: API Discovery
+        # Layer 18: API Discovery
         [[ "${SKIP_API_DISCOVERY:-false}" != "true" ]] && run_security_tool "API Discovery" "$SCRIPT_DIR/run-api-discovery.sh" || echo -e "${YELLOW}⏭️  Skipping API Discovery (SKIP_API_DISCOVERY=true)${NC}"
         run_code_security_layers
 
-        # Layer 12: Garak — skipped in quick mode (opt-in via RUN_GARAK=true)
+        # Layer 25: Garak — skipped in quick mode (opt-in via RUN_GARAK=true)
         if [[ "${RUN_GARAK:-false}" == "true" ]] && [[ "${SKIP_GARAK:-false}" != "true" ]]; then
             run_security_tool "Garak LLM Security Probing" "$SCRIPT_DIR/run-garak-scan.sh"
         else
@@ -1367,80 +1368,80 @@ case "$SCAN_TYPE" in
         # Export SBOM path for other tools to use
         export SBOM_FILE="$SCAN_DIR/sbom/filesystem.json"
         
-        echo -e "${PURPLE}🔐 Layer 2: Secret Detection${NC}"
+        echo -e "${PURPLE}🔐 Layer 8: Secret Detection${NC}"
         if [[ "${SKIP_TRUFFLEHOG:-false}" != "true" ]]; then
             run_security_tool "TruffleHog Filesystem" "$SCRIPT_DIR/run-trufflehog-scan.sh" "filesystem"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 2 - TruffleHog (SKIP_TRUFFLEHOG=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 8 - TruffleHog (SKIP_TRUFFLEHOG=true)${NC}"
         fi
         
-        echo -e "${PURPLE}📊 Layer 3: Code Quality Analysis${NC}"
+        echo -e "${PURPLE}📊 Layer 10: Code Quality Analysis${NC}"
         if [[ "${SKIP_SONAR:-false}" != "true" ]]; then
             run_security_tool "SonarQube Analysis" "$SCRIPT_DIR/run-sonar-analysis.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 3 - SonarQube (SKIP_SONAR=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 10 - SonarQube (SKIP_SONAR=true)${NC}"
         fi
         
-        echo -e "${PURPLE}🦠 Layer 4: Malware Detection${NC}"
+        echo -e "${PURPLE}🦠 Layer 11: Malware Detection${NC}"
         if [[ "${SKIP_CLAMAV:-false}" != "true" ]]; then
             run_security_tool "ClamAV Antivirus Scan" "$SCRIPT_DIR/run-clamav-scan.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 4 - ClamAV (SKIP_CLAMAV=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 11 - ClamAV (SKIP_CLAMAV=true)${NC}"
         fi
         
-        echo -e "${PURPLE}🏗️  Layer 5: Helm Chart Building${NC}"
+        echo -e "${PURPLE}🏗️  Layer 14: Helm Chart Building${NC}"
         if [[ "${SKIP_HELM:-false}" != "true" ]]; then
             run_security_tool "Helm Chart Build" "$SCRIPT_DIR/run-helm-build.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 5 - Helm (SKIP_HELM=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 14 - Helm (SKIP_HELM=true)${NC}"
         fi
         
-        echo -e "${PURPLE}☸️  Layer 6: Infrastructure Security${NC}"
+        echo -e "${PURPLE}☸️  Layer 13: Infrastructure Security${NC}"
         if [[ "${SKIP_CHECKOV:-false}" != "true" ]]; then
             run_security_tool "Checkov IaC Security" "$SCRIPT_DIR/run-checkov-scan.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 6 - Checkov (SKIP_CHECKOV=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 13 - Checkov (SKIP_CHECKOV=true)${NC}"
         fi
         
-        echo -e "${PURPLE}🛡️  Layer 7: Container Security (Trivy)${NC}"
+        echo -e "${PURPLE}🛡️  Layer 15: Container Security (Trivy)${NC}"
         if [[ "${SKIP_TRIVY:-false}" != "true" ]]; then
             run_security_tool "Trivy Filesystem" "$SCRIPT_DIR/run-trivy-scan.sh" "filesystem"
             run_security_tool "Trivy Base Images" "$SCRIPT_DIR/run-trivy-scan.sh" "base"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 7 - Trivy (SKIP_TRIVY=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 15 - Trivy (SKIP_TRIVY=true)${NC}"
         fi
         
-        echo -e "${PURPLE}🔍 Layer 8: Vulnerability Detection (Grype - SBOM-based)${NC}"
+        echo -e "${PURPLE}🔍 Layer 2: Vulnerability Detection (Grype - SBOM-based)${NC}"
         if [[ "${SKIP_GRYPE:-false}" != "true" ]]; then
             run_security_tool "Grype SBOM Scan" "$SCRIPT_DIR/run-grype-scan.sh" "sbom"
             run_security_tool "Grype Base Images" "$SCRIPT_DIR/run-grype-scan.sh" "images"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 8 - Grype (SKIP_GRYPE=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 2 - Grype (SKIP_GRYPE=true)${NC}"
         fi
         
-        echo -e "${PURPLE}⚰️  Layer 9: End-of-Life Detection${NC}"
+        echo -e "${PURPLE}⚰️  Layer 6: End-of-Life Detection${NC}"
         if [[ "${SKIP_XEOL:-false}" != "true" ]]; then
             run_security_tool "Xeol EOL Detection" "$SCRIPT_DIR/run-xeol-scan.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 9 - Xeol (SKIP_XEOL=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 6 - Xeol (SKIP_XEOL=true)${NC}"
         fi
         
-        echo -e "${PURPLE}⚓ Layer 10: Anchore Security Analysis${NC}"
+        echo -e "${PURPLE}⚓ Layer 16: Anchore Security Analysis${NC}"
         if [[ "${SKIP_ANCHORE:-false}" != "true" ]]; then
             run_security_tool "Anchore Security Scan" "$SCRIPT_DIR/run-anchore-scan.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 10 - Anchore (SKIP_ANCHORE=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 16 - Anchore (SKIP_ANCHORE=true)${NC}"
         fi
         
-        echo -e "${PURPLE}🌐 Layer 11: API Discovery${NC}"
+        echo -e "${PURPLE}🌐 Layer 18: API Discovery${NC}"
         if [[ "${SKIP_API_DISCOVERY:-false}" != "true" ]]; then
             run_security_tool "API Discovery" "$SCRIPT_DIR/run-api-discovery.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 11 - API Discovery (SKIP_API_DISCOVERY=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 18 - API Discovery (SKIP_API_DISCOVERY=true)${NC}"
         fi
         run_code_security_layers
 
-        echo -e "${PURPLE}🤖 Layer 12: LLM Security Probing${NC}"
+        echo -e "${PURPLE}🤖 Layer 25: LLM Security Probing${NC}"
         # Garak is skipped by default in full mode to match CI behavior.
         # Set RUN_GARAK=true to opt-in, or use SKIP_GARAK=true / --no-garak to force-skip.
         if [[ "${RUN_GARAK:-false}" == "true" ]] && [[ "${SKIP_GARAK:-false}" != "true" ]]; then
@@ -1449,8 +1450,8 @@ case "$SCAN_TYPE" in
             echo -e "${YELLOW}⏭️  Skipping Garak LLM Security Probing (set RUN_GARAK=true to enable)${NC}"
         fi
 
-        echo -e "${PURPLE}📐 Layer 13: STIG Compliance Assessment${NC}"
-        # Mirrors run-epyon-scan-ci.sh's Layer 13 gating: runs whenever this is
+        echo -e "${PURPLE}📐 Layer 26: STIG Compliance Assessment${NC}"
+        # Mirrors run-epyon-scan-ci.sh's Layer 26 gating: runs whenever this is
         # a full scan (this script has no separate "stig"-only mode) unless
         # explicitly skipped. run-stig-scan.sh degrades gracefully without
         # OPENAI_API_KEY (marks controls "Not Reviewed" instead of failing),
@@ -1474,20 +1475,20 @@ case "$SCAN_TYPE" in
                     "$SCRIPT_DIR/run-stig-scan.sh" "$TARGET_DIR" || \
                     echo -e "${YELLOW}⚠️  STIG assessment completed with warnings${NC}"
             else
-                echo -e "${YELLOW}⚠️  run-stig-scan.sh not found, skipping Layer 13 - STIG${NC}"
+                echo -e "${YELLOW}⚠️  run-stig-scan.sh not found, skipping Layer 26 - STIG${NC}"
             fi
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 13 - STIG (SKIP_STIG=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 26 - STIG (SKIP_STIG=true)${NC}"
         fi
 
-        echo -e "${PURPLE}🔌 Layer 16: Network Discovery (Ports, Protocols, Services)${NC}"
+        echo -e "${PURPLE}🔌 Layer 17: Network Discovery (Ports, Protocols, Services)${NC}"
         if [[ "${SKIP_NETWORK_DISCOVERY:-false}" != "true" ]]; then
             run_security_tool "Network Discovery" "$SCRIPT_DIR/run-network-discovery.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 16 - Network Discovery (SKIP_NETWORK_DISCOVERY=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 17 - Network Discovery (SKIP_NETWORK_DISCOVERY=true)${NC}"
         fi
 
-        echo -e "${PURPLE}🥒 Layer 14: Comprehensive Model File Analysis${NC}"
+        echo -e "${PURPLE}🥒 Layer 20: Comprehensive Model File Analysis${NC}"
         if [[ "${SKIP_PICKLESCAN:-false}" != "true" ]]; then
             # Enhanced picklescan with multi-format support.
             # NOTE: run_security_tool checks `[[ -x "$script_path" ]]` on its
@@ -1502,47 +1503,47 @@ case "$SCAN_TYPE" in
             # argument error, still producing zero output.
             run_security_tool "Enhanced Picklescan" "$(command -v python3)" "$SCRIPT_DIR/run-picklescan.py --target $TARGET_DIR --scan-dir $SCAN_DIR --app-name $TARGET_NAME --formats pickle,pytorch,onnx,tensorflow,config"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 14 - Enhanced Picklescan (SKIP_PICKLESCAN=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 20 - Enhanced Picklescan (SKIP_PICKLESCAN=true)${NC}"
         fi
 
-        echo -e "${PURPLE}📋 Layer 15: Model Card Compliance${NC}"
+        echo -e "${PURPLE}📋 Layer 21: Model Card Compliance${NC}"
         if [[ "${SKIP_MODELCARD:-false}" != "true" ]]; then
             run_security_tool "Model Card Compliance" "$SCRIPT_DIR/run-modelcard-check.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 15 - ModelCard (SKIP_MODELCARD=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 21 - ModelCard (SKIP_MODELCARD=true)${NC}"
         fi
 
-        echo -e "${PURPLE}📱 Layer 17: Mobile Code Detection${NC}"
+        echo -e "${PURPLE}📱 Layer 12: Mobile Code Detection${NC}"
         if [[ "${SKIP_MOBILE_CODE:-false}" != "true" ]]; then
             # --target/--scan-dir/--app-name are required (argparse, no
-            # env-var fallback) — see Layer 14's note above for why this
+            # env-var fallback) — see Layer 20's note above for why this
             # matters.
             run_security_tool "Mobile Code Detection" "$(command -v python3)" "$SCRIPT_DIR/run-mobile-code-scan.py --target $TARGET_DIR --scan-dir $SCAN_DIR --app-name $TARGET_NAME"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 17 - Mobile Code (SKIP_MOBILE_CODE=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 12 - Mobile Code (SKIP_MOBILE_CODE=true)${NC}"
         fi
 
-        echo -e "${PURPLE}🔐 Layer 18: Model Provenance & Threat Intelligence${NC}"
+        echo -e "${PURPLE}🔐 Layer 22: Model Provenance & Threat Intelligence${NC}"
         if [[ "${SKIP_MODEL_PROVENANCE:-false}" != "true" ]]; then
             # Model provenance validation and threat intelligence lookup
             run_security_tool "Model Provenance Check" "$SCRIPT_DIR/run-model-provenance-check.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 18 - Model Provenance (SKIP_MODEL_PROVENANCE=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 22 - Model Provenance (SKIP_MODEL_PROVENANCE=true)${NC}"
         fi
 
-        echo -e "${PURPLE}🐳 Layer 19: Inference Environment Security${NC}"
+        echo -e "${PURPLE}🐳 Layer 23: Inference Environment Security${NC}"
         if [[ "${SKIP_INFERENCE_SECURITY:-false}" != "true" ]]; then
             # Container and K8s security configuration analysis
             run_security_tool "Inference Security Scan" "$SCRIPT_DIR/run-inference-security-scan.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 19 - Inference Security (SKIP_INFERENCE_SECURITY=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 23 - Inference Security (SKIP_INFERENCE_SECURITY=true)${NC}"
         fi
 
-        echo -e "${PURPLE}🧪 Layer 20: ML Runtime Behavioral Analysis${NC}"
-        # Layer 20 is opt-in only due to resource requirements (Docker/Podman + sandbox execution)
+        echo -e "${PURPLE}🧪 Layer 24: ML Runtime Behavioral Analysis${NC}"
+        # Layer 24 is opt-in only due to resource requirements (Docker/Podman + sandbox execution)
         if [[ "${RUN_ML_RUNTIME:-false}" == "true" ]] && [[ "${SKIP_ML_RUNTIME:-false}" != "true" ]]; then
             # --target/--scan-dir/--app-name are required (argparse, no
-            # env-var fallback) — see Layer 14's note above for why this
+            # env-var fallback) — see Layer 20's note above for why this
             # matters. ML_RUNTIME_DOCKER_HOST optionally points the sandbox
             # at a remote Docker/Podman engine (e.g. over VPN) for hosts
             # without local container support.
@@ -1551,20 +1552,28 @@ case "$SCAN_TYPE" in
             run_security_tool "ML Runtime Analysis" "$(command -v python3)" "$SCRIPT_DIR/run-ml-runtime-analysis.py $ML_RUNTIME_ARGS"
         else
             if [[ "${SKIP_ML_RUNTIME:-false}" == "true" ]]; then
-                echo -e "${YELLOW}⏭️  Skipping Layer 20 - ML Runtime Analysis (SKIP_ML_RUNTIME=true)${NC}"
+                echo -e "${YELLOW}⏭️  Skipping Layer 24 - ML Runtime Analysis (SKIP_ML_RUNTIME=true)${NC}"
             else
-                echo -e "${YELLOW}⏭️  Skipping Layer 20 - ML Runtime Analysis (set RUN_ML_RUNTIME=true to enable)${NC}"
+                echo -e "${YELLOW}⏭️  Skipping Layer 24 - ML Runtime Analysis (set RUN_ML_RUNTIME=true to enable)${NC}"
             fi
         fi
 
-        echo -e "${PURPLE}🔗 Layer 21: Compromised Source Detection${NC}"
+        echo -e "${PURPLE}🔗 Layer 7: Compromised Source Detection${NC}"
         if [[ "${SKIP_COMPROMISED_SOURCE:-false}" != "true" ]]; then
             # Cross-references package manager configs, container manifests and
             # SBOMs against configuration/compromised-sources.json (disclosed
             # artifact-repository compromises).
             run_security_tool "Compromised Source Check" "$SCRIPT_DIR/run-compromised-source-check.sh"
         else
-            echo -e "${YELLOW}⏭️  Skipping Layer 21 - Compromised Source Detection (SKIP_COMPROMISED_SOURCE=true)${NC}"
+            echo -e "${YELLOW}⏭️  Skipping Layer 7 - Compromised Source Detection (SKIP_COMPROMISED_SOURCE=true)${NC}"
+        fi
+
+        echo -e "${PURPLE}🔐 Layer 19: PQC Readiness${NC}"
+        if [[ "${SKIP_PQC_READINESS:-false}" != "true" ]]; then
+            # Cryptographic inventory + quantum-vulnerable algorithm detection
+            run_security_tool "PQC Readiness Scan" "$SCRIPT_DIR/run-pqc-readiness-scan.sh"
+        else
+            echo -e "${YELLOW}⏭️  Skipping Layer 19 - PQC Readiness (SKIP_PQC_READINESS=true)${NC}"
         fi
         ;;
         

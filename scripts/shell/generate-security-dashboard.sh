@@ -2598,7 +2598,7 @@ else
 </div>"
 fi
 
-# ---- Network Discovery Statistics (Layer 16) ----
+# ---- Network Discovery Statistics (Layer 17) ----
 NET_DISC_FILE="${LATEST_SCAN}/network/network-discovery.json"
 NET_TOTAL_PORTS=0
 NET_PROTOCOLS=""
@@ -3163,7 +3163,7 @@ fi
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
 
-# ---- Layer 14: Picklescan Statistics ----
+# ---- Layer 20: Picklescan Statistics ----
 PICKLESCAN_DIR="${LATEST_SCAN}/picklescan"
 PICKLESCAN_RESULTS="${PICKLESCAN_DIR}/picklescan-results.json"
 PICKLESCAN_STATUS="not_run"
@@ -3196,7 +3196,7 @@ if [ -f "$PICKLESCAN_RESULTS" ] && command -v jq &>/dev/null && jq empty "$PICKL
     fi
 fi
 
-# ---- Layer 15: Model Card Statistics ----
+# ---- Layer 21: Model Card Statistics ----
 MODELCARD_DIR="${LATEST_SCAN}/modelcard"
 MODELCARD_RESULTS="${MODELCARD_DIR}/modelcard-results.json"
 MODELCARD_STATUS="not_run"
@@ -5769,16 +5769,16 @@ cat >> "$OUTPUT_HTML" << EOF
             </div>
 EOF
 
-# ---- Network Discovery card (Layer 16) ----
+# ---- Network Discovery card (Layer 17) ----
 cat >> "$OUTPUT_HTML" << EOF
-            <!-- Layer 16: Network Discovery -->
+            <!-- Layer 17: Network Discovery -->
             <div class="tool-card">
                 <div class="tool-header" onclick="toggleTool('network-discovery')">
                     <div class="tool-title">
                         <span class="tool-icon">🔌</span>
                         <div>
                             <div>Network Discovery</div>
-                            <div style="font-size: 0.6em; font-weight: 400; color: #718096;">Layer 16 — Ports, Protocols &amp; Services</div>
+                            <div style="font-size: 0.6em; font-weight: 400; color: #718096;">Layer 17 — Ports, Protocols &amp; Services</div>
                         </div>
                     </div>
                     <div class="tool-stats">
@@ -5827,14 +5827,14 @@ EOF
 # ---- Picklescan card (only if results exist) ----
 if [ "$PICKLESCAN_STATUS" != "not_run" ]; then
     cat >> "$OUTPUT_HTML" << EOF
-            <!-- Layer 14: Picklescan -->
+            <!-- Layer 20: Picklescan -->
             <div class="tool-card">
                 <div class="tool-header" onclick="toggleTool('picklescan')">
                     <div class="tool-title">
                         <span class="tool-icon">🥒</span>
                         <div>
                             <div>Picklescan</div>
-                            <div style="font-size: 0.6em; font-weight: 400; color: #718096;">Layer 14 — Pickle / Serialization Safety</div>
+                            <div style="font-size: 0.6em; font-weight: 400; color: #718096;">Layer 20 — Pickle / Serialization Safety</div>
                         </div>
                     </div>
                     <div class="tool-stats">
@@ -5896,14 +5896,14 @@ fi
 # ---- Model Card Compliance card (only if results exist) ----
 if [ "$MODELCARD_STATUS" != "not_run" ]; then
     cat >> "$OUTPUT_HTML" << EOF
-            <!-- Layer 15: Model Card Compliance -->
+            <!-- Layer 21: Model Card Compliance -->
             <div class="tool-card">
                 <div class="tool-header" onclick="toggleTool('modelcard')">
                     <div class="tool-title">
                         <span class="tool-icon">📋</span>
                         <div>
                             <div>Model Card</div>
-                            <div style="font-size: 0.6em; font-weight: 400; color: #718096;">Layer 15 — Model Card Compliance</div>
+                            <div style="font-size: 0.6em; font-weight: 400; color: #718096;">Layer 21 — Model Card Compliance</div>
                         </div>
                     </div>
                     <div class="tool-stats">

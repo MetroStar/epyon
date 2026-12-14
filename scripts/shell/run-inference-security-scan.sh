@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Layer 19 — Inference Environment Security Scanner
+# Layer 23 — Inference Environment Security Scanner
 # Scans container and Kubernetes configurations for ML inference security misconfigurations.
 # Checks: Dockerfile, docker-compose.yml, Kubernetes manifests (Deployment, Pod, StatefulSet)
 # No Docker required — static analysis only.
@@ -22,7 +22,7 @@ filter_test_paths() {
 }
 
 show_help() {
-    echo -e "${WHITE}Layer 19 — Inference Environment Security Scanner${NC}"
+    echo -e "${WHITE}Layer 23 — Inference Environment Security Scanner${NC}"
     echo ""
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -73,7 +73,7 @@ init_scan_environment "inference-security"
 
 TARGET_SCAN_DIR="${TARGET_DIR:-$(pwd)}"
 if [[ -z "$TARGET_SCAN_DIR" ]]; then
-    echo "[INFO] TARGET_DIR is not set — skipping Layer 19 (inference-security)" >&2
+    echo "[INFO] TARGET_DIR is not set — skipping Layer 23 (inference-security)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/inference-security-results.json" <<EOF
 {
@@ -90,7 +90,7 @@ EOF
     exit 0
 fi
 TARGET_SCAN_DIR=$(realpath "${TARGET_SCAN_DIR}" 2>/dev/null) || {
-    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 19 (inference-security)" >&2
+    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 23 (inference-security)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/inference-security-results.json" <<EOF
 {
@@ -122,7 +122,7 @@ SCAN_LOG="$OUTPUT_DIR/inference-security.log"
 mkdir -p "$OUTPUT_DIR"
 
 echo -e "${WHITE}============================================${NC}"
-echo -e "${WHITE}Layer 19 — Inference Environment Security${NC}"
+echo -e "${WHITE}Layer 23 — Inference Environment Security${NC}"
 echo -e "${WHITE}============================================${NC}"
 echo "Target Directory : $TARGET_SCAN_DIR"
 echo "Output Directory : $OUTPUT_DIR"

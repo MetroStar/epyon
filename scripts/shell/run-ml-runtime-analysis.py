@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Layer 20 — ML Runtime Behavioral Analysis
+Layer 24 — ML Runtime Behavioral Analysis
 Executes ML models in sandboxed environments and monitors runtime behavior for malicious activity.
 
 Monitors:
@@ -509,7 +509,7 @@ print("[SANDBOX] Analysis complete")
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Layer 20 — ML Runtime Behavioral Analysis'
+        description='Layer 24 — ML Runtime Behavioral Analysis'
     )
     parser.add_argument('--target', required=True, help='Target directory containing models')
     parser.add_argument('--scan-dir', required=True, help='Output directory for results')

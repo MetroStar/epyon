@@ -32,7 +32,7 @@ scans/myapp_2026-11-14_16-02-08/
 ├── sbom/                          # Syft SBOMs (CycloneDX + SPDX)
 ├── trufflehog/  grype/  trivy/    # one directory per tool, each with its raw results
 ├── pip-audit/  npm-audit/  semgrep/  checkov/  xeol/  clamav/  anchore/  sonar/  helm/ ...
-├── picklescan/  model-provenance/  inference-security/  ml-runtime/   # ML/AI layers 14, 18, 19, 20
+├── picklescan/  model-provenance/  inference-security/  ml-runtime/   # ML/AI layers 20, 22, 23, 24
 ├── build/                         # container build evidence (when a build ran)
 ├── parallel-logs/                 # per-tool logs
 ├── consolidated-reports/          # dashboards and per-tool Markdown reports

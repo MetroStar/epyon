@@ -79,7 +79,7 @@ jobs:
       scanner_ref: ${{ github.sha }}
       scan_mode: quick
       skip_garak: true
-      # Note: STIG (Layer 13) is opt-in by default. Set run_stig: true to enable.
+      # Note: STIG (Layer 26) is opt-in by default. Set run_stig: true to enable.
     secrets:
       ECR_SCAN_AWS_ACCESS_KEY_ID: ${{ secrets.ECR_SCAN_AWS_ACCESS_KEY_ID }}
       ECR_SCAN_AWS_SECRET_ACCESS_KEY: ${{ secrets.ECR_SCAN_AWS_SECRET_ACCESS_KEY }}

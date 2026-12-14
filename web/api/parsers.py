@@ -10,6 +10,17 @@ import re
 from pathlib import Path
 from typing import Any
 
+try:
+    from .layers import LAYER_SCHEME, translate_legacy_layers
+except ImportError:  # loaded by file path (scripts/shell/generate-dashboard.py), not as a package
+    import importlib.util as _ilu
+
+    _spec = _ilu.spec_from_file_location("epyon_layers", Path(__file__).with_name("layers.py"))
+    _layers = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_layers)
+    LAYER_SCHEME = _layers.LAYER_SCHEME
+    translate_legacy_layers = _layers.translate_legacy_layers
+
 # ── Severity normalisation ────────────────────────────────────
 
 _SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "unknown": 4}
@@ -772,7 +783,7 @@ def parse_network_discovery_dir(scan_dir: Path) -> dict | None:
 
 
 def parse_picklescan_dir(scan_dir: Path) -> list[dict]:
-    """Parse Layer 14 (Enhanced) - Comprehensive Model File Analysis.
+    """Parse Layer 20 (Enhanced) - Comprehensive Model File Analysis.
     
     Returns normalized findings list from picklescan-results.json.
     Supports multi-format detection: pickle, pytorch, onnx, tensorflow, config.
@@ -870,7 +881,7 @@ def parse_modelcard_dir(scan_dir: Path) -> dict | None:
 
 
 def parse_model_provenance_dir(scan_dir: Path) -> list[dict]:
-    """Parse Layer 18 - Model Provenance & Threat Intelligence.
+    """Parse Layer 22 - Model Provenance & Threat Intelligence.
     
     Returns normalized findings list from model-provenance-results.json.
     Validates model signatures, author reputation, and threat intelligence.
@@ -898,7 +909,7 @@ def parse_model_provenance_dir(scan_dir: Path) -> list[dict]:
 
 
 def parse_inference_security_dir(scan_dir: Path) -> list[dict]:
-    """Parse Layer 19 - Inference Environment Security.
+    """Parse Layer 23 - Inference Environment Security.
     
     Returns normalized findings list from inference-security-results.json.
     Analyzes Dockerfile, docker-compose, and Kubernetes manifests for misconfigurations.
@@ -926,7 +937,7 @@ def parse_inference_security_dir(scan_dir: Path) -> list[dict]:
 
 
 def parse_ml_runtime_dir(scan_dir: Path) -> list[dict]:
-    """Parse Layer 20 - ML Runtime Behavioral Analysis.
+    """Parse Layer 24 - ML Runtime Behavioral Analysis.
     
     Returns normalized findings list from ml-runtime-analysis-results.json.
     Detects malicious runtime behavior via sandboxed model execution.
@@ -953,8 +964,49 @@ def parse_ml_runtime_dir(scan_dir: Path) -> list[dict]:
     return findings
 
 
+def parse_pqc_readiness_dir(scan_dir: Path) -> Optional[dict]:
+    """Parse Layer 19 - Post-Quantum Cryptography (PQC) Readiness.
+
+    Returns the readiness level, crypto inventory, adoption signals and normalized
+    findings from pqc-readiness-results.json, or None when the layer did not run.
+    Findings are advisory migration items; they are not CVEs and are not synced to Jira.
+    """
+    result_file = scan_dir / "pqc-readiness" / "pqc-readiness-results.json"
+    if not result_file.exists():
+        return None
+    raw = _read_json(result_file)
+    if not raw or not isinstance(raw, dict) or raw.get("status") != "completed":
+        return None
+
+    findings = []
+    for finding in raw.get("findings", []):
+        findings.append({
+            "tool": "pqc-readiness",
+            "id": f"pqc_{finding.get('rule_id', 'unknown')}_{finding.get('file', 'unknown')}",
+            "type": finding.get("type", "crypto_quantum_risk"),
+            "severity": norm_sev(finding.get("severity")),
+            "algorithm": finding.get("algorithm", ""),
+            "category": finding.get("category", ""),
+            "confidence": finding.get("confidence", "medium"),
+            "file": finding.get("file", ""),
+            "line": finding.get("line"),
+            "occurrences": finding.get("occurrences", 1),
+            "description": finding.get("description", ""),
+            "evidence": finding.get("evidence", ""),
+            "remediation": finding.get("remediation", []),
+            "target": finding.get("file", ""),
+        })
+    return {
+        "readiness": raw.get("readiness", {}),
+        "inventory": raw.get("inventory", {}),
+        "pqc_adoption": raw.get("pqc_adoption", {}),
+        "summary": raw.get("summary", {}),
+        "findings": findings,
+    }
+
+
 def parse_mobile_code_dir(scan_dir: Path) -> list[dict]:
-    """Parse Layer 17 mobile code detection results from mobile-code-results.json.
+    """Parse Layer 12 mobile code detection results from mobile-code-results.json.
     
     Returns a list of mobile code findings with approval status.
     Each finding includes:
@@ -1144,7 +1196,7 @@ def parse_ssp_evidence_matrix(scan_dir: Path) -> dict:
     controls.append({
         "control_id": "CM-6",
         "control_name": "Configuration Settings",
-        "epyon_layer": "Layer 6 (Checkov IaC) & Layer 19 (Inference Security)",
+        "epyon_layer": "Layer 13 (Checkov IaC) & Layer 23 (Inference Security)",
         "primary_artifact_path": "checkov/checkov-results.json" if c_checkov_exists else "inference-security/inference-security-results.json",
         "format": "IaC / Container Security JSON",
         "status": "captured" if (c_checkov_exists or c_inf_exists) else "not_captured",
@@ -1180,7 +1232,7 @@ def parse_ssp_evidence_matrix(scan_dir: Path) -> dict:
     controls.append({
         "control_id": "SI-2",
         "control_name": "Flaw Remediation & Vulnerability Scanning",
-        "epyon_layer": "Layer 7 (Trivy), Layer 8 (Grype), Layer 8.5 (pip-audit)",
+        "epyon_layer": "Layer 15 (Trivy), Layer 2 (Grype), Layer 3 (pip-audit)",
         "primary_artifact_path": "security-findings-summary.json" if c_summary_exists else "grype/grype-sbom-results.json",
         "format": "Deduplicated Vulnerability JSON",
         "status": "captured" if (c_grype_exists or c_trivy_exists or c_summary_exists) else "not_captured",
@@ -1194,7 +1246,7 @@ def parse_ssp_evidence_matrix(scan_dir: Path) -> dict:
     controls.append({
         "control_id": "SI-3",
         "control_name": "Malicious Code Protection",
-        "epyon_layer": "Layer 4 (ClamAV) & Layer 14 (Picklescan Model Scanner)",
+        "epyon_layer": "Layer 11 (ClamAV) & Layer 20 (Picklescan Model Scanner)",
         "primary_artifact_path": "clamav/clamav-results.json" if c_clam_exists else "picklescan-results.json",
         "format": "Malware & Serialized Code Audit JSON",
         "status": "captured" if (c_clam_exists or c_pickle_exists) else "not_captured",
@@ -1225,7 +1277,7 @@ def parse_ssp_evidence_matrix(scan_dir: Path) -> dict:
     controls.append({
         "control_id": "CA-2",
         "control_name": "Security Control Assessments & STIG Compliance",
-        "epyon_layer": "Layer 13 (DISA STIG Compliance Engine)",
+        "epyon_layer": "Layer 26 (DISA STIG Compliance Engine)",
         "primary_artifact_path": c_stig_path,
         "format": "DISA STIG JSON / CKLB Checklist / Markdown",
         "status": "captured" if c_stig_exists else "not_captured",
@@ -1241,7 +1293,7 @@ def parse_ssp_evidence_matrix(scan_dir: Path) -> dict:
     controls.append({
         "control_id": "IA-5",
         "control_name": "Authenticator & Secret Management",
-        "epyon_layer": "Layer 2 (TruffleHog Secret Detection)",
+        "epyon_layer": "Layer 8 (TruffleHog Secret Detection)",
         "primary_artifact_path": "trufflehog/trufflehog-filesystem-results.json",
         "format": "High-Entropy Key & Credential JSON",
         "status": "captured" if c_truffle_exists else "not_captured",
@@ -1838,12 +1890,12 @@ def load_sbom_packages(scan_dir: Path, limit: int | None = 2000) -> dict:
 def parse_scan_findings(scan_dir: Path) -> dict:
     """Parse security findings for vulnerability management and Jira sync.
     
-    NOTE: ML/AI security findings (layers 14, 17, 18, 19, 20) are intentionally
+    NOTE: ML/AI security findings (layers 12, 20, 22, 23, 24) are intentionally
     excluded from this function. They are parsed separately and displayed in the
     ML/AI Security card, and are NOT synced to Jira as vulnerability findings.
     
-    NOTE: Infrastructure misconfiguration and secret detection findings (Layer 6: Checkov,
-    Layer 2: TruffleHog) are excluded from this function. They are parsed separately via
+    NOTE: Infrastructure misconfiguration and secret detection findings (Layer 13: Checkov,
+    Layer 8: TruffleHog) are excluded from this function. They are parsed separately via
     parse_misconfiguration_findings() and displayed in the Misconfigurations card.
     """
     all_findings = (
@@ -1930,7 +1982,7 @@ def parse_ml_findings(scan_dir: Path) -> dict:
 
 
 def parse_compromised_source_dir(scan_dir: Path) -> list[dict]:
-    """Parse Layer 21 - Compromised Source / Supply Chain Incident Detection.
+    """Parse Layer 7 - Compromised Source / Supply Chain Incident Detection.
 
     Returns normalized findings list from compromised-source-results.json.
     Flags references to artifact-repository hosts with disclosed compromises
@@ -2021,7 +2073,7 @@ def parse_misconfiguration_findings(scan_dir: Path) -> dict:
 
 
 def parse_sonarqube_dir(scan_dir: Path) -> list[dict]:
-    """Layer 3 — SonarQube / SonarCloud code quality issues.
+    """Layer 10 — SonarQube / SonarCloud code quality issues.
 
     Reads ``scan_dir/sonar/sonar-issues.json`` produced by run-sonar-analysis.sh.
     The file is either the raw SonarQube API response
@@ -2314,7 +2366,12 @@ def load_scan(scan_dir: Path, epyon_root: Path) -> dict:
             # this field (CLI-triggered, or older web-UI scans); the frontend
             # falls back to its previous "show if any data present" heuristic
             # in that case.
-            data["layers_requested"] = meta["layers_requested"]
+            # Scans recorded before the layer renumbering (no layer_scheme
+            # marker) store the old numbers; translate them to the current ones.
+            if meta.get("layer_scheme") == LAYER_SCHEME:
+                data["layers_requested"] = meta["layers_requested"]
+            else:
+                data["layers_requested"] = translate_legacy_layers(meta["layers_requested"])
 
     # Resolve user from scan-manifest.json if still unknown
     if not data["user"]:
@@ -2464,32 +2521,37 @@ def load_scan(scan_dir: Path, epyon_root: Path) -> dict:
                 data["has_stig_cklb"] = True
                 data["stig_cklb_url"] = f"/api/scans/{scan_id}/stig-findings-cklb"
 
-    # ── Layer 14 — Comprehensive Model File Analysis (Enhanced Picklescan) ─────
+    # ── Layer 20 — Comprehensive Model File Analysis (Enhanced Picklescan) ─────
     picklescan_data = parse_picklescan_dir(scan_dir)
     if picklescan_data:
         data["picklescan"] = picklescan_data
 
-    # ── Layer 15 — Model Card Compliance ────────────────────────────────────
+    # ── Layer 21 — Model Card Compliance ────────────────────────────────────
     modelcard_data = parse_modelcard_dir(scan_dir)
     if modelcard_data is not None:
         data["modelcard"] = modelcard_data
 
-    # ── Layer 18 — Model Provenance & Threat Intelligence ───────────────────
+    # ── Layer 22 — Model Provenance & Threat Intelligence ───────────────────
     model_provenance_data = parse_model_provenance_dir(scan_dir)
     if model_provenance_data:
         data["model_provenance"] = model_provenance_data
 
-    # ── Layer 19 — Inference Environment Security ───────────────────────────
+    # ── Layer 23 — Inference Environment Security ───────────────────────────
     inference_security_data = parse_inference_security_dir(scan_dir)
     if inference_security_data:
         data["inference_security"] = inference_security_data
 
-    # ── Layer 20 — ML Runtime Behavioral Analysis (Opt-in) ──────────────────
+    # ── Layer 24 — ML Runtime Behavioral Analysis (Opt-in) ──────────────────
     ml_runtime_data = parse_ml_runtime_dir(scan_dir)
     if ml_runtime_data:
         data["ml_runtime"] = ml_runtime_data
 
-    # ── Layer 16 — Network Discovery (PPSM) ─────────────────────────────────
+    # ── Layer 19 — PQC Readiness ────────────────────────────────────────────
+    pqc_readiness_data = parse_pqc_readiness_dir(scan_dir)
+    if pqc_readiness_data:
+        data["pqc_readiness"] = pqc_readiness_data
+
+    # ── Layer 17 — Network Discovery (PPSM) ─────────────────────────────────
     network_data = parse_network_discovery_dir(scan_dir)
     if network_data is not None:
         data["network_discovery"] = network_data

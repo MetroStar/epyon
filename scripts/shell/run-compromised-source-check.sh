@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Layer 21 — Compromised Source / Supply Chain Incident Detection
+# Layer 7 — Compromised Source / Supply Chain Incident Detection
 # Cross-references the target repository against configuration/compromised-sources.json
 # (disclosed artifact-repository compromises) and flags references to known-compromised hosts.
 # No Docker required — pure Python.
@@ -13,7 +13,7 @@ WHITE='\033[1;37m'
 NC='\033[0m'
 
 show_help() {
-    echo -e "${WHITE}Layer 21 — Compromised Source / Supply Chain Incident Detection${NC}"
+    echo -e "${WHITE}Layer 7 — Compromised Source / Supply Chain Incident Detection${NC}"
     echo ""
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -58,7 +58,7 @@ init_scan_environment "compromised-source"
 
 TARGET_SCAN_DIR="${TARGET_DIR:-$(pwd)}"
 if [[ -z "$TARGET_SCAN_DIR" ]]; then
-    echo "[INFO] TARGET_DIR is not set — skipping Layer 21 (compromised-source)" >&2
+    echo "[INFO] TARGET_DIR is not set — skipping Layer 7 (compromised-source)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/compromised-source-results.json" <<EOF
 {
@@ -75,7 +75,7 @@ EOF
     exit 0
 fi
 TARGET_SCAN_DIR=$(realpath "${TARGET_SCAN_DIR}" 2>/dev/null) || {
-    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 21 (compromised-source)" >&2
+    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 7 (compromised-source)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/compromised-source-results.json" <<EOF
 {
@@ -107,7 +107,7 @@ SCAN_LOG="$OUTPUT_DIR/compromised-source.log"
 mkdir -p "$OUTPUT_DIR"
 
 echo -e "${WHITE}============================================${NC}"
-echo -e "${WHITE}Layer 21 — Compromised Source Detection${NC}"
+echo -e "${WHITE}Layer 7 — Compromised Source Detection${NC}"
 echo -e "${WHITE}============================================${NC}"
 echo "Target Directory : $TARGET_SCAN_DIR"
 echo "Output Directory : $OUTPUT_DIR"

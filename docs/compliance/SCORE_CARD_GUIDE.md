@@ -1,6 +1,6 @@
 # Score Card Guide
 
-How the Epyon Score Card is calculated, where each number comes from, and how a reviewer can verify it.
+How the Quartz-Evaluator Score Card is calculated, where each number comes from, and how a reviewer can verify it.
 
 **Scoring version:** 2.0 (`SCORING_VERSION` in `scripts/shell/generate-trl-score.py`, `SCORECARD_SCORING_VERSION` in `web/api/main.py`)
 **Engine:** `scripts/shell/generate-trl-score.py` · **API:** `web/api/main.py`, `web/api/scorecard.py` · **UI:** `web/static/app.js`

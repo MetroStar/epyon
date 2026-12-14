@@ -6049,7 +6049,7 @@ cat >> "$OUTPUT_HTML" << EOF
             html += '<span class="manifest-key">Timestamp</span><span class="manifest-value">' + esc(meta.timestamp || m.generated_at) + '</span>';
             html += '<span class="manifest-key">User</span><span class="manifest-value">' + esc(meta.username) + '</span>';
             html += '<span class="manifest-key">Host</span><span class="manifest-value">' + esc(meta.hostname) + '</span>';
-            html += '<span class="manifest-key">Epyon Version</span><span class="manifest-value">' + esc(meta.epyon_version) + '</span>';
+            html += '<span class="manifest-key">Quartz-Evaluator Version</span><span class="manifest-value">' + esc(meta.epyon_version) + '</span>';
             html += '<span class="manifest-key">Manifest Version</span><span class="manifest-value">' + esc(m.manifest_version) + '</span>';
             if (m.manifest_hash) {
                 html += '<span class="manifest-key">Manifest Hash</span><span class="manifest-value">' + esc(m.manifest_hash) + '</span>';

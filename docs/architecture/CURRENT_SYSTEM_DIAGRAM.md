@@ -1,4 +1,4 @@
-# Epyon — System Diagram (as of 3.78.x)
+# Quartz-Evaluator — System Diagram (as of 3.78.x)
 
 Mermaid diagrams; GitHub and VS Code render them. See `SYSTEM_ARCHITECTURE.md` for prose detail.
 

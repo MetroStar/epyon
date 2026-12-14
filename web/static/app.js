@@ -1315,7 +1315,7 @@ jobs:
     if (kind === "error") {
       const hint = document.createElement("div");
       hint.className = "toast-hint";
-      hint.textContent = "Try again. If it keeps failing, check the Epyon server log.";
+      hint.textContent = "Try again. If it keeps failing, check the Quartz-Evaluator server log.";
       text.appendChild(hint);
     }
     const close = document.createElement("button");
@@ -1400,7 +1400,7 @@ jobs:
         <p class="section-desc">
           Point the primary endpoint at a locally hosted, OpenAI-compatible server such as
           <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>
-          (<code>http://localhost:11434/v1</code>) to keep scan data on-premises. Epyon uses that local
+          (<code>http://localhost:11434/v1</code>) to keep scan data on-premises. Quartz-Evaluator uses that local
           endpoint by default; choose the OpenAI provider to use the public OpenAI API. Set <code>OPENAI_API_KEY</code> in the server environment
           when the selected endpoint requires authentication.
         </p>
@@ -1571,7 +1571,7 @@ jobs:
         <summary class="section-title">GitHub Actions Integration</summary>
         <p class="section-desc">
           Import scan results from GitHub Actions directly into this dashboard.
-          Epyon workflows upload scan artifacts automatically. Configure
+          Quartz-Evaluator workflows upload scan artifacts automatically. Configure
           <code>GITHUB_TOKEN</code> or <code>GH_PAT</code> in the server environment
           and list the repositories to watch below.
         </p>
@@ -1666,7 +1666,7 @@ jobs:
       <details class="section settings-section">
         <summary class="section-title">Workflow File Setup</summary>
         <p class="section-desc">
-          Each repository needs the Epyon workflow file added once so that scans run
+          Each repository needs the Quartz-Evaluator workflow file added once so that scans run
           automatically and results are uploaded to this dashboard.
         </p>
         <div style="font-size:13px;color:var(--text-muted);margin:0 0 6px;font-weight:600">Option A — npm (recommended)</div>
@@ -1678,9 +1678,9 @@ epyon install-workflow</pre>
         <div style="font-size:13px;color:var(--text-muted);margin:0 0 6px;font-weight:600">Option C — manual</div>
         <ol style="padding-left:18px;margin:0 0 14px;font-size:13px;color:var(--text-muted);line-height:1.9">
           <li>Create <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">.github/workflows/scan-private-repo.yml</code> in your repository with the contents below.</li>
-          <li>Review the <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">uses:</code> line and change the GitHub org only if your Epyon instance is hosted outside <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">MetroStar/epyon</code>.</li>
+          <li>Review the <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">uses:</code> line and change the GitHub org only if your Quartz-Evaluator instance is hosted outside <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">MetroStar/epyon</code>.</li>
         </ol>
-        <div style="font-size:13px;color:var(--text-muted);margin:0 0 14px;line-height:1.7">Then commit and push (<code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">git add .github/workflows/scan-private-repo.yml &amp;&amp; git commit -m "Add Epyon security scanning" &amp;&amp; git push</code>). Pull requests get a quick scan; the workflow also runs nightly at 2 AM UTC (full on Sundays; STIG only when triggered manually) and on manual dispatch.</div>
+        <div style="font-size:13px;color:var(--text-muted);margin:0 0 14px;line-height:1.7">Then commit and push (<code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">git add .github/workflows/scan-private-repo.yml &amp;&amp; git commit -m "Add Quartz-Evaluator security scanning" &amp;&amp; git push</code>). Pull requests get a quick scan; the workflow also runs nightly at 2 AM UTC (full on Sundays; STIG only when triggered manually) and on manual dispatch.</div>
         <div style="position:relative;max-width:700px">
           <pre id="settings-yml" style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);
                padding:12px;font-size:12px;line-height:1.6;overflow-x:auto;margin:0;white-space:pre;color:var(--text)">${esc(WORKFLOW_YML)}</pre>
@@ -1690,7 +1690,7 @@ epyon install-workflow</pre>
       </details>
 
       <div class="section">
-        <div class="section-title">About Epyon</div>
+        <div class="section-title">About Quartz-Evaluator</div>
         <div class="detail-grid">
           <div class="detail-card">
             <div class="label">Version</div>
@@ -2351,7 +2351,7 @@ epyon install-workflow</pre>
       const sa = selfAssessment;
       const saBody = renderSelfAssessmentBody(sa);
       page.innerHTML = `
-      ${pageHeader(`Performance Dashboard`, { subtitle: `How Epyon itself is performing — cache efficiency, scanner accuracy, and validation that recent scans actually ran against real content.` })}
+      ${pageHeader(`Performance Dashboard`, { subtitle: `How Quartz-Evaluator itself is performing — cache efficiency, scanner accuracy, and validation that recent scans actually ran against real content.` })}
 
       <div class="section">
         <div class="section-title">Scan Integrity Check</div>
@@ -6487,7 +6487,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Epyon Security Analysis — ${dateStr}</title>
+  <title>Quartz-Evaluator Security Analysis — ${dateStr}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -6554,7 +6554,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
 <body>
   <div class="page">
     <div class="report-header">
-      <p class="report-title">Epyon Security Analysis</p>
+      <p class="report-title">Quartz-Evaluator Security Analysis</p>
       <p class="report-meta">Generated: ${dateStr} &nbsp;|&nbsp; AI-Assisted Report &nbsp;|&nbsp; Confidential</p>
     </div>
 
@@ -6568,7 +6568,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     <div class="section-body">${mdToHtml(isso)}</div>` : ""}
 
     <div class="footer">
-      Generated by Epyon Security Scanner &nbsp;·&nbsp; ${dateStr} &nbsp;·&nbsp; AI-assisted — verify findings before acting
+      Generated by Quartz-Evaluator Security Scanner &nbsp;·&nbsp; ${dateStr} &nbsp;·&nbsp; AI-assisted — verify findings before acting
     </div>
   </div>
   <script>window.onload = function() { window.print(); };<\/script>
@@ -8351,7 +8351,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       </summary>
       <div class="ms-body">
         <div style="padding:12px 18px 0;color:var(--text-muted);font-size:13px;">
-          Maps Epyon's security scanning layers, build provenance, and scan manifests directly to NIST SP 800-53 Rev. 5 / FedRAMP control families for System Security Plans (SSP) and ATO submissions.
+          Maps Quartz-Evaluator's security scanning layers, build provenance, and scan manifests directly to NIST SP 800-53 Rev. 5 / FedRAMP control families for System Security Plans (SSP) and ATO submissions.
         </div>
         <div style="overflow-x:auto;padding:12px 18px 18px;">
           <table style="width:100%;border-collapse:collapse;font-size:13px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;">
@@ -8359,7 +8359,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
               <tr style="background:var(--bg-card);border-bottom:1px solid var(--border);text-align:left;">
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Control</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">NIST Control Name</th>
-                <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Epyon Security Layer</th>
+                <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Quartz-Evaluator Security Layer</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Primary Evidence Artifact Path</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Status</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Cryptographic SHA-256 Digest</th>
@@ -10016,7 +10016,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       toast(msg, ok ? "success" : "error");
       if (document.hidden && "Notification" in window && Notification.permission === "granted") {
         try {
-          const n = new Notification("Epyon scan " + job.status, { body: msg, tag: "epyon-scan-" + job.job_id });
+          const n = new Notification("Quartz-Evaluator scan " + job.status, { body: msg, tag: "epyon-scan-" + job.job_id });
           n.onclick = () => {
             window.focus();
             navigate("#/applications");
@@ -10070,7 +10070,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     scanWatch.start();
     api._get("/api/health").then((h) => {
       const el = document.getElementById("sidebar-version");
-      if (el && h.version) el.textContent = "Epyon v" + h.version;
+      if (el && h.version) el.textContent = "Quartz-Evaluator v" + h.version;
     }).catch(() => {
     });
   });
@@ -10095,7 +10095,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     const page = document.getElementById("page");
     page.innerHTML = `
     ${pageHeader(`Run New Scan`, { subtitle: `Launch a security scan against a local directory or Git repository —
-          Epyon orchestrates all applicable security layers based on the selected scan type.` })}
+          Quartz-Evaluator orchestrates all applicable security layers based on the selected scan type.` })}
 
     <div class="section">
       <div class="scan-config-grid">
@@ -11010,7 +11010,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     const path = q === -1 ? hash : hash.slice(0, q);
     const params = new URLSearchParams(q === -1 ? "" : hash.slice(q + 1));
     const hit = matchRoute(path);
-    setHeaderTitle(hit ? hit.route.title : "Epyon");
+    setHeaderTitle(hit ? hit.route.title : "Quartz-Evaluator");
     if (hit) hit.route.render(hit.arg, params);
     else renderOverview();
   }
@@ -11527,7 +11527,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         Add Application
       </h2>
       <p style="color:var(--text-muted);font-size:13px;margin:0 0 16px">
-        Register a GitHub repository with Epyon. A name will be auto-suggested from the URL.
+        Register a GitHub repository with Quartz-Evaluator. A name will be auto-suggested from the URL.
       </p>
 
       <div class="form-group">
@@ -11576,14 +11576,14 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         GitHub Workflow Setup
       </h2>
       <p style="color:var(--text-muted);font-size:13px;margin:0 0 14px">
-        To enable automated nightly scans, add the Epyon workflow file to your repository.
-        Follow the steps below, then Epyon will pick up scan results automatically.
+        To enable automated nightly scans, add the Quartz-Evaluator workflow file to your repository.
+        Follow the steps below, then Quartz-Evaluator will pick up scan results automatically.
       </p>
 
       <ol style="padding-left:18px;margin:0 0 14px;font-size:13px;color:var(--text-muted);line-height:1.9">
         <li>In your repository, create the directory <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">.github/workflows/</code> if it doesn't exist.</li>
         <li>Add a new file named <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">scan-private-repo.yml</code> with the contents below.</li>
-        <li>Review the workflow references and update the GitHub org or user only if the sample points to a different Epyon host than yours.</li>
+        <li>Review the workflow references and update the GitHub org or user only if the sample points to a different Quartz-Evaluator host than yours.</li>
         <li>Commit and push — the workflow will run nightly at 2 AM UTC and on manual dispatch.</li>
       </ol>
 
@@ -11596,7 +11596,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       <p style="font-size:12px;color:var(--text-dim);margin:10px 0 0">
         The full workflow with all optional parameters is available in
         <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">docs/integrations/scan-private-repo.yml</code>
-        in the Epyon repo.
+        in the Quartz-Evaluator repo.
       </p>
 
       <div class="modal-actions" style="margin-top:20px">

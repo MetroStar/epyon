@@ -13,7 +13,7 @@ GitHub Workspace Root
 ```
 
 **Key Characteristics:**
-- Epyon is checked out to workspace root (line 50: `uses: actions/checkout@v4` - no path parameter)
+- Quartz-Evaluator is checked out to workspace root (line 50: `uses: actions/checkout@v4` - no path parameter)
 - Target repository is cloned dynamically from user-provided URL
 - Scripts execute from workspace root (no `cd epyon` needed)
 - Used for scanning ANY external public GitHub repository
@@ -41,7 +41,7 @@ GitHub Workspace Root
 
 **Key Characteristics:**
 - Target repo checked out first to `target-repo/` subdirectory (line 62-65)
-- Epyon checked out to `epyon/` subdirectory (line 67-71)
+- Quartz-Evaluator checked out to `epyon/` subdirectory (line 67-71)
 - All script steps start with `cd epyon` before execution
 - Used for scanning the repository WHERE the workflow runs
 

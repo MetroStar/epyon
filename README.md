@@ -1,16 +1,16 @@
-# EPYON
+# Quartz-Evaluator
 
 **Absolute Security Control**
 
-Epyon is a comprehensive DevSecOps security architecture designed to orchestrate, execute, and consolidate security scanning across the entire software delivery lifecycle.
+Quartz-Evaluator is a comprehensive DevSecOps security architecture designed to orchestrate, execute, and consolidate security scanning across the entire software delivery lifecycle.
 
-Built for modern pipelines, Epyon provides:
+Built for modern pipelines, Quartz-Evaluator provides:
 - Unified orchestration of multiple security tools
 - Consistent, repeatable security enforcement
 - Centralized reporting and visibility
 - Extensible architecture for evolving security needs
 
-Epyon is designed to be opinionated, automated, and decisive — empowering teams to move fast without sacrificing security.
+Quartz-Evaluator is designed to be opinionated, automated, and decisive — empowering teams to move fast without sacrificing security.
 
 ---
 
@@ -55,13 +55,13 @@ so the default 16,384-token reservation does not unnecessarily halve the input
 window. All controls, evidence requirements, safety and completeness gates remain.
 Cache storage must be writable only by trusted scanner jobs. Do not mount it
 into untrusted pull-request workloads.
-Epyon is a **production-ready, enterprise-grade** 21-layer DevSecOps security platform with a FastAPI-backed web UI, comprehensive test coverage, baseline scanning, automated comparison, and isolated scan directory architecture. Built for real-world applications with Docker-based tooling and 886 automated tests.
+Quartz-Evaluator is a **production-ready, enterprise-grade** 21-layer DevSecOps security platform with a FastAPI-backed web UI, comprehensive test coverage, baseline scanning, automated comparison, and isolated scan directory architecture. Built for real-world applications with Docker-based tooling and 886 automated tests.
 
 **Version: 3.14.4** · **Updated: September 16, 2026**
 
 ## 🌍 Platform Support
 
-Epyon is **cross-platform compatible** and runs on:
+Quartz-Evaluator is **cross-platform compatible** and runs on:
 
 | Platform | Shell | Status | Notes |
 |----------|-------|--------|-------|
@@ -71,7 +71,7 @@ Epyon is **cross-platform compatible** and runs on:
 
 ### Shell Compatibility
 
-**Automatic Shell Detection**: Epyon automatically detects your shell and switches to bash if needed. You don't need to manually invoke bash.
+**Automatic Shell Detection**: Quartz-Evaluator automatically detects your shell and switches to bash if needed. You don't need to manually invoke bash.
 
 ```bash
 # All of these work — Epyon auto-detects and switches to bash:
@@ -116,7 +116,7 @@ bash --version  # Should show 4.0 or higher
 
 2. **Open Git Bash** (not PowerShell/CMD)
 
-3. **Run Epyon**:
+3. **Run Quartz-Evaluator**:
 ```bash
 cd /c/Users/YourName/epyon
 ./epyon.sh /path/to/project
@@ -136,7 +136,7 @@ wsl --install
    - Download: https://docker.com
    - Enable "Use WSL 2 based engine" in Docker Desktop settings
 
-3. **Run Epyon in WSL**:
+3. **Run Quartz-Evaluator in WSL**:
 ```bash
 # In WSL terminal (Ubuntu, Debian, etc.)
 ./epyon.sh /path/to/project
@@ -148,7 +148,7 @@ wsl --install
 Before using this security architecture, ensure you have the following tools installed and configured.
 
 ### 🐳 Container Runtime (Required)
-All security tools run in containers. **Epyon is container-engine-agnostic** and supports multiple runtimes:
+All security tools run in containers. **Quartz-Evaluator is container-engine-agnostic** and supports multiple runtimes:
 
 **Supported Container Runtimes:**
 - **Docker** (Docker Engine, Docker Desktop) - Most common
@@ -443,7 +443,7 @@ echo "🎯 Prerequisites check complete!"
 
 ## 🖥️ Web Dashboard (GUI)
 
-Epyon ships a FastAPI-backed single-page web UI for running scans, browsing results, viewing SBOMs, managing suppressed findings, and analyzing security posture with the Security Score Card.
+Quartz-Evaluator ships a FastAPI-backed single-page web UI for running scans, browsing results, viewing SBOMs, managing suppressed findings, and analyzing security posture with the Security Score Card.
 
 **Key Features:**
 - **Security Score Card**: 6-dimensional weighted scoring (Security, Supply Chain, Code Quality, Compliance, Operational, MOSA) with TRL 1-9 mapping and letter grades. Findings come from the application's latest scan only (earlier findings that are gone are treated as closed out; history feeds the trend, and STIG results come from the last STIG run), and scan type never changes the score; anything never scanned scores 0 rather than being ignored, and IaC misconfigurations and Semgrep SAST findings are scored on their own lighter lines, separate from CVEs; tests/fixtures directories are never scanned or scored (opt in with `include_tests: true` in `.epyon-ignore.yml`). Every dimension lists its evidence (source file, SHA-256, finding IDs), can be downloaded as an evidence package zip, and can be signed off by a named reviewer; a rescore that changes the score invalidates the sign-off
@@ -460,7 +460,7 @@ Epyon ships a FastAPI-backed single-page web UI for running scans, browsing resu
 - **Add STIG controls to Jira manually**: in the STIG viewer, tick controls (or open one and click **Add to Jira**), pick the Jira board key (MID, SAP, IRIS…), issue type, Epic and an optional tracking ticket, then create. The board is shown and editable for every request, tickets are deduplicated per board, and you stay on the page. Scan-time posting below stays off by default.
 - **Projects (v3.79.0+)**: the **Projects** page groups several applications (repositories built by different teams) into one system / ATO boundary. Each project has a name, optional description and Jira board key, and a list of repositories with a role (frontend, backend, infrastructure, other). An application can belong to several projects. Projects are saved in `web/data/projects.json`; each project has a **STIG roll-up** (v3.80.0+) that combines every member repository's latest STIG scan per control: a control is Not a Finding only when all repositories satisfy their part, Open if any is Open, otherwise Evidence needed.
 - **Run STIG for selected controls (v3.84.0+)**: check controls in the STIG Findings toolbar (or open one in the drawer) and choose Run STIG. Only those controls are reassessed into a new `stig` scan whose parent is the scan you started from; all other controls are carried forward unchanged and marked "carried forward from" the scan they were assessed in. Locked or high-confidence closed controls ask for an explicit override. From the CLI: `run-stig-assessment.py --only V-222425,V-222426 --carry-from scans/<previous scan>`. Needs the AI endpoint to be reachable.
-- **STIG gaps in Jira (opt-in)**: set `EPYON_STIG_JIRA=true` (plus the usual `JIRA_*` environment credentials) and Layer 13 posts one summary comment to the tracking ticket and files one ticket per confirmed Open control, linked to the tracker. The tracker is the key in the record index's "Tracked in Jira by" line, else an open ticket labelled `stig-tracking`; set `EPYON_STIG_JIRA_CREATE_TRACKER=true` to let Epyon create one. Re-runs never duplicate tickets, at most `EPYON_STIG_JIRA_MAX_TICKETS` (default 25) are created per run, and Jira problems never block the scan. Controls that are Not Reviewed, failed citation checks or need owner confirmation are in the comment but get no ticket.
+- **STIG gaps in Jira (opt-in)**: set `EPYON_STIG_JIRA=true` (plus the usual `JIRA_*` environment credentials) and Layer 13 posts one summary comment to the tracking ticket and files one ticket per confirmed Open control, linked to the tracker. The tracker is the key in the record index's "Tracked in Jira by" line, else an open ticket labelled `stig-tracking`; set `EPYON_STIG_JIRA_CREATE_TRACKER=true` to let Quartz-Evaluator create one. Re-runs never duplicate tickets, at most `EPYON_STIG_JIRA_MAX_TICKETS` (default 25) are created per run, and Jira problems never block the scan. Controls that are Not Reviewed, failed citation checks or need owner confirmation are in the comment but get no ticket.
 - **Consistent STIG statuses**: the web UI, Score Card and dashboard use the same four statuses and counts. "Not Reviewed" is shown as **Evidence needed** (open until evidence is supplied) and is never folded into Not Applicable; the Score Card counts it as applicable and not passing. The control drawer shows the review record (changes that may affect the control, automation recommendation, verification notes, human-reviewed marker); confidence is secondary. Older scans without record fields still render.
 - **ISSO Compliance Summary**: Per-application ISSO compliance report combining STIG controls, severity findings, and suppression data — exportable as a structured document
 - **Summary Document Export**: One-click export of AI-generated executive + technical summaries with embedded metrics and ISSO compliance table
@@ -515,7 +515,7 @@ The script prompts for:
 
 The container listens on **port 8057** by default (override with `EPYON_PORT`) to avoid clashing with other locally-deployed dashboards. `scans/`, `configuration/`, `web/data/`, and `tmp/` (web UI clone workspace) are bind-mounted so scan history, app config, and in-progress clones persist across rebuilds. `HOST_PROJECT_DIR` (defaults to the directory you run `docker compose up` from) tells scan scripts the *host's* absolute path to this checkout — since scan tools run as sibling containers on the host engine, any bind-mount path the container passes to `docker run -v` must be translated from the container's `/app/...` view to this host path (via the `to_host_path()` helper in `scripts/shell/scan-directory-template.sh`) or the sibling container sees an empty directory. If you deploy from a different working directory than the repo root, set `HOST_PROJECT_DIR` explicitly in `.env`.
 
-The web image uses patched Wolfi runtime packages with Python 3.12 and Node 24, and pins npm 12.2.2 for its patched bundled dependencies. Helm 3 and Buildx are rebuilt with Go 1.27.3 and patched networking/archive modules; Buildx's frozen naming utility is retained with its license instead of linking the obsolete Docker daemon module. Builds use distribution-managed pip, smoke-test the CLI tools and run `pip check` against the API/native scanner environment. GitHub-hosted image builds free runner disk space even in quick scans. STIG XML parsing requires `defusedxml` (included in the CLI and web requirements) and rejects DTD declarations and entity expansion regardless of XML encoding. Epyon's own PR scans use the PR's workflow and scanner revision so scanner changes are tested before merging.
+The web image uses patched Wolfi runtime packages with Python 3.12 and Node 24, and pins npm 12.2.2 for its patched bundled dependencies. Helm 3 and Buildx are rebuilt with Go 1.27.3 and patched networking/archive modules; Buildx's frozen naming utility is retained with its license instead of linking the obsolete Docker daemon module. Builds use distribution-managed pip, smoke-test the CLI tools and run `pip check` against the API/native scanner environment. GitHub-hosted image builds free runner disk space even in quick scans. STIG XML parsing requires `defusedxml` (included in the CLI and web requirements) and rejects DTD declarations and entity expansion regardless of XML encoding. Quartz-Evaluator's own PR scans use the PR's workflow and scanner revision so scanner changes are tested before merging.
 
 > **Why a deployed scan can find fewer/different results than a local (`./epyon.sh`) or GitHub Actions CI run of the same target**: local runs and CI runners execute every scan tool directly against the real filesystem — there's no container indirection, so bind-mount paths are always correct. The deployed web UI is the *only* mode that spawns scan tools as sibling containers via `HOST_PROJECT_DIR`/`to_host_path()` translation, above. Every scan script that shells out to a Docker-based tool (Trivy, Checkov, Safety, Anchore, TruffleHog, ClamAV, Grype, Xeol, Syft's Docker fallback) must apply this translation to its `docker run -v` paths — a script that doesn't will still "succeed" but silently scan an empty/nonexistent directory, producing a false-clean 0-findings result with no error surfaced. If you deploy a build and see a layer report 0 findings that a local/CI run of the same target catches, check that its scan script has been updated to translate its target/output paths through `to_host_path()`. Two other differences to be aware of: the deployed image must have **`jq` installed** (nearly every scan script's own summary/count logic depends on it — without it, tools still write correct results files but their own printed "N found" summary silently falls back to 0), and the **self-assessment fixture specifically** (`tests/fixtures/self-assessment/`, baked into the image at build time) has no host-filesystem equivalent on an SSH-deployed instance, so `run-self-assessment.sh` stages a host-shared copy of it into `tmp/` before scanning — this staging step is unique to the self-assessment harness and doesn't apply to real scan targets, which are always cloned/uploaded into `tmp/` already.
 >
@@ -529,7 +529,7 @@ The web image uses patched Wolfi runtime packages with Python 3.12 and Node 24, 
 
 > **Phase 0 logs in to private ECR registries.** If the Dockerfile references an Amazon ECR host (`<account>.dkr.ecr.<region>.amazonaws.com`), `run-build-scan.sh` logs in before building so local and Web UI scans don't fail with `401 Unauthorized`. It uses `ECR_SCAN_AWS_ACCESS_KEY_ID` / `ECR_SCAN_AWS_SECRET_ACCESS_KEY` if set (same names as the CI secrets), otherwise your AWS CLI credentials. `ECR_REGISTRY` / `ECR_REGION` add or override registries; `SKIP_ECR_LOGIN=true` disables it. Best-effort — never fails the scan. **Web container (docker compose):** set `ECR_REGISTRY`, `ECR_REGION` and `AWS_PROFILE` in `.env`; `~/.aws` is mounted read-only and `scripts/shell/ecr-refresh-loop.sh` logs in at startup and every `ECR_REFRESH_HOURS` (default 6), so no host cron job is needed.
 
-> **Scanning a local project once Epyon is deployed remotely**: the "Run New Scan" form's "Target" field (an absolute path) is resolved against the **server's own filesystem**, not your machine — typing a path from your laptop won't find anything there. Either push the project to a Git remote the server can reach and use the URL field, or use the "Upload archive" toggle (.zip or .tar.gz) to upload the project directly; it's extracted server-side and scanned like a local path.
+> **Scanning a local project once Quartz-Evaluator is deployed remotely**: the "Run New Scan" form's "Target" field (an absolute path) is resolved against the **server's own filesystem**, not your machine — typing a path from your laptop won't find anything there. Either push the project to a Git remote the server can reach and use the URL field, or use the "Upload archive" toggle (.zip or .tar.gz) to upload the project directly; it's extracted server-side and scanned like a local path.
 >
 > **Scanning a container image or a local model directory via the Web UI**: use the **Scanning** toggle above the Target field to pick **Container Image** or **Local Model** instead of Project/Repository — each is its own standalone scan with nothing else to configure (no scan type/layer picker), so clicking Run Scan starts it directly. For **Container Image**, the Target field then accepts a registry reference (e.g. `ghcr.io/org/app:tag`, pulled server-side) or an `https://` URL to an image tarball (downloaded server-side); for an image that only exists on your own machine (not yet pushed to a registry), `docker save -o image.tar name:tag` it and use the **"Upload image tarball"** toggle instead — same remote-deployment caveat as local project paths applies to a locally-typed tarball path or image name/tag. For **Local Model**, the Target field takes an absolute directory path containing model weight files (`.pkl`, `.pt`, `.safetensors`, etc.) and card metadata, and runs only Layers 14–15 (Model File Analysis + Model Card Compliance); use **"Upload model archive"** for a directory that only exists on your own machine.
 
@@ -579,13 +579,13 @@ docker compose up -d --build
 
 ## 🤖 GitHub Actions Integration
 
-**Use Epyon as a GitHub Action to automatically scan repositories!**
+**Use Quartz-Evaluator as a GitHub Action to automatically scan repositories!**
 
-**Pin a release (v3.47.0+):** Epyon is released as git tags with generated notes, a source archive, a CycloneDX SBOM and SHA-256 checksums on the [GitHub Releases](https://github.com/MetroStar/epyon/releases) page. Referencing the reusable workflow by tag (`.../epyon-scan.yml@vX.Y.Z`) or commit SHA pins the workflow definition. Starting with v3.56.2, also set `with.scanner_ref` to a scanner tag or commit SHA to pin the implementation independently. It defaults to `main` for backward compatibility; pinning only the workflow does not pin the scanner. Maintainer steps, checksum verification and pull request release-notes rules are in [docs/releases/RELEASE_CHECKLIST.md](docs/releases/RELEASE_CHECKLIST.md).
+**Pin a release (v3.47.0+):** Quartz-Evaluator is released as git tags with generated notes, a source archive, a CycloneDX SBOM and SHA-256 checksums on the [GitHub Releases](https://github.com/MetroStar/epyon/releases) page. Referencing the reusable workflow by tag (`.../epyon-scan.yml@vX.Y.Z`) or commit SHA pins the workflow definition. Starting with v3.56.2, also set `with.scanner_ref` to a scanner tag or commit SHA to pin the implementation independently. It defaults to `main` for backward compatibility; pinning only the workflow does not pin the scanner. Maintainer steps, checksum verification and pull request release-notes rules are in [docs/releases/RELEASE_CHECKLIST.md](docs/releases/RELEASE_CHECKLIST.md).
 
 ### 🔔 Real-Time Webhook Notifications (Barbatos Integration)
 
-Epyon supports **real-time progress notifications** to management UIs like Barbatos during GitHub Actions scans.
+Quartz-Evaluator supports **real-time progress notifications** to management UIs like Barbatos during GitHub Actions scans.
 
 **For Target Repositories:**
 
@@ -604,14 +604,14 @@ Epyon supports **real-time progress notifications** to management UIs like Barba
 
 **Quick Check:**
 - ✅ Workflow accepts `epyon_callback_url` input
-- ✅ Workflow forwards input to reusable Epyon workflow  
+- ✅ Workflow forwards input to reusable Quartz-Evaluator workflow  
 - ✅ GitHub Actions logs show: `🔔 Webhook notifications enabled`
 
 See [Target Repository Setup Guide](.github/TARGET_REPO_SETUP.md) and [Webhook Integration Guide](docs/integrations/WEBHOOK_INTEGRATION_GUIDE.md) for details.
 
 ### 🎟️ Jira Ticket Creation
 
-Epyon uses a manual review queue by default so scans do not create unwanted Jira tickets. Open a scan, select **Jira Review**, filter or inspect the findings, select individual findings or use the bulk controls, and then choose **Create Jira Tickets**. To ticket a single finding without leaving the scan page, click it to open the detail pane and choose **Add to Jira**; it uses the same ticket type / Epic / triage-note modal.
+Quartz-Evaluator uses a manual review queue by default so scans do not create unwanted Jira tickets. Open a scan, select **Jira Review**, filter or inspect the findings, select individual findings or use the bulk controls, and then choose **Create Jira Tickets**. To ticket a single finding without leaving the scan page, click it to open the detail pane and choose **Add to Jira**; it uses the same ticket type / Epic / triage-note modal.
 
 **Web service environment:**
 
@@ -633,11 +633,11 @@ Epyon uses a manual review queue by default so scans do not create unwanted Jira
 
 The reusable GitHub Actions workflow never creates Jira tickets. New tickets can only be created by a user from **Jira Review**. Automatic reconciliation is limited to closing remediated tracked tickets and reopening those tickets if their findings recur.
 
-**Epic assignment (per scan):** clicking **Create Jira Tickets** on the Jira Review screen opens a modal to assign every ticket in that batch to a Jira Epic. Epyon first shows the project's existing Epics (queried live from Jira) so you can reuse one instead of creating a duplicate. If none fit, quick-create buttons offer **Epyon Critical / High / Medium / Low**, or you can type a custom Epic name; Epyon creates it in Jira on demand and links every ticket in the batch to it. Leaving the picker empty creates tickets unassigned.
+**Epic assignment (per scan):** clicking **Create Jira Tickets** on the Jira Review screen opens a modal to assign every ticket in that batch to a Jira Epic. Quartz-Evaluator first shows the project's existing Epics (queried live from Jira) so you can reuse one instead of creating a duplicate. If none fit, quick-create buttons offer **Quartz-Evaluator Critical / High / Medium / Low**, or you can type a custom Epic name; Quartz-Evaluator creates it in Jira on demand and links every ticket in the batch to it. Leaving the picker empty creates tickets unassigned.
 
-**Triage note (per scan):** the same modal has an optional "Triage note" field — enter your name and Epyon posts a Jira comment on every newly created ticket in that batch: `Triaged and added by: <name> on: <date>` (the date is filled in automatically). Leaving it blank creates tickets with no extra comment. Tickets that already existed are never touched.
+**Triage note (per scan):** the same modal has an optional "Triage note" field — enter your name and Quartz-Evaluator posts a Jira comment on every newly created ticket in that batch: `Triaged and added by: <name> on: <date>` (the date is filled in automatically). Leaving it blank creates tickets with no extra comment. Tickets that already existed are never touched.
 
-**Deleted-ticket reassignment:** if a tracked Jira issue is deleted out-of-band (in Jira, not Epyon), the next post-scan sync or manual **Jira Review** sync detects the missing issue and recreates it — re-linked to the same Epic it had, using the finding details captured when the original ticket was created — so the finding stays tracked without creating a duplicate history. You can also trigger this check on demand with **Check for Deleted Tickets** on the Jira Review screen.
+**Deleted-ticket reassignment:** if a tracked Jira issue is deleted out-of-band (in Jira, not Quartz-Evaluator), the next post-scan sync or manual **Jira Review** sync detects the missing issue and recreates it — re-linked to the same Epic it had, using the finding details captured when the original ticket was created — so the finding stays tracked without creating a duplicate history. You can also trigger this check on demand with **Check for Deleted Tickets** on the Jira Review screen.
 
 ### Integration Secrets
 
@@ -662,11 +662,11 @@ env:
   NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 ```
 
-GitHub Secrets are write-only: Epyon cannot fetch their values through the GitHub API. The workflow, container platform, or service manager must inject them when starting the server. `GITHUB_TOKEN` takes precedence over `GH_PAT` when both are set.
+GitHub Secrets are write-only: Quartz-Evaluator cannot fetch their values through the GitHub API. The workflow, container platform, or service manager must inject them when starting the server. `GITHUB_TOKEN` takes precedence over `GH_PAT` when both are set.
 
 ### Quick Start - Scan Any Repository
 
-1. **Go to your Epyon repository** on GitHub: `https://github.com/MetroStar/epyon`
+1. **Go to your Quartz-Evaluator repository** on GitHub: `https://github.com/MetroStar/epyon`
 2. **Click the "Actions" tab** at the top
 3. **Select "Scan External Repository"** from the left sidebar
 4. **Click "Run workflow"** (green button on the right)
@@ -750,7 +750,7 @@ target_ref: feature/security-hardening
 
 ### Scan Specific Directories (Monorepos)
 
-Epyon supports scanning specific subdirectories within repositories:
+Quartz-Evaluator supports scanning specific subdirectories within repositories:
 
 **Examples:**
 ```yaml
@@ -874,7 +874,7 @@ Configure these in your GitHub repo **Settings → Secrets and variables → Act
 | Secret or input | Required | Purpose |
 |--------|----------|---------|
 | `SONAR_TOKEN` + `SONAR_HOST_URL` | Optional | Enables SonarQube layer |
-| `JIRA_BASE_URL` + `JIRA_USER_EMAIL` + `JIRA_API_TOKEN` + `JIRA_PROJECT_KEY` | Optional | Supplies Jira settings to an Epyon web service started by the job; scan workflows do not create Jira tickets |
+| `JIRA_BASE_URL` + `JIRA_USER_EMAIL` + `JIRA_API_TOKEN` + `JIRA_PROJECT_KEY` | Optional | Supplies Jira settings to an Quartz-Evaluator web service started by the job; scan workflows do not create Jira tickets |
 | `OPENAI_API_KEY` | Optional | Enables Garak LLM probing + STIG assessment |
 | `DOCKERHUB_USERNAME` + `DOCKERHUB_TOKEN` | Optional | Authenticates Docker Hub pulls (free account [access token](https://docs.docker.com/security/for-developers/access-tokens/), not your password), raising the anonymous pull rate limit from 100 to 200 pulls/6h — recommended for scheduled/nightly scans, which share GitHub's runner IP pool and hit that limit far more often than Web UI/local scans. See [Approved Base Images](#-approved-base-images). |
 | `ecr_role_to_assume` input | Optional | GitHub OIDC role ARN with pull-only access to the private ECR registry. Takes precedence over access-key secrets; the caller job must grant `id-token: write`. |
@@ -904,7 +904,7 @@ jobs:
 
 Archived Keycloak scan reports retain all their JSON data in line-separated form so credential regexes do not span unrelated fields.
 
-Shipped workflow callers forward only Epyon's declared secrets, rather than every repository secret (including unrelated deploy keys). For custom callers, pass only the secrets your scan needs instead of `secrets: inherit`. All are optional:
+Shipped workflow callers forward only Quartz-Evaluator's declared secrets, rather than every repository secret (including unrelated deploy keys). For custom callers, pass only the secrets your scan needs instead of `secrets: inherit`. All are optional:
 
 ```yaml
     secrets:
@@ -918,7 +918,7 @@ Declared secrets: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `JIRA_BASE_URL`, `JIRA_
 
 Use a pull-only IAM user limited to the repositories you scan (`ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchCheckLayerAvailability`), never deploy credentials.
 
-Once configured, Epyon will automatically:
+Once configured, Quartz-Evaluator will automatically:
    - ✅ Scan every push to `main` or `develop`
    - ✅ Scan all pull requests
    - ✅ Run daily security scans at 2 AM UTC
@@ -926,7 +926,7 @@ Once configured, Epyon will automatically:
    - ✅ Fail builds on critical vulnerabilities
 
 **How it works:**
-The workflow checks out both your repository and Epyon, then runs Epyon's scanners against your code. No need to install anything in your repo!
+The workflow checks out both your repository and Quartz-Evaluator, then runs Quartz-Evaluator's scanners against your code. No need to install anything in your repo!
 
 ### What You Get
 
@@ -953,7 +953,7 @@ The workflow checks out both your repository and Epyon, then runs Epyon's scanne
 
 ### 🐳 Approved Base Images
 
-Epyon's Layer 10 "Approved Base Images" baseline scan defaults to **auto-discovering each target's own Dockerfile `FROM`-line image** — a public, always-pullable image that's genuinely relevant to that repo, resolved via a shared helper (`discover_dockerfile_base_images()`) used by both Trivy and Anchore/Grype so the two tools agree on the same baseline. Only the **final build stage** of each Dockerfile is scanned; throwaway multi-stage builder images (e.g. `FROM golang:1.24-alpine AS builder`) that never ship in the deployed artifact are skipped, and `FROM <stage-name>` references are resolved back to the real external image that stage was built from.
+Quartz-Evaluator's Layer 10 "Approved Base Images" baseline scan defaults to **auto-discovering each target's own Dockerfile `FROM`-line image** — a public, always-pullable image that's genuinely relevant to that repo, resolved via a shared helper (`discover_dockerfile_base_images()`) used by both Trivy and Anchore/Grype so the two tools agree on the same baseline. Only the **final build stage** of each Dockerfile is scanned; throwaway multi-stage builder images (e.g. `FROM golang:1.24-alpine AS builder`) that never ship in the deployed artifact are skipped, and `FROM <stage-name>` references are resolved back to the real external image that stage was built from.
 
 **Why not a fixed default image?** A single hardcoded default (previously `dhi/caddy:latest`, a Docker Hardened Images tag) is both **gated** — DHI images require a paid Docker Hub entitlement (`docker login`), so hosts without it silently got zero baseline findings while authenticated hosts got a full batch — and **semantically irrelevant** to most repos (comparing a Caddy web-server image against an unrelated Python/Node/Go application isn't a meaningful baseline). Auto-discovery avoids both problems and keeps results consistent across local/CI/deployed environments.
 
@@ -998,7 +998,7 @@ The numbered list above is feature order; layer numbers in parentheses and in th
 
 **International Vulnerability Feed Coverage:**
 
-Epyon enriches CVE findings from **seven global vulnerability feeds** for comprehensive security intelligence:
+Quartz-Evaluator enriches CVE findings from **seven global vulnerability feeds** for comprehensive security intelligence:
 
 | Feed | Coverage | Status |
 |------|----------|--------|

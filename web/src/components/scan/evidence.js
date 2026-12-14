@@ -258,7 +258,7 @@ export function buildSSPEvidenceCard(scan) {
       </summary>
       <div class="ms-body">
         <div style="padding:12px 18px 0;color:var(--text-muted);font-size:13px;">
-          Maps Epyon's security scanning layers, build provenance, and scan manifests directly to NIST SP 800-53 Rev. 5 / FedRAMP control families for System Security Plans (SSP) and ATO submissions.
+          Maps Quartz-Evaluator's security scanning layers, build provenance, and scan manifests directly to NIST SP 800-53 Rev. 5 / FedRAMP control families for System Security Plans (SSP) and ATO submissions.
         </div>
         <div style="overflow-x:auto;padding:12px 18px 18px;">
           <table style="width:100%;border-collapse:collapse;font-size:13px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;">
@@ -266,7 +266,7 @@ export function buildSSPEvidenceCard(scan) {
               <tr style="background:var(--bg-card);border-bottom:1px solid var(--border);text-align:left;">
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Control</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">NIST Control Name</th>
-                <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Epyon Security Layer</th>
+                <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Quartz-Evaluator Security Layer</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Primary Evidence Artifact Path</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Status</th>
                 <th scope="col" style="padding:8px 12px;color:var(--text-muted);font-weight:600;">Cryptographic SHA-256 Digest</th>

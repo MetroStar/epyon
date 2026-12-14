@@ -27,7 +27,7 @@ export async function renderNewScan(prefill = '') {
   const page = document.getElementById('page');
   page.innerHTML = `
     ${pageHeader(`Run New Scan`, { subtitle: `Launch a security scan against a local directory or Git repository —
-          Epyon orchestrates all applicable security layers based on the selected scan type.` })}
+          Quartz-Evaluator orchestrates all applicable security layers based on the selected scan type.` })}
 
     <div class="section">
       <div class="scan-config-grid">

@@ -20,7 +20,7 @@ export function toast(message, kind = 'info') {
   if (kind === 'error') {
     const hint = document.createElement('div');
     hint.className = 'toast-hint';
-    hint.textContent = 'Try again. If it keeps failing, check the Epyon server log.';
+    hint.textContent = 'Try again. If it keeps failing, check the Quartz-Evaluator server log.';
     text.appendChild(hint);
   }
   const close = document.createElement('button');

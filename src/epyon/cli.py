@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Epyon CLI - Command-line interface for the Epyon security scanner.
+Quartz-Evaluator CLI - Command-line interface for the Quartz-Evaluator security scanner.
 
 Provides commands for:
 - Installing GitHub Actions workflow into repositories
@@ -19,7 +19,7 @@ from epyon import __version__, EPYON_ROOT
 
 
 def install_workflow(args):
-    """Install Epyon workflow into target repository."""
+    """Install Quartz-Evaluator workflow into target repository."""
     target = Path(args.target or Path.cwd()).resolve()
     
     # Check if target is a git repository
@@ -47,7 +47,7 @@ def install_workflow(args):
     tag = "updated" if existed else "installed"
     print(f"""
 ╔══════════════════════════════════════════════════════════════╗
-║  Epyon Security Scanner — workflow {tag:<26}║
+║  Quartz-Evaluator Security Scanner — workflow {tag:<26}║
 ╚══════════════════════════════════════════════════════════════╝
 
   ✅  {dest_file}
@@ -70,7 +70,7 @@ def install_workflow(args):
 
 
 def run_scan(args):
-    """Run Epyon security scan."""
+    """Run Quartz-Evaluator security scan."""
     epyon_sh = EPYON_ROOT / "epyon.sh"
     
     if not epyon_sh.exists():
@@ -100,7 +100,7 @@ def run_scan(args):
 
 
 def start_web_ui(args):
-    """Start Epyon web UI."""
+    """Start Quartz-Evaluator web UI."""
     web_dir = EPYON_ROOT / "web"
     
     if not web_dir.exists():
@@ -119,7 +119,7 @@ def start_web_ui(args):
     port = args.port or 8000
     
     print(f"""
-🚀  Starting Epyon Web UI...
+🚀  Starting Quartz-Evaluator Web UI...
 
     URL: http://{host}:{port}
     
@@ -145,7 +145,7 @@ def main():
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(
         prog="epyon",
-        description="Epyon Security Scanner — 21-layer DevSecOps security scanning",
+        description="Quartz-Evaluator Security Scanner — 21-layer DevSecOps security scanning",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
@@ -159,7 +159,7 @@ def main():
     # install-workflow command
     install_parser = subparsers.add_parser(
         "install-workflow",
-        help="Install Epyon GitHub Actions workflow into a repository",
+        help="Install Quartz-Evaluator GitHub Actions workflow into a repository",
     )
     install_parser.add_argument(
         "--target",
@@ -170,7 +170,7 @@ def main():
     # scan command
     scan_parser = subparsers.add_parser(
         "scan",
-        help="Run Epyon security scan locally",
+        help="Run Quartz-Evaluator security scan locally",
     )
     scan_parser.add_argument(
         "--target",
@@ -190,7 +190,7 @@ def main():
     # web command
     web_parser = subparsers.add_parser(
         "web",
-        help="Start Epyon web UI",
+        help="Start Quartz-Evaluator web UI",
     )
     web_parser.add_argument(
         "--host",

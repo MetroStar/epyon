@@ -1,5 +1,5 @@
 """
-Epyon Web — FastAPI backend
+Quartz-Evaluator Web — FastAPI backend
 """
 from __future__ import annotations
 
@@ -534,7 +534,7 @@ _PERMISSIONS_POLICY = "geolocation=(), microphone=(), camera=(), payment=(), usb
 
 # ── App ───────────────────────────────────────────────────────
 
-app = FastAPI(title="Epyon Web", lifespan=lifespan)
+app = FastAPI(title="Quartz-Evaluator Web", lifespan=lifespan)
 
 # Restrict CORS to same-origin by default; override via EPYON_ALLOWED_ORIGINS
 # (comma-separated list).  Never use wildcard in production deployments.

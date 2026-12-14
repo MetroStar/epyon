@@ -1,6 +1,6 @@
-# Epyon Parser Functions Reference
+# Quartz-Evaluator Parser Functions Reference
 
-Complete reference for all parsing functions in the Epyon security scanner.
+Complete reference for all parsing functions in the Quartz-Evaluator security scanner.
 
 ---
 
@@ -86,7 +86,7 @@ Complete reference for all parsing functions in the Epyon security scanner.
 **Purpose:** Finds all scan directories within epyon_root, with optional date filtering.
 
 **Parameters:**
-- `epyon_root` (Path): Root directory of the Epyon installation
+- `epyon_root` (Path): Root directory of the Quartz-Evaluator installation
 - `days` (int): If > 0, only return scans from the last N days (default: 0 = all scans)
 
 **Returns:** `list[Path]` - List of Path objects for scan directories, sorted chronologically
@@ -836,7 +836,7 @@ Complete reference for all parsing functions in the Epyon security scanner.
 
 **Parameters:**
 - `scan_dir` (Path): Scan directory
-- `epyon_root` (Path): Epyon installation root
+- `epyon_root` (Path): Quartz-Evaluator installation root
 
 **Reads From:**
 - `scan_dir/scan-metadata.json`

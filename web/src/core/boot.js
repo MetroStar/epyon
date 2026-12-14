@@ -30,7 +30,7 @@ export const scanWatch = (() => {
     toast(msg, ok ? 'success' : 'error');
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
       try {
-        const n = new Notification('Epyon scan ' + job.status, { body: msg, tag: 'epyon-scan-' + job.job_id });
+        const n = new Notification('Quartz-Evaluator scan ' + job.status, { body: msg, tag: 'epyon-scan-' + job.job_id });
         n.onclick = () => { window.focus(); navigate('#/applications'); n.close(); };
       } catch (_) {}
     }
@@ -82,7 +82,7 @@ window.addEventListener('load', () => {
   scanWatch.start();
   api._get('/api/health').then(h => {
     const el = document.getElementById('sidebar-version');
-    if (el && h.version) el.textContent = 'Epyon v' + h.version;
+    if (el && h.version) el.textContent = 'Quartz-Evaluator v' + h.version;
   }).catch(() => {});
 });
 

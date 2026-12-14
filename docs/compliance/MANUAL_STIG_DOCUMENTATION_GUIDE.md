@@ -4,7 +4,7 @@ This document provides guidance on creating and maintaining manual STIG document
 
 ## Purpose
 
-The Epyon STIG assessment engine (Layer 13) automatically collects and reads documentation files from target repositories, including:
+The Quartz-Evaluator STIG assessment engine (Layer 13) automatically collects and reads documentation files from target repositories, including:
 - `docs/stig-findings.md` or `docs/security/stig-findings.md` (highest priority)
 - `COMPLIANCE.md`
 - `STIG.md`
@@ -122,7 +122,7 @@ Only document these if you have specific evidence that contradicts the automated
 
 ### 2. **Include Confidence Scores**
 
-Use the same 0-100 scale as Epyon:
+Use the same 0-100 scale as Quartz-Evaluator:
 - **90-100**: Definitive evidence; personally verified in running system
 - **70-89**: Strong evidence with minor gaps (e.g., config correct but not runtime-tested)
 - **40-69**: Partial evidence; key verification missing
@@ -146,11 +146,11 @@ Always use exactly one of these four statuses:
 
 ## Using the ETK Record Format (`EPYON_STIG_FORMAT=etk`)
 
-With `EPYON_STIG_FORMAT=etk`, Epyon publishes `docs/stig-reviews/` (an index plus one `v-xxxxx.md` per control) instead of `docs/stig-findings.md`. To record a manual assessment, edit the entry file and set its `**Reviewed:**` line to `YYYY-MM-DD by <your name>`. Epyon treats any reviewer that is not an Epyon/AI reviewer as human: the entry is kept verbatim and locked on later scans until a path in its "Changes that may affect this control" table changes, at which point it is re-opened with the reason shown. Name the Jira tracking ticket in the index ("Tracked in Jira by KEY") and it is preserved. `docs/stig-findings.md` keeps working as priority context in both formats. See `STIG_SCANNING_TECHNICAL_REFERENCE.md` to switch back to `legacy`.
+With `EPYON_STIG_FORMAT=etk`, Quartz-Evaluator publishes `docs/stig-reviews/` (an index plus one `v-xxxxx.md` per control) instead of `docs/stig-findings.md`. To record a manual assessment, edit the entry file and set its `**Reviewed:**` line to `YYYY-MM-DD by <your name>`. Quartz-Evaluator treats any reviewer that is not an Epyon/AI reviewer as human: the entry is kept verbatim and locked on later scans until a path in its "Changes that may affect this control" table changes, at which point it is re-opened with the reason shown. Name the Jira tracking ticket in the index ("Tracked in Jira by KEY") and it is preserved. `docs/stig-findings.md` keeps working as priority context in both formats. See `STIG_SCANNING_TECHNICAL_REFERENCE.md` to switch back to `legacy`.
 
-## How Epyon Uses Manual Documentation
+## How Quartz-Evaluator Uses Manual Documentation
 
-When processing STIG controls, Epyon:
+When processing STIG controls, Quartz-Evaluator:
 
 1. **Collects all markdown/JSON** files from your repository's `docs/`, `.github/`, and root directories
 2. **Provides them as priority context** to the AI assessment engine
@@ -197,18 +197,18 @@ If you require **100% deterministic preservation** of STIG control statuses (e.g
 
 ## Example Workflow
 
-1. **Run initial Epyon scan** to get baseline AI assessments
+1. **Run initial Quartz-Evaluator scan** to get baseline AI assessments
 2. **Review STIG findings** in the generated `stig-findings.md` report
 3. **Identify controls requiring manual assessment** (runtime checks, policy-based, etc.)
 4. **Create manual documentation** at `docs/stig-findings.md` or `docs/security/stig-findings.md` with your manual evidence
-5. **Re-run Epyon scan** — AI will incorporate your manual assessments
+5. **Re-run Quartz-Evaluator scan** — AI will incorporate your manual assessments
 6. **Update manual documentation** when code changes affect documented controls
 
 ## Common Mistakes to Avoid
 
 ### ❌ Don't Document Automatically-Assessed Controls
 
-If Epyon already correctly assesses a control from source code, don't duplicate that in manual documentation. This creates maintenance burden and can drift out of sync.
+If Quartz-Evaluator already correctly assesses a control from source code, don't duplicate that in manual documentation. This creates maintenance burden and can drift out of sync.
 
 ### ❌ Don't Use Vague Evidence
 
@@ -224,7 +224,7 @@ When you update code that affects a manually documented control, update the docu
 
 ## Integration with Freeze Logic
 
-Epyon's STIG freeze logic works with both automated and manual assessments:
+Quartz-Evaluator's STIG freeze logic works with both automated and manual assessments:
 
 - **Automated assessments** with `confidence ≥ 85` and status `Not a Finding`/`Not Applicable` freeze automatically
 - **Manual assessments** in `docs/stig-findings.md` or `docs/security/stig-findings.md` with high confidence are respected by the AI
@@ -237,6 +237,6 @@ This creates a layered defense:
 
 ## Further Reading
 
-- [STIG Scanning Technical Reference](STIG_SCANNING_TECHNICAL_REFERENCE.md) — Full documentation on Epyon's STIG assessment process
-- [Freeze Logic Documentation](STIG_SCANNING_TECHNICAL_REFERENCE.md#freeze-logic--status-validation) — How Epyon prevents status changes without evidence
+- [STIG Scanning Technical Reference](STIG_SCANNING_TECHNICAL_REFERENCE.md) — Full documentation on Quartz-Evaluator's STIG assessment process
+- [Freeze Logic Documentation](STIG_SCANNING_TECHNICAL_REFERENCE.md#freeze-logic--status-validation) — How Quartz-Evaluator prevents status changes without evidence
 - [AI Assessment Methodology](../../scripts/shell/run-stig-assessment.py) — See the SYSTEM_PROMPT in the source code

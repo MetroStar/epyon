@@ -1,6 +1,6 @@
 # Release Checklist
 
-Steps to publish an Epyon release. The model follows MIDAS: a release is a git
+Steps to publish an Quartz-Evaluator release. The model follows MIDAS: a release is a git
 tag on `main` that publishes a GitHub Release with generated notes and
 verifiable artifacts (MID-4491).
 
@@ -77,7 +77,7 @@ one) with a bullet under at least one of `### Added`, `### Changed`, `### Fixed`
 The `Release notes` check reports a missing block. It is advisory for now: it is
 not a required status check in branch protection.
 
-## Pinning Epyon in a target repository
+## Pinning Quartz-Evaluator in a target repository
 
 Pinning the reusable workflow to a release tag or commit SHA pins the workflow
 definition, not necessarily the scanner implementation:

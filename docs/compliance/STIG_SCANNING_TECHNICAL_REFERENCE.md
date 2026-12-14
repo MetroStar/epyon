@@ -1,8 +1,8 @@
-# Epyon STIG Scanning Technical Reference
+# Quartz-Evaluator STIG Scanning Technical Reference
 
 **Version**: 2.0  
 **Last Updated**: 2026-08-12  
-**Purpose**: Complete technical documentation for recreating Epyon's AI-powered STIG assessment engine
+**Purpose**: Complete technical documentation for recreating Quartz-Evaluator's AI-powered STIG assessment engine
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## Overview
 
-Epyon's STIG scanning (Layer 13) performs AI-powered static compliance assessment against DISA STIG controls. The engine:
+Quartz-Evaluator's STIG scanning (Layer 13) performs AI-powered static compliance assessment against DISA STIG controls. The engine:
 
 - **Automatically detects** which STIGs apply based on technology stack
 - **Collects comprehensive context** from source code, security findings, suppression rules, and manual documentation
@@ -41,7 +41,7 @@ Epyon's STIG scanning (Layer 13) performs AI-powered static compliance assessmen
 
 ### Key Innovation: Multi-Source Context Priority
 
-Epyon's STIG assessment prioritizes **human-authored documentation** over automated analysis:
+Quartz-Evaluator's STIG assessment prioritizes **human-authored documentation** over automated analysis:
 
 1. **Manual STIG documentation** (`docs/stig-findings.md`, `COMPLIANCE.md`) — **highest priority**
 2. **Security findings** from current scan (CVEs, secrets, IaC issues)
@@ -52,7 +52,7 @@ This ensures that human security assessors' judgments are preserved unless speci
 
 ### Operator Quick Reference
 
-This document intentionally contains **no per-control results**: Epyon reads every Markdown file under `docs/` as human-authored STIG context, so a stored copy of earlier results would be treated as a priority assessment and skew later runs. Current results are produced by each scan (`stig-results-{slug}.json` and the findings Markdown in the scan directory) and shown in the web UI.
+This document intentionally contains **no per-control results**: Quartz-Evaluator reads every Markdown file under `docs/` as human-authored STIG context, so a stored copy of earlier results would be treated as a priority assessment and skew later runs. Current results are produced by each scan (`stig-results-{slug}.json` and the findings Markdown in the scan directory) and shown in the web UI.
 
 **Statuses**: `Not a Finding` | `Not Applicable` | `Open` | `Not Reviewed`. `Not Reviewed` is reserved for runtime-only controls with no static indicators; use `Open` when in doubt.
 
@@ -105,7 +105,7 @@ graph LR
 
 ### Supported Formats
 
-Epyon parses two DISA STIG formats via `parse-stig-cklb.py`:
+Quartz-Evaluator parses two DISA STIG formats via `parse-stig-cklb.py`:
 
 #### 1. CKLB JSON (Checklist format)
 
@@ -614,7 +614,7 @@ for control in controls:
 
 **Two independent freeze paths:**
 1. **High-confidence closed status** (original) — `Not a Finding`/`Not Applicable` with confidence ≥ 85, or any status manually locked by a human reviewer (`locked_by_human`). Builds trust by preventing high-confidence findings from flip-flopping between runs.
-2. **Stability freeze for repeated zero-evidence "Open"** (added to address wasted tokens/time on apps like Epyon's own CLI+dashboard, which have no traditional session/login system) — a control that lands on `Open` with confidence 0 (the model found *zero* static evidence, not "found evidence of a gap") is tracked with a `stable_count` in `stig-results-{slug}.json`. Once that exact Open/0 outcome has already repeated once, the control is frozen — **it stays `Open`**, it is never silently reclassified as satisfied, but it is no longer re-sent to the AI every scan since nothing in the repo is giving the model new evidence to change its mind. Frozen-by-stability controls are marked `locked_by_stability` and shown in the web UI with a 💤 badge (distinct from the 🔒 human-lock badge). A control's `stable_count` only increments when the assessment result stays exactly Open/confidence-0 across runs; any other result (including a fresh `Open` with nonzero confidence) is re-assessed normally and does not carry a stale `stable_count` forward.
+2. **Stability freeze for repeated zero-evidence "Open"** (added to address wasted tokens/time on apps like Quartz-Evaluator's own CLI+dashboard, which have no traditional session/login system) — a control that lands on `Open` with confidence 0 (the model found *zero* static evidence, not "found evidence of a gap") is tracked with a `stable_count` in `stig-results-{slug}.json`. Once that exact Open/0 outcome has already repeated once, the control is frozen — **it stays `Open`**, it is never silently reclassified as satisfied, but it is no longer re-sent to the AI every scan since nothing in the repo is giving the model new evidence to change its mind. Frozen-by-stability controls are marked `locked_by_stability` and shown in the web UI with a 💤 badge (distinct from the 🔒 human-lock badge). A control's `stable_count` only increments when the assessment result stays exactly Open/confidence-0 across runs; any other result (including a fresh `Open` with nonzero confidence) is re-assessed normally and does not carry a stale `stable_count` forward.
 
 ### Status Change Validation
 
@@ -818,7 +818,7 @@ The output is a markdown table of status counts, confidence, evidence length, fi
 
 ### Per-STIG Output Files
 
-For each assessed STIG, Epyon writes:
+For each assessed STIG, Quartz-Evaluator writes:
 
 ```bash
 $SCAN_DIR/
@@ -1279,7 +1279,7 @@ assess_ml_controls(scan_dir, app_name, scan_date, target_dir)
 
 ## Key Differences from Traditional STIG Assessment
 
-| Traditional Approach | Epyon Approach |
+| Traditional Approach | Quartz-Evaluator Approach |
 |---------------------|----------------|
 | Manual review by human assessor | AI-assisted static analysis |
 | Single STIG at a time | Multi-STIG automatic detection and filtering |
@@ -1293,7 +1293,7 @@ assess_ml_controls(scan_dir, app_name, scan_date, target_dir)
 
 ## Recreating This in Another Tool
 
-To recreate Epyon's STIG scanning in another tool (e.g., "Barbatos"), implement:
+To recreate Quartz-Evaluator's STIG scanning in another tool (e.g., "Barbatos"), implement:
 
 ### Core Components
 
@@ -1331,7 +1331,7 @@ To recreate Epyon's STIG scanning in another tool (e.g., "Barbatos"), implement:
 
 ## References
 
-- **Epyon source code**: `scripts/shell/run-stig-assessment.py`, `scripts/shell/run-stig-scan.sh`
+- **Quartz-Evaluator source code**: `scripts/shell/run-stig-assessment.py`, `scripts/shell/run-stig-scan.sh`
 - **STIG parser**: `scripts/shell/parse-stig-cklb.py`
 - **PR automation**: `scripts/shell/create-stig-pr.sh`
 - **ML controls**: `configuration/stigs/ML-Security-Checklist.json`
@@ -1342,4 +1342,4 @@ To recreate Epyon's STIG scanning in another tool (e.g., "Barbatos"), implement:
 
 **End of Technical Reference**
 
-*This document contains complete technical specifications for recreating Epyon's STIG assessment engine. For day-to-day usage, see the Operator Quick Reference near the top.*
+*This document contains complete technical specifications for recreating Quartz-Evaluator's STIG assessment engine. For day-to-day usage, see the Operator Quick Reference near the top.*

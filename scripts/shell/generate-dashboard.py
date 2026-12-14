@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-generate-dashboard.py — Epyon security dashboard generator.
+generate-dashboard.py — Quartz-Evaluator security dashboard generator.
 
-Produces a self-contained HTML file that looks identical to the Epyon web UI
+Produces a self-contained HTML file that looks identical to the Quartz-Evaluator web UI
 scan detail page.  The output embeds app.css + app.js from web/static/ plus the
 scan data as a JSON blob.  No web server or internet connection is required to
 view the result.
@@ -509,7 +509,7 @@ def _find_epyon_root(start: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate an Epyon web-UI-style security dashboard HTML file.",
+        description="Generate an Quartz-Evaluator web-UI-style security dashboard HTML file.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )

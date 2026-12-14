@@ -45,7 +45,7 @@ if [ "$BASH_VERSION_MAJOR" -lt 4 ]; then
     
     # No bash 4+ found — provide helpful error message
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "❌ ERROR: Epyon requires bash 4.0 or later"
+    echo "❌ ERROR: Quartz-Evaluator requires bash 4.0 or later"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
     echo "Current bash version: ${BASH_VERSION}"
@@ -85,7 +85,7 @@ if [ -z "${BASH_VERSION:-}" ]; then
     
     # Bash not found — provide helpful error message
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "❌ ERROR: Epyon requires bash but it was not found on your system."
+    echo "❌ ERROR: Quartz-Evaluator requires bash but it was not found on your system."
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
     echo "Current shell: ${SHELL:-unknown}"
@@ -134,7 +134,7 @@ fi
 BASH_VERSION_MAJOR="${BASH_VERSINFO[0]:-0}"
 if [ "$BASH_VERSION_MAJOR" -lt 4 ]; then
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "❌ ERROR: Epyon requires bash 4.0 or later"
+    echo "❌ ERROR: Quartz-Evaluator requires bash 4.0 or later"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
     echo "Current bash version: ${BASH_VERSION}"
@@ -182,7 +182,7 @@ fi
 # ── No args: show overview ─────────────────────────────────────────────────────
 
 echo ""
-echo -e "${WHITE}${BOLD}  Epyon Security Scanner${NC}  ${CYAN}v${VERSION}${NC}"
+echo -e "${WHITE}${BOLD}  Quartz-Evaluator Security Scanner${NC}  ${CYAN}v${VERSION}${NC}"
 echo -e "  ${BLUE}Fifteen-layer automated security scanning platform${NC}"
 echo ""
 echo -e "${BOLD}Quick Start${NC}"

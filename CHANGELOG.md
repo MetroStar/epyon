@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.90.0] - 2026-12-04
+
+### Changed
+- Display name rebranded from "Epyon" to "Quartz-Evaluator" with the Quartz logo in the web UI (header, favicon, page titles, exports), README, docs and CLI help text. Identifiers (`epyon.sh`, `EPYON_*` env vars, paths, API routes, package name) are unchanged.
+
 ## [3.89.0] - 2026-12-03
 
 ### Added

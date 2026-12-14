@@ -148,7 +148,7 @@ cd shell
 
 ### Container Runtime Support (All Platforms)
 
-**Epyon is container-engine-agnostic!** All scanner scripts automatically detect and work with:
+**Quartz-Evaluator is container-engine-agnostic!** All scanner scripts automatically detect and work with:
 - **Docker** (Docker Engine, Docker Desktop)
 - **Podman** (rootless or rootful)
 - **nerdctl** (containerd CLI)

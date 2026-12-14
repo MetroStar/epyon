@@ -48,6 +48,11 @@ services:
       ECR_REGION: ${ECR_REGION:-}
       AWS_PROFILE: ${AWS_PROFILE:-}
       ECR_REFRESH_HOURS: ${ECR_REFRESH_HOURS:-6}
+      # Docker Hub: set both (an access token, not your password) to have the
+      # container log in at startup, raising the pull rate limit for scan-tool
+      # images from 100 to 200 per 6h.
+      DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
     volumes:
       - ${HOME}/.aws:/root/.aws:ro
       # Docker-outside-of-docker: scan layers are spawned as sibling

@@ -122,4 +122,4 @@ WORKDIR /app/web
 # (scans/, configuration/, web/data/, tmp/) that a fixed non-root uid cannot write on
 # Linux hosts. Revisit if scan layers move to a rootless engine.
 # nosemgrep: dockerfile.security.missing-user.missing-user
-CMD ["sh", "-c", "bash /app/scripts/shell/ecr-refresh-loop.sh & exec python3 -m uvicorn api.main:app --host ${HOST} --port ${PORT} --app-dir /app/web"]
+CMD ["sh", "-c", "bash /app/scripts/shell/dockerhub-login.sh; bash /app/scripts/shell/ecr-refresh-loop.sh & exec python3 -m uvicorn api.main:app --host ${HOST} --port ${PORT} --app-dir /app/web"]

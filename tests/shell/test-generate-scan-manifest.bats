@@ -5,6 +5,13 @@
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
 SCRIPT_PATH="${SCRIPT_DIR}/generate-scan-manifest.sh"
 
+setup() {
+    mkdir -p "$BATS_TEST_TMPDIR/bin"
+    printf '#!/bin/sh\nexit 1\n' > "$BATS_TEST_TMPDIR/bin/docker"
+    chmod +x "$BATS_TEST_TMPDIR/bin/docker"
+    export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
+}
+
 @test "generate-scan-manifest.sh exists and is executable" {
     [ -f "$SCRIPT_PATH" ]
     [ -x "$SCRIPT_PATH" ]
@@ -77,5 +84,62 @@ EOF
     run jq -e '.scan_metadata.scan_id' "$SCAN_DIR/scan-manifest.json"
     [ "$status" -eq 0 ]
 
+    run jq -e '.target.repository == null and .target.commit_sha == null' "$SCAN_DIR/scan-manifest.json"
+    [ "$status" -eq 0 ]
+
     rm -rf "$TMP_SCAN"
+}
+
+@test "generate-scan-manifest.sh retains the actual target checkout identity" {
+    local TARGET="$BATS_TEST_TMPDIR/target repo"
+    local SCAN="$BATS_TEST_TMPDIR/scan"
+    mkdir -p "$SCAN"
+    git init -q "$TARGET"
+    git -C "$TARGET" -c user.name=Fixture -c user.email=fixture@example.invalid \
+        -c commit.gpgsign=false -c core.hooksPath=/dev/null commit --allow-empty -qm fixture
+    git -C "$TARGET" remote add origin https://github.com/example/scanned-target.git
+    local COMMIT
+    COMMIT=$(git -C "$TARGET" rev-parse HEAD)
+
+    run "$SCRIPT_PATH" "$SCAN" "$TARGET"
+    [ "$status" -eq 0 ]
+    run jq -e --arg revision "$COMMIT" \
+        '.target.repository == "https://github.com/example/scanned-target.git" and .target.commit_sha == $revision' \
+        "$SCAN/scan-manifest.json"
+    [ "$status" -eq 0 ]
+}
+
+@test "generate-scan-manifest.sh resolves Git metadata from a subdirectory and gitfile" {
+    local TARGET="$BATS_TEST_TMPDIR/target repo"
+    local SCAN="$BATS_TEST_TMPDIR/scan"
+    mkdir -p "$SCAN"
+    git init -q --separate-git-dir "$BATS_TEST_TMPDIR/git metadata" "$TARGET"
+    git -C "$TARGET" -c user.name=Fixture -c user.email=fixture@example.invalid \
+        -c commit.gpgsign=false -c core.hooksPath=/dev/null commit --allow-empty -qm fixture
+    git -C "$TARGET" remote add origin https://github.com/example/scanned-target.git
+    mkdir -p "$TARGET/src"
+    printf '{"target":{"subdirectory":"src"}}\n' > "$SCAN/scan-metadata.json"
+    local COMMIT
+    COMMIT=$(git -C "$TARGET" rev-parse HEAD)
+
+    run "$SCRIPT_PATH" "$SCAN" "$TARGET/src"
+    [ "$status" -eq 0 ]
+    run jq -e --arg revision "$COMMIT" \
+        '.target.repository == "https://github.com/example/scanned-target.git" and .target.commit_sha == $revision and .target.subdirectory == "src"' \
+        "$SCAN/scan-manifest.json"
+    [ "$status" -eq 0 ]
+}
+
+@test "generate-scan-manifest.sh does not invent a commit for an unborn checkout" {
+    local TARGET="$BATS_TEST_TMPDIR/target repo"
+    local SCAN="$BATS_TEST_TMPDIR/scan"
+    mkdir -p "$SCAN"
+    git init -q "$TARGET"
+    git -C "$TARGET" remote add origin https://github.com/example/scanned-target.git
+
+    run "$SCRIPT_PATH" "$SCAN" "$TARGET"
+    [ "$status" -eq 0 ]
+    run jq -e '.target.repository == "https://github.com/example/scanned-target.git" and .target.commit_sha == null' \
+        "$SCAN/scan-manifest.json"
+    [ "$status" -eq 0 ]
 }

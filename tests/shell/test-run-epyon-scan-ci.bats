@@ -36,6 +36,10 @@ SCRIPT_PATH="${SCRIPT_DIR}/run-epyon-scan-ci.sh"
     grep -q "run_group" "$SCRIPT_PATH"
 }
 
+@test "run-epyon-scan-ci.sh supplies the scanned target to manifest generation" {
+    grep -Fq './scripts/shell/generate-scan-manifest.sh "$SCAN_DIR" "$TARGET_DIR"' "$SCRIPT_PATH"
+}
+
 @test "run-epyon-scan-ci.sh defines run_layer_script function" {
     grep -q "run_layer_script" "$SCRIPT_PATH"
 }

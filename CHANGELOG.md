@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Layer 19 — PQC Readiness (`run-pqc-readiness-scan.sh` / `.py`): cryptographic inventory that flags quantum-vulnerable algorithms (RSA, DH, DSA, ECDH, ECDSA/EdDSA, AES-128) and legacy primitives, detects PQC adoption signals (ML-KEM, ML-DSA, SLH-DSA, hybrid TLS groups, liboqs), and writes a best-effort CycloneDX CBOM plus a markdown report. Runs in `full`/`nightly`; control with `RUN_PQC_READINESS` / `SKIP_PQC_READINESS` / `--skip-tools pqc`.
 - PQC Readiness card in the scan detail view and static dashboard, and a `pqc_readiness` block in `GET /api/scans/{scan_id}`.
+## [3.89.1] - 2026-12-09
+
+### Fixed
+- CI scan manifests receive the actual scanned target directory and retain its Git repository and resolved commit, including subdirectories and gitfile-backed checkouts. Missing commits remain unknown rather than being reported as `HEAD`.
 
 ## [3.89.0] - 2026-12-03
 

@@ -79,7 +79,7 @@ def test_openai_uses_environment_key_and_scrubs_legacy_file(tmp_path, monkeypatc
 
     config_file = tmp_path / "ai-config.json"
     config_file.write_text(
-        '{"api_key":"legacy-openai-key","model":"gpt-4o-mini"}',
+        '{"api_key":"legacy-openai-key","model":"gpt-4o-mini","provider":"openai"}',
         encoding="utf-8",
     )
     monkeypatch.setattr(openai_summary, "AI_CONFIG_FILE", config_file)
@@ -88,6 +88,24 @@ def test_openai_uses_environment_key_and_scrubs_legacy_file(tmp_path, monkeypatc
     config = openai_summary.read_ai_config()
 
     assert openai_summary.get_api_key() == "environment-openai-key"
+    assert "api_key" not in config
+    assert "legacy-openai-key" not in config_file.read_text(encoding="utf-8")
+    assert config_file.stat().st_mode & 0o777 == 0o600
+
+
+def test_implicit_local_does_not_forward_vendor_environment_key(tmp_path, monkeypatch):
+    from web.api import openai_summary
+
+    config_file = tmp_path / "ai-config.json"
+    config_file.write_text('{"api_key":"legacy-openai-key"}', encoding="utf-8")
+    monkeypatch.setattr(openai_summary, "AI_CONFIG_FILE", config_file)
+    monkeypatch.setenv("OPENAI_API_KEY", "environment-openai-key")
+    for name in ("EPYON_AI_PROVIDER", "OPENAI_BASE_URL", "OPENAI_LOCAL_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+    config = openai_summary.read_ai_config()
+
+    assert openai_summary.get_api_key() == openai_summary._PLACEHOLDER_API_KEY
     assert "api_key" not in config
     assert "legacy-openai-key" not in config_file.read_text(encoding="utf-8")
     assert config_file.stat().st_mode & 0o777 == 0o600

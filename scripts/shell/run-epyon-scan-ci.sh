@@ -1217,7 +1217,7 @@ run_pqc_readiness_layer
 
 run_group "Generate Scan Manifest" bash -lc '
   chmod +x scripts/shell/generate-scan-manifest.sh
-  ./scripts/shell/generate-scan-manifest.sh "$SCAN_DIR" || echo "Manifest generation completed with warnings"
+  ./scripts/shell/generate-scan-manifest.sh "$SCAN_DIR" "$TARGET_DIR" || echo "Manifest generation completed with warnings"
 '
 
 run_group "Generate Security Findings Summary" bash -lc '

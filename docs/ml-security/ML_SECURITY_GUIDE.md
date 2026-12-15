@@ -9,12 +9,12 @@
 - [Overview](#overview)
 - [Threat Model](#threat-model)
 - [ML Security Layers](#ml-security-layers)
-  - [Layer 14: Comprehensive Model File Analysis](#layer-14-comprehensive-model-file-analysis)
-  - [Layer 18: Model Provenance & Threat Intelligence](#layer-18-model-provenance--threat-intelligence)
-  - [Layer 19: Inference Environment Security](#layer-19-inference-environment-security)
-  - [Layer 20: ML Runtime Behavioral Analysis](#layer-20-ml-runtime-behavioral-analysis)
-  - [Layer 8.5: ML-Aware Dependency Analysis](#layer-85-ml-aware-dependency-analysis)
-  - [Layer 13: ML STIG Compliance](#layer-13-ml-stig-compliance)
+  - [Layer 20: Comprehensive Model File Analysis](#layer-20-comprehensive-model-file-analysis)
+  - [Layer 22: Model Provenance & Threat Intelligence](#layer-22-model-provenance--threat-intelligence)
+  - [Layer 23: Inference Environment Security](#layer-23-inference-environment-security)
+  - [Layer 24: ML Runtime Behavioral Analysis](#layer-24-ml-runtime-behavioral-analysis)
+  - [Layer 3: ML-Aware Dependency Analysis](#layer-3-ml-aware-dependency-analysis)
+  - [Layer 26: ML STIG Compliance](#layer-26-ml-stig-compliance)
 - [Usage Examples](#usage-examples)
 - [Best Practices](#best-practices)
 - [Threat Intelligence](#threat-intelligence)
@@ -35,18 +35,18 @@ Traditional application security focuses on vulnerabilities in source code, depe
 2. **Model Provenance**: Models downloaded from third-party repositories may be backdoored, poisoned, or typosquatted
 3. **Inference Infrastructure**: ML workloads often run as privileged containers with GPU access, creating expanded attack surfaces
 
-Quartz-Evaluator addresses all three surfaces with **four dedicated security layers** (14, 18, 19, 20) plus **two enhanced existing layers** (8.5, 13).
+Quartz-Evaluator addresses all three surfaces with **four dedicated security layers** (20, 22, 23, 24) plus **two enhanced existing layers** (3, 26).
 
 ### Coverage Summary
 
 | Layer | Capability | Attack Surface | Detection Method |
 |-------|------------|----------------|------------------|
-| **14** | Comprehensive Model File Analysis | Malicious model files | Static analysis of pickle/PyTorch/ONNX/TensorFlow formats |
-| **18** | Model Provenance & Threat Intelligence | Supply chain compromise | Blocklist matching, typosquatting detection, signature verification |
-| **19** | Inference Environment Security | Infrastructure misconfiguration | Static Dockerfile/K8s manifest analysis |
-| **20** | ML Runtime Behavioral Analysis | Malicious runtime behavior | Sandboxed model loading with behavior monitoring |
-| **8.5** | ML-Aware Dependency Analysis | Dependency vulnerabilities & typosquatting | Enhanced pip-audit with ML framework awareness |
-| **13** | ML STIG Compliance | Policy compliance | AI-powered assessment of 15 ML-specific security controls |
+| **20** | Comprehensive Model File Analysis | Malicious model files | Static analysis of pickle/PyTorch/ONNX/TensorFlow formats |
+| **22** | Model Provenance & Threat Intelligence | Supply chain compromise | Blocklist matching, typosquatting detection, signature verification |
+| **23** | Inference Environment Security | Infrastructure misconfiguration | Static Dockerfile/K8s manifest analysis |
+| **24** | ML Runtime Behavioral Analysis | Malicious runtime behavior | Sandboxed model loading with behavior monitoring |
+| **3** | ML-Aware Dependency Analysis | Dependency vulnerabilities & typosquatting | Enhanced pip-audit with ML framework awareness |
+| **26** | ML STIG Compliance | Policy compliance | AI-powered assessment of 15 ML-specific security controls |
 
 ---
 
@@ -64,7 +64,7 @@ Quartz-Evaluator's ML security capabilities defend against the following attack 
 - **ONNX operator injection**: Custom operators that perform network calls or file system access
 - **TensorFlow SavedModel manipulation**: Malicious ops embedded in graph definitions
 
-**Quartz-Evaluator Defense**: **Layer 14** scans all model files for dangerous imports, malicious opcodes, and obfuscation patterns
+**Quartz-Evaluator Defense**: **Layer 20** scans all model files for dangerous imports, malicious opcodes, and obfuscation patterns
 
 ### 2. Supply Chain Attacks
 
@@ -75,7 +75,7 @@ Quartz-Evaluator's ML security capabilities defend against the following attack 
 - **Account takeover**: Compromising a popular model author's account to push backdoored models
 - **Dependency confusion**: Publishing malicious models with names similar to internal organizational models
 
-**Quartz-Evaluator Defense**: **Layer 18** checks model hashes against blocklists, detects typosquatting via Levenshtein distance, verifies GPG signatures, and checks Hugging Face author reputation
+**Quartz-Evaluator Defense**: **Layer 22** checks model hashes against blocklists, detects typosquatting via Levenshtein distance, verifies GPG signatures, and checks Hugging Face author reputation
 
 ### 3. Inference Infrastructure Exploits
 
@@ -87,7 +87,7 @@ Quartz-Evaluator's ML security capabilities defend against the following attack 
 - **Read-write root filesystem**: Allows attackers to modify system binaries after initial compromise
 - **No AppArmor/seccomp**: Disabling Linux security modules removes sandboxing protection
 
-**Quartz-Evaluator Defense**: **Layer 19** scans Dockerfile, docker-compose.yml, and Kubernetes manifests for 25+ security misconfigurations
+**Quartz-Evaluator Defense**: **Layer 23** scans Dockerfile, docker-compose.yml, and Kubernetes manifests for 25+ security misconfigurations
 
 ### 4. Malicious Runtime Behavior
 
@@ -98,7 +98,7 @@ Quartz-Evaluator's ML security capabilities defend against the following attack 
 - **Cryptocurrency mining**: Model spawns background processes to mine cryptocurrency
 - **Lateral movement**: Model scans internal network or attempts SSH connections to other hosts
 
-**Quartz-Evaluator Defense**: **Layer 20** loads models in an isolated Docker/Podman sandbox with network disabled and monitors for suspicious behavior
+**Quartz-Evaluator Defense**: **Layer 24** loads models in an isolated Docker/Podman sandbox with network disabled and monitors for suspicious behavior
 
 ### 5. Dependency Vulnerabilities
 
@@ -108,13 +108,13 @@ Quartz-Evaluator's ML security capabilities defend against the following attack 
 - **Known CVEs**: Using vulnerable TensorFlow, PyTorch, or transformers versions with public exploits
 - **Typosquatted packages**: Installing `tensorfIow` (capital I) instead of `tensorflow`
 
-**Quartz-Evaluator Defense**: **Layer 8.5** highlights ML package CVEs and detects typosquatting with Levenshtein distance < 3
+**Quartz-Evaluator Defense**: **Layer 3** highlights ML package CVEs and detects typosquatting with Levenshtein distance < 3
 
 ---
 
 ## ML Security Layers
 
-### Layer 14: Comprehensive Model File Analysis
+### Layer 20: Comprehensive Model File Analysis
 
 **Tool**: `run-picklescan.py` (enhanced Python scanner)
 
@@ -189,7 +189,7 @@ python3 scripts/shell/run-picklescan.py \
 
 ---
 
-### Layer 18: Model Provenance & Threat Intelligence
+### Layer 22: Model Provenance & Threat Intelligence
 
 **Tool**: `run-model-provenance-check.py`
 
@@ -315,7 +315,7 @@ HF_TOKEN=hf_xxx python3 scripts/shell/run-model-provenance-check.py \
 
 ---
 
-### Layer 19: Inference Environment Security
+### Layer 23: Inference Environment Security
 
 **Tool**: `run-inference-security-scan.sh` (pure bash)
 
@@ -384,7 +384,7 @@ HF_TOKEN=hf_xxx python3 scripts/shell/run-model-provenance-check.py \
 
 ---
 
-### Layer 20: ML Runtime Behavioral Analysis
+### Layer 24: ML Runtime Behavioral Analysis
 
 **Tool**: `run-ml-runtime-analysis.py`
 
@@ -446,7 +446,7 @@ HF_TOKEN=hf_xxx python3 scripts/shell/run-model-provenance-check.py \
 #### Usage
 
 ```bash
-# Enable Layer 20 (requires Docker or Podman)
+# Enable Layer 24 (requires Docker or Podman)
 RUN_ML_RUNTIME=true python3 scripts/shell/run-ml-runtime-analysis.py \
   --target /path/to/model-repo \
   --scan-dir scans/myapp_2026-07-30_10-00-00 \
@@ -470,7 +470,7 @@ RUN_ML_RUNTIME=true python3 scripts/shell/run-ml-runtime-analysis.py \
 
 ---
 
-### Layer 8.5: ML-Aware Dependency Analysis
+### Layer 3: ML-Aware Dependency Analysis
 
 **Tool**: `analyze-ml-dependencies.py` (enhancement to existing pip-audit layer)
 
@@ -530,13 +530,13 @@ RUN_ML_RUNTIME=true python3 scripts/shell/run-ml-runtime-analysis.py \
 
 #### Usage
 
-ML dependency analysis runs automatically as part of Layer 8.5 (pip-audit). No additional flags required.
+ML dependency analysis runs automatically as part of Layer 3 (pip-audit). No additional flags required.
 
 ```bash
-# Layer 8.5 runs in quick/nightly/full modes by default
+# Layer 3 runs in quick/nightly/full modes by default
 ./epyon.sh /path/to/app
 
-# Skip Layer 8.5
+# Skip Layer 3
 SKIP_PIP_AUDIT=true ./epyon.sh /path/to/app
 ```
 
@@ -545,7 +545,7 @@ SKIP_PIP_AUDIT=true ./epyon.sh /path/to/app
 
 ---
 
-### Layer 13: ML STIG Compliance
+### Layer 26: ML STIG Compliance
 
 **Tool**: `run-stig-assessment.py` (enhancement to existing STIG layer)
 
@@ -578,7 +578,7 @@ SKIP_PIP_AUDIT=true ./epyon.sh /path/to/app
 
 #### Assessment Logic
 
-Each control is assessed based on findings from Layers 14, 18, 19, 20:
+Each control is assessed based on findings from Layers 20, 22, 23, 24:
 
 ```python
 # Example: ML-001 assessment
@@ -645,7 +645,7 @@ python3 scripts/shell/run-stig-assessment.py \
 
 ## Usage Examples
 
-### Example 1: Quick ML Security Check (Layers 14, 18, 8.5 only)
+### Example 1: Quick ML Security Check (Layers 3, 20, 22 only)
 
 Scan a Hugging Face model repository for malicious files and supply chain issues:
 
@@ -653,15 +653,15 @@ Scan a Hugging Face model repository for malicious files and supply chain issues
 # Clone model from Hugging Face
 git clone https://huggingface.co/bert-base-uncased /tmp/bert-model
 
-# Run quick scan (Layers 1, 2, 7, 8, 8.5 + 14, 18)
+# Run quick scan (Layers 1, 2, 3, 8, 15 + 20, 22)
 RUN_PICKLESCAN=true RUN_MODEL_PROVENANCE=true \
   ./epyon.sh /tmp/bert-model
 ```
 
 **Expected Output**:
-- Layer 14: Scans `.pkl`, `.bin` weight files for malicious opcodes
-- Layer 18: Validates model hash, checks for typosquatting, verifies README
-- Layer 8.5: Checks `requirements.txt` for ML CVEs and typosquatted packages
+- Layer 20: Scans `.pkl`, `.bin` weight files for malicious opcodes
+- Layer 22: Validates model hash, checks for typosquatting, verifies README
+- Layer 3: Checks `requirements.txt` for ML CVEs and typosquatted packages
 
 ### Example 2: Full ML Security Audit (All Layers)
 
@@ -675,12 +675,12 @@ RUN_ML_RUNTIME=true \
 ```
 
 **Expected Output**:
-- Layer 14: Multi-format model file analysis (pickle, PyTorch, ONNX, TensorFlow)
-- Layer 18: Provenance validation, blocklist checks, typosquatting detection
-- Layer 19: Dockerfile/K8s security analysis (privileged mode, root user, capabilities)
-- Layer 20: Sandboxed model loading with behavior monitoring (network, files, subprocess)
-- Layer 8.5: ML dependency CVE highlighting and typosquatting
-- Layer 13: 15 ML STIG controls assessed with AI
+- Layer 20: Multi-format model file analysis (pickle, PyTorch, ONNX, TensorFlow)
+- Layer 22: Provenance validation, blocklist checks, typosquatting detection
+- Layer 23: Dockerfile/K8s security analysis (privileged mode, root user, capabilities)
+- Layer 24: Sandboxed model loading with behavior monitoring (network, files, subprocess)
+- Layer 3: ML dependency CVE highlighting and typosquatting
+- Layer 26: 15 ML STIG controls assessed with AI
 
 ### Example 3: CI/CD Integration (GitHub Actions)
 
@@ -710,7 +710,7 @@ jobs:
           scan_mode: full
           run_model_provenance: true
           run_inference_security: true
-          # Layer 20 disabled in CI (too slow)
+          # Layer 24 disabled in CI (too slow)
           run_ml_runtime: false
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -778,19 +778,19 @@ RUN_INFERENCE_SECURITY=true \
   ./epyon.sh /path/to/ml-app
 ```
 
-**Why**: Each layer detects different attack vectors. Layer 14 catches malicious file content, Layer 18 catches supply chain compromises, Layer 19 catches infrastructure misconfigurations.
+**Why**: Each layer detects different attack vectors. Layer 20 catches malicious file content, Layer 22 catches supply chain compromises, Layer 23 catches infrastructure misconfigurations.
 
-### 2. Use Layer 20 Sparingly
+### 2. Use Layer 24 Sparingly
 
 **DO**:
-- Use Layer 20 for high-risk models (untrusted sources, newly discovered, suspicious provenance)
-- Run Layer 20 in isolated CI environments with resource limits
+- Use Layer 24 for high-risk models (untrusted sources, newly discovered, suspicious provenance)
+- Run Layer 24 in isolated CI environments with resource limits
 - Set conservative timeouts (`--timeout 30`)
 
 **DON'T**:
-- Enable Layer 20 in every scan (too slow)
-- Run Layer 20 on production infrastructure (security risk)
-- Skip Layers 14/18 in favor of only Layer 20 (defense in depth)
+- Enable Layer 24 in every scan (too slow)
+- Run Layer 24 on production infrastructure (security risk)
+- Skip Layers 20/22 in favor of only Layer 24 (defense in depth)
 
 ### 3. Keep the Blocklist Updated
 
@@ -889,7 +889,7 @@ transformers==4.35.0
 SKIP_PICKLESCAN=true \
 SKIP_MODEL_PROVENANCE=true \
 SKIP_INFERENCE_SECURITY=true \
-  ./epyon.sh /path/to/ml-app  # Focus on Layer 8.5
+  ./epyon.sh /path/to/ml-app  # Focus on Layer 3
 ```
 
 ### 7. Implement Model Validation Gates
@@ -995,7 +995,7 @@ python3 scripts/shell/run-model-provenance-check.py \
 
 ## Performance Considerations
 
-### Layer 14: Comprehensive Model File Analysis
+### Layer 20: Comprehensive Model File Analysis
 
 **Performance**: Fast (0.5-2 seconds per model file)
 
@@ -1010,7 +1010,7 @@ python3 scripts/shell/run-model-provenance-check.py \
 
 **Bottlenecks**: Large model files (>2GB) may take 5-10 seconds to scan
 
-### Layer 18: Model Provenance & Threat Intelligence
+### Layer 22: Model Provenance & Threat Intelligence
 
 **Performance**: Fast (1-3 seconds per model)
 
@@ -1025,7 +1025,7 @@ python3 scripts/shell/run-model-provenance-check.py \
 
 **Bottlenecks**: HuggingFace API rate limiting (60 req/hour without token, 5000 req/hour with `HF_TOKEN`)
 
-### Layer 19: Inference Environment Security
+### Layer 23: Inference Environment Security
 
 **Performance**: Very fast (<1 second)
 
@@ -1040,7 +1040,7 @@ python3 scripts/shell/run-model-provenance-check.py \
 
 **Bottlenecks**: None (instant for typical projects)
 
-### Layer 20: ML Runtime Behavioral Analysis
+### Layer 24: ML Runtime Behavioral Analysis
 
 **Performance**: Slow (30-60 seconds per model)
 
@@ -1079,7 +1079,7 @@ python3 scripts/shell/run-model-provenance-check.py \
 
 ### "picklescan library not found"
 
-**Symptom**: Layer 14 warnings about picklescan library
+**Symptom**: Layer 20 warnings about picklescan library
 
 **Cause**: `picklescan` Python package not installed
 
@@ -1090,15 +1090,15 @@ pip install picklescan
 pip install -r requirements.txt
 ```
 
-**Note**: Layer 14 gracefully degrades — falls back to custom dangerous import detection if picklescan unavailable
+**Note**: Layer 20 gracefully degrades — falls back to custom dangerous import detection if picklescan unavailable
 
 ---
 
-### "No Docker/Podman found for Layer 20"
+### "No Docker/Podman found for Layer 24"
 
-**Symptom**: Layer 20 fails with "Docker not found" error
+**Symptom**: Layer 24 fails with "Docker not found" error
 
-**Cause**: Layer 20 requires Docker or Podman to create isolation sandbox
+**Cause**: Layer 24 requires Docker or Podman to create isolation sandbox
 
 **Solution**:
 ```bash
@@ -1112,7 +1112,7 @@ sudo apt-get install docker.io
 docker ps
 ```
 
-**Alternative**: Skip Layer 20 if Docker unavailable:
+**Alternative**: Skip Layer 24 if Docker unavailable:
 ```bash
 RUN_ML_RUNTIME=false ./epyon.sh /path/to/app
 ```
@@ -1121,7 +1121,7 @@ RUN_ML_RUNTIME=false ./epyon.sh /path/to/app
 
 ### "HuggingFace API rate limit exceeded"
 
-**Symptom**: Layer 18 warnings about API rate limiting
+**Symptom**: Layer 22 warnings about API rate limiting
 
 **Cause**: HuggingFace API allows only 60 requests/hour without authentication
 
@@ -1138,9 +1138,9 @@ HF_TOKEN=$HF_TOKEN ./epyon.sh /path/to/app
 
 ---
 
-### "Layer 20 timeout on every model"
+### "Layer 24 timeout on every model"
 
-**Symptom**: All models time out after 60 seconds in Layer 20
+**Symptom**: All models time out after 60 seconds in Layer 24
 
 **Cause**: Models are too large to load in default 60-second timeout
 
@@ -1168,7 +1168,7 @@ python3 scripts/shell/run-ml-runtime-analysis.py \
 
 ### "False positive: Levenshtein distance flagging similar model names"
 
-**Symptom**: Layer 18 flags legitimate model variants as typosquatting
+**Symptom**: Layer 22 flags legitimate model variants as typosquatting
 
 **Cause**: Models with similar names to popular models (e.g., `bert-base-uncased-finetuned`)
 
@@ -1189,7 +1189,7 @@ suppressions:
 
 ---
 
-### "Layer 13 ML controls marked 'Not Reviewed'"
+### "Layer 26 ML controls marked 'Not Reviewed'"
 
 **Symptom**: All ML STIG controls show status "Not Reviewed"
 
@@ -1212,9 +1212,9 @@ python3 scripts/shell/run-stig-assessment.py \
 
 ---
 
-### "Layer 19 not detecting Kubernetes issues"
+### "Layer 23 not detecting Kubernetes issues"
 
-**Symptom**: Kubernetes manifests present but no findings from Layer 19
+**Symptom**: Kubernetes manifests present but no findings from Layer 23
 
 **Cause**: Manifest files not recognized (wrong extension or location)
 

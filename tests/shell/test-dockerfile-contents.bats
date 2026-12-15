@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # Regression test: the deployed web app image (Dockerfile) must install
-# pip-audit. scripts/shell/run-pip-audit-scan.sh (Layer 8.5 — Direct
+# pip-audit. scripts/shell/run-pip-audit-scan.sh (Layer 3 — Direct
 # Dependency Scanning) shells out to the `pip-audit` binary directly, unlike
 # every other scan layer which runs as its own Docker container — so if this
 # image doesn't install it, any scan or self-assessment run triggered from
-# the web UI silently reports zero findings for Layer 8.5 instead of a clear
+# the web UI silently reports zero findings for Layer 3 instead of a clear
 # error.
 
 setup() {
@@ -12,7 +12,7 @@ setup() {
     DOCKERFILE="$REPO_ROOT/Dockerfile"
 }
 
-@test "Dockerfile installs pip-audit for Layer 8.5" {
+@test "Dockerfile installs pip-audit for Layer 3" {
     grep -q 'pip install --no-cache-dir -r /app/web/api/requirements.txt "filelock>=4.2.1" pip-audit safety semgrep awscli' "$DOCKERFILE"
     grep -q 'python3 -m pip check' "$DOCKERFILE"
 }

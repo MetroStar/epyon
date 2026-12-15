@@ -1,6 +1,6 @@
 # Epyon — Copilot Instructions
 
-Epyon is a 21-layer DevSecOps security scanner that installs a GitHub Actions workflow into target repositories. It is built for **human-centered cybersecurity workflows**: the tool must be as usable as it is secure.
+Epyon is a 26-layer DevSecOps security scanner that installs a GitHub Actions workflow into target repositories. It is built for **human-centered cybersecurity workflows**: the tool must be as usable as it is secure.
 
 ## What Epyon Does
 
@@ -12,32 +12,36 @@ Epyon is a 21-layer DevSecOps security scanner that installs a GitHub Actions wo
 
 ## Security Scan Layers
 
+Layers are numbered 1–26 and grouped by domain: **1–7** supply chain, **8–12** code & secrets, **13–18** infrastructure & containers, **19** cryptography, **20–25** ML/AI security (24–25 opt-in), **26** compliance (STIG, opt-in). Execution order in the runners is dependency-driven and does not follow these numbers.
+
 | # | Layer | Tool | Scan modes |
 |---|-------|------|-----------|
 | 1 | SBOM Generation | Syft (CycloneDX + SPDX) | quick, nightly, full |
-| 2 | Secret Detection | TruffleHog | quick, nightly, full |
-| 3 | Code Quality | SonarQube | nightly, full |
-| 4 | Malware Detection | ClamAV | nightly, full |
-| 5 | Helm Chart Build | Helm | nightly, full |
-| 6 | IaC Security | Checkov | nightly, full |
-| 7 | Container Security | Trivy | quick, nightly, full |
-| 8 | Vulnerability Scanning | Grype | quick, nightly, full |
-| 8.5 | Direct Dependency Scanning | pip-audit (ML-aware) | quick, nightly, full, stig |
-| 11.7 | Node Dependency Audit (resolves a lockfile in a temp copy) | npm audit | quick, nightly, full |
-| 11.8 | SAST | Semgrep | quick, nightly, full |
-| 8.6 | Python Safety Check | safety | quick, nightly, full |
-| 9 | EOL Detection | Xeol | nightly, full |
-| 10 | Container Analysis | Anchore | nightly, full |
-| 11 | API Discovery | Custom | nightly, full |
-| 12 | LLM Security Probing | Garak | opt-in only (`RUN_GARAK=true`) |
-| 13 | STIG Compliance | AI (OpenAI + ML controls) | full, stig |
-| 14 | Comprehensive Model File Analysis | picklescan-enhanced | nightly, full |
-| 15 | Model Card Compliance | Custom | nightly, full |
-| 16 | Network Discovery | nmap/static | nightly, full |
-| 18 | Model Provenance & Threat Intelligence | Custom | nightly, full |
-| 19 | Inference Environment Security | Custom | nightly, full |
-| 20 | ML Runtime Behavioral Analysis | Custom | opt-in only (`RUN_ML_RUNTIME=true`) |
-| 21 | Compromised Source Detection | Custom | nightly, full |
+| 2 | Vulnerability Scanning | Grype | quick, nightly, full |
+| 3 | Direct Dependency Scanning | pip-audit (ML-aware) | quick, nightly, full, stig |
+| 4 | Python Safety Check | safety | quick, nightly, full |
+| 5 | Node Dependency Audit (resolves a lockfile in a temp copy) | npm audit | quick, nightly, full |
+| 6 | EOL Detection | Xeol | nightly, full |
+| 7 | Compromised Source Detection | Custom | nightly, full |
+| 8 | Secret Detection | TruffleHog | quick, nightly, full |
+| 9 | SAST | Semgrep | quick, nightly, full |
+| 10 | Code Quality | SonarQube | nightly, full |
+| 11 | Malware Detection | ClamAV | nightly, full |
+| 12 | Mobile Code Detection | Custom | local runner only (`SKIP_MOBILE_CODE=true`) |
+| 13 | IaC Security | Checkov | nightly, full |
+| 14 | Helm Chart Build | Helm | nightly, full |
+| 15 | Container Security | Trivy | quick, nightly, full |
+| 16 | Container Analysis | Anchore | nightly, full |
+| 17 | Network Discovery | nmap/static | nightly, full |
+| 18 | API Discovery | Custom | nightly, full |
+| 19 | PQC Readiness | Custom (`run-pqc-readiness-scan.py`) | nightly, full |
+| 20 | Comprehensive Model File Analysis | picklescan-enhanced | nightly, full |
+| 21 | Model Card Compliance | Custom | nightly, full |
+| 22 | Model Provenance & Threat Intelligence | Custom | nightly, full |
+| 23 | Inference Environment Security | Custom | nightly, full |
+| 24 | ML Runtime Behavioral Analysis | Custom | opt-in only (`RUN_ML_RUNTIME=true`) |
+| 25 | LLM Security Probing | Garak | opt-in only (`RUN_GARAK=true`) |
+| 26 | STIG Compliance | AI (OpenAI + ML controls) | full, stig |
 
 Every layer can be skipped with `SKIP_<LAYERNAME>=true`. See `docs/scanning/SCAN_MATRIX.md` for the full matrix.
 
@@ -54,7 +58,7 @@ Every layer can be skipped with `SKIP_<LAYERNAME>=true`. See `docs/scanning/SCAN
 | Ignore rules | `.epyon-ignore.yml` (in target repo) | Parsed by `scripts/shell/parse-epyon-ignore.sh`. Suppresses findings with expiration dates. |
 | Webhook notifications | `scripts/shell/send-webhook-notification.sh` | Real-time progress notifications. Reads `EPYON_CALLBACK_URL`, `EPYON_JOB_ID`, `EPYON_WEBHOOK_SECRET` env vars. Sends HMAC-signed JSON payloads on scan start, tool start/complete, scan complete. Gracefully degrades if not configured — never blocks scans. Called by `run_security_tool()` wrapper. |
 | FastAPI backend | `web/api/main.py` + `web/api/routers/` | App setup and shared helpers live in `main.py`; mutable caches in `cache_state.py`; `metrics_builder.py` and `stig_entries.py` hold the metrics/STIG builders; endpoints live in `routers/{system,applications,scans,stig,poam,jira,github,metrics,reports,findings}.py` (they reach shared helpers as `api_main.X` so tests can patch `api.main`). REST API for the SPA. `parsers.py` parses scan directories. `jira_client.py` handles Jira Cloud. `jobs.py` manages async scan jobs. `github_metrics.py` / `github_sync.py` handle GitHub signals. |
-| SPA frontend | Edit `web/src/` (ES modules in `lib/`, `components/`, `pages/`, `core/` and `state/`, entry `index.js`; no legacy script remains) and `web/src/styles/` (ordered partials listed in `styles/index.css`); then run `cd web && npm run build` to regenerate the committed bundle `web/static/app.js`, `web/static/app.css` (never hand-edit the bundle; CI runs `npm run check`). | Vanilla JS, hash routing, no framework. ~7000+ lines. Primary views: `renderScanDetail`, `renderStaticScanDetail`. Helper functions `sevBadge`, `findingSourceBadge`, `sourcesBadges` defined near the top. Displays findings in three separate sections: (1) **Vulnerabilities** (CVEs from Grype, Trivy, Anchore, pip-audit, safety, Xeol, SonarQube), (2) **Misconfigurations** (IaC issues from Checkov + secrets from TruffleHog), (3) **ML/AI Security** (layers 14, 18, 19, 20). |
+| SPA frontend | Edit `web/src/` (ES modules in `lib/`, `components/`, `pages/`, `core/` and `state/`, entry `index.js`; no legacy script remains) and `web/src/styles/` (ordered partials listed in `styles/index.css`); then run `cd web && npm run build` to regenerate the committed bundle `web/static/app.js`, `web/static/app.css` (never hand-edit the bundle; CI runs `npm run check`). | Vanilla JS, hash routing, no framework. ~7000+ lines. Primary views: `renderScanDetail`, `renderStaticScanDetail`. Helper functions `sevBadge`, `findingSourceBadge`, `sourcesBadges` defined near the top. Displays findings in three separate sections: (1) **Vulnerabilities** (CVEs from Grype, Trivy, Anchore, pip-audit, safety, Xeol, SonarQube), (2) **Misconfigurations** (IaC issues from Checkov + secrets from TruffleHog), (3) **ML/AI Security** (layers 20, 22, 23, 24). |
 | Score Card | `scripts/shell/generate-trl-score.py` | 6-dimensional weighted score: Security 30%, Supply Chain 20%, Code Quality 15%, Compliance 15%, Operational 10%, MOSA 10%. Maps to TRL 1–9. |
 | Findings parser | `scripts/shell/generate-scan-findings-summary.sh` | Parses all tool outputs (Grype, Trivy, TruffleHog, ClamAV, Helm, SonarQube, Checkov, Xeol) and consolidates into `security-findings-summary.json` with critical/high/medium/low severity arrays. Handles tool-specific JSON structures and cross-tool deduplication. Checkov and TruffleHog findings are marked as misconfigurations to distinguish them from CVE vulnerabilities. |
 | Report consolidator | `scripts/shell/consolidate-security-reports.sh` | Consolidates all tool outputs into HTML dashboards and markdown reports. Calls `generate-scan-findings-summary.sh` then uses embedded Python to render tool findings to both HTML (for `security-dashboard.html`) and Markdown (for review). Creates `/consolidated-reports/dashboards/security-dashboard.html` and per-tool findings markdown files. |
@@ -98,14 +102,14 @@ Key endpoint groups (all under `/api/`):
 
 Epyon's ML security capabilities defend against AI supply chain attacks, malicious model exploits, and infrastructure misconfigurations. Developed in response to incidents like the 2026 Hugging Face sandbox escape, these layers detect threats across four attack surfaces:
 
-**Layer 14: Comprehensive Model File Analysis**
+**Layer 20: Comprehensive Model File Analysis**
 - Multi-format scanner: pickle, PyTorch JIT, ONNX, TensorFlow, config files
 - Detects: dangerous imports (subprocess, socket, eval), JIT exploits, operator injection, obfuscation (base64, hex escapes)
 - Tool: `scripts/shell/run-picklescan.py` (enhanced Python scanner, ~500 lines)
 - Output: `picklescan/picklescan-results.json` (array schema, backward compatible)
 - Tests: 20 BATS tests in `tests/shell/test-run-picklescan.bats`
 
-**Layer 18: Model Provenance & Threat Intelligence**
+**Layer 22: Model Provenance & Threat Intelligence**
 - Validates model authenticity via blocklist matching, typosquatting detection, GPG signatures, HF reputation
 - Blocklist: `configuration/ml-blocklist.json` (SHA256 hashes, compromised authors, malicious repos, suspicious patterns)
 - Typosquatting: Levenshtein distance < 3 from popular models (bert, gpt2, llama, mistral)
@@ -113,14 +117,14 @@ Epyon's ML security capabilities defend against AI supply chain attacks, malicio
 - Output: `model-provenance/model-provenance-results.json`
 - Tests: 19 BATS tests in `tests/shell/test-run-model-provenance-check.bats`
 
-**Layer 19: Inference Environment Security**
+**Layer 23: Inference Environment Security**
 - Static analysis of Dockerfile, docker-compose, Kubernetes manifests for 25+ misconfigurations
 - Detects: privileged mode, root user, dangerous capabilities (SYS_ADMIN, SYS_MODULE), missing runAsNonRoot, disabled AppArmor/seccomp
 - Tool: `scripts/shell/run-inference-security-scan.sh` (pure bash, ~400 lines)
 - Output: `inference-security/inference-security-results.json`
 - Tests: 21 BATS tests in `tests/shell/test-run-inference-security-scan.bats`
 
-**Layer 20: ML Runtime Behavioral Analysis (Opt-in)**
+**Layer 24: ML Runtime Behavioral Analysis (Opt-in)**
 - Sandboxed model loading in isolated Docker/Podman container (network disabled, read-only FS, no capabilities)
 - Monitors: network attempts, file access, subprocess execution, timeouts
 - Resource intensive: ~30-60s per model, limit 5 models per scan
@@ -129,16 +133,16 @@ Epyon's ML security capabilities defend against AI supply chain attacks, malicio
 - Tests: 20 BATS tests in `tests/shell/test-run-ml-runtime-analysis.bats`
 - **Always opt-in**: `RUN_ML_RUNTIME=true` required
 
-**Layer 8.5 Enhanced: ML-Aware Dependency Analysis**
+**Layer 3 Enhanced: ML-Aware Dependency Analysis**
 - Extends pip-audit with ML framework recognition (40+ packages: tensorflow, torch, transformers, scikit-learn, etc.)
 - Detects: typosquatted ML packages (Levenshtein distance 1-2), highlights high/critical CVEs in ML frameworks
 - Tool: `scripts/shell/analyze-ml-dependencies.py` (~250 lines, called by `run-pip-audit-scan.sh`)
 - Tests: 17 BATS tests in `tests/shell/test-analyze-ml-dependencies.bats`
 
-**Layer 13 Enhanced: ML STIG Compliance**
+**Layer 26 Enhanced: ML STIG Compliance**
 - 15 ML-specific security controls covering model security, supply chain, infrastructure, runtime behavior
 - Checklist: `configuration/stigs/ML-Security-Checklist.json`
-- Assessment: Rule-based logic using findings from Layers 14/18/19/20
+- Assessment: Rule-based logic using findings from Layers 20/22/23/24
 - Function: `assess_ml_controls()` in `scripts/shell/run-stig-assessment.py` (~600 lines added)
 - Output: `stig-results-ml.json`, `findings-{app}-ml.md`
 - Tests: ML controls tested via STIG assessment integration
@@ -153,14 +157,14 @@ Epyon's ML security capabilities defend against AI supply chain attacks, malicio
 - ML/AI Security card in scan detail view (`buildModelSecurityCard()` in `app.js`)
 - 🧠 ML badge for ML-specific findings (`findingSourceBadge()`)
 - Four new parsers in `web/api/parsers.py`: `parse_picklescan_dir()`, `parse_model_provenance_dir()`, `parse_inference_security_dir()`, `parse_ml_runtime_dir()`
-- Dual schema support: Layer 14 accepts both enhanced array and legacy object formats for backward compatibility
+- Dual schema support: Layer 20 accepts both enhanced array and legacy object formats for backward compatibility
 
 **Performance Characteristics**:
-- Layer 14: Fast (0.5-2s per model file)
-- Layer 18: Fast (1-3s per model, HF API cached)
-- Layer 19: Very fast (<1s, pure bash)
-- Layer 20: Slow (30-60s per model, 5 model limit) — **opt-in only**
-- Total ML scan time (14+18+19): ~5-30 seconds; with Layer 20: ~2.5-6 minutes
+- Layer 20: Fast (0.5-2s per model file)
+- Layer 22: Fast (1-3s per model, HF API cached)
+- Layer 23: Very fast (<1s, pure bash)
+- Layer 24: Slow (30-60s per model, 5 model limit) — **opt-in only**
+- Total ML scan time (14+18+19): ~5-30 seconds; with Layer 24: ~2.5-6 minutes
 
 ## Security Requirements
 

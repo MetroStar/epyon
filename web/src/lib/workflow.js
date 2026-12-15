@@ -79,7 +79,7 @@ jobs:
     with:
       scan_mode: quick
       skip_garak: true
-      # Note: STIG (Layer 13) is opt-in by default. Set run_stig: true to enable.
+      # Note: STIG (Layer 26) is opt-in by default. Set run_stig: true to enable.
     secrets: inherit
 
   security-scan-main:

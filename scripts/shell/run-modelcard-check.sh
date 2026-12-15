@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Layer 15 — Model Card Compliance Checker
+# Layer 21 — Model Card Compliance Checker
 # Validates HuggingFace-style model cards (README.md) against required documentation
 # standards. Checks for required sections, YAML frontmatter fields, and license info.
 # No Docker required — pure bash + Python.
@@ -13,7 +13,7 @@ WHITE='\033[1;37m'
 NC='\033[0m'
 
 show_help() {
-    echo -e "${WHITE}Layer 15 — Model Card Compliance Checker${NC}"
+    echo -e "${WHITE}Layer 21 — Model Card Compliance Checker${NC}"
     echo ""
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -59,7 +59,7 @@ init_scan_environment "modelcard"
 
 TARGET_SCAN_DIR="${TARGET_DIR:-$(pwd)}"
 if [[ -z "$TARGET_SCAN_DIR" ]]; then
-    echo "[INFO] TARGET_DIR is not set — skipping Layer 15 (modelcard)" >&2
+    echo "[INFO] TARGET_DIR is not set — skipping Layer 21 (modelcard)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/modelcard-results.json" <<EOF
 {
@@ -79,7 +79,7 @@ EOF
     exit 0
 fi
 TARGET_SCAN_DIR=$(realpath "${TARGET_SCAN_DIR}" 2>/dev/null) || {
-    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 15 (modelcard)" >&2
+    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 21 (modelcard)" >&2
     mkdir -p "$OUTPUT_DIR"
     cat > "${OUTPUT_DIR}/modelcard-results.json" <<EOF
 {
@@ -115,7 +115,7 @@ GENERATED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 mkdir -p "$OUTPUT_DIR"
 
 echo -e "${WHITE}============================================${NC}"
-echo -e "${WHITE}Layer 15 — Model Card Compliance Checker${NC}"
+echo -e "${WHITE}Layer 21 — Model Card Compliance Checker${NC}"
 echo -e "${WHITE}============================================${NC}"
 echo "Target Directory : $TARGET_SCAN_DIR"
 echo "Output Directory : $OUTPUT_DIR"

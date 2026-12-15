@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for Layer 18 — Model Provenance & Threat Intelligence
+# Tests for Layer 22 — Model Provenance & Threat Intelligence
 # Tests run-model-provenance-check.py and run-model-provenance-check.sh
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
@@ -35,7 +35,7 @@ teardown() {
 @test "Provenance scanner: --help flag works" {
     run python3 "$PYTHON_SCANNER" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 18" ]]
+    [[ "$output" =~ "Layer 22" ]]
     [[ "$output" =~ "Provenance" ]]
 }
 
@@ -199,7 +199,7 @@ print(len(incomplete))
 @test "Bash wrapper: displays help text" {
     run "$BASH_WRAPPER" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 18" ]]
+    [[ "$output" =~ "Layer 22" ]]
     [[ "$output" =~ "Provenance" ]]
 }
 

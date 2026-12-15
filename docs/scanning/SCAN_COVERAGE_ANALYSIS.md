@@ -19,44 +19,44 @@ After analyzing the scan `midas_2026-07-30_23-35-58` (scan type: `full`), I've i
 
 The scan directory contains:
 ```
-anchore/          ✓ Layer 10
-api/              ✓ Layer 11  
-checkov/          ✓ Layer 6
-clamav/           ✓ Layer 4
-grype/            ✓ Layer 8
-helm/             ✓ Layer 5
-modelcard/        ✓ Layer 15
-network/          ✓ Layer 16 (was Layer 13)
-picklescan/       ✓ Layer 14
-pip-audit/        ✓ Layer 8.5
-safety/           ✓ Layer 8.6
+anchore/          ✓ Layer 16
+api/              ✓ Layer 18  
+checkov/          ✓ Layer 13
+clamav/           ✓ Layer 11
+grype/            ✓ Layer 2
+helm/             ✓ Layer 14
+modelcard/        ✓ Layer 21
+network/          ✓ Layer 17 (was Layer 26)
+picklescan/       ✓ Layer 20
+pip-audit/        ✓ Layer 3
+safety/           ✓ Layer 4
 sbom/             ✓ Layer 1
-sonar/            ✓ Layer 3
-trivy/            ✓ Layer 7
-trufflehog/       ✓ Layer 2
-xeol/             ✓ Layer 9
+sonar/            ✓ Layer 10
+trivy/            ✓ Layer 15
+trufflehog/       ✓ Layer 8
+xeol/             ✓ Layer 6
 ```
 
 ### Layer Timing Data
 
 The `layer-timing.json` file shows:
-- Layers 1-11 are tracked ✓
-- Layers 14-20 are NOT in the timing file ❌
+- Layers 1–19 are tracked ✓
+- Layers 20–24 are NOT in the timing file ❌
 
 This suggests that:
-1. Layers 14-15 (picklescan, modelcard) ARE running but not being tracked in timing
-2. Layers 17-19 (mobile-code, model-provenance, inference-security) are NOT running at all
-3. Layer 20 (ml-runtime) is opt-in only and correctly skipped
+1. Layers 20–21 (picklescan, modelcard) ARE running but not being tracked in timing
+2. Layers 12, 22 and 23 (mobile-code, model-provenance, inference-security) are NOT running at all
+3. Layer 24 (ml-runtime) is opt-in only and correctly skipped
 
 ## Root Causes
 
 ### 1. Layer Timing Not Updated for ML Layers
 
-The layer timing infrastructure doesn't track layers 14-20. This is a monitoring/observability issue, not a functional issue.
+The layer timing infrastructure doesn't track layers 20–24. This is a monitoring/observability issue, not a functional issue.
 
 **Fix**: Update the timing tracker to include all 20 layers.
 
-### 2. Layers 18 & 19 Scripts May Be Failing Silently
+### 2. Layers 22 & 23 Scripts May Be Failing Silently
 
 The scripts `run-model-provenance-check.sh` and `run-inference-security-scan.sh`:
 - Check for `TARGET_DIR` environment variable
@@ -90,7 +90,7 @@ In the `parse_scan_findings()` function, add:
 + parse_mobile_code_dir(scan_dir)
 ```
 
-### Priority 2: Debug Layers 18 & 19
+### Priority 2: Debug Layers 22 & 23
 
 Check why `run-model-provenance-check.sh` and `run-inference-security-scan.sh` aren't producing output:
 
@@ -101,7 +101,7 @@ Check why `run-model-provenance-check.sh` and `run-inference-security-scan.sh` a
 
 ### Priority 3: Update Layer Timing Tracker
 
-Add layers 14-20 to the timing infrastructure so they appear in `layer-timing.json`.
+Add layers 20–24 to the timing infrastructure so they appear in `layer-timing.json`.
 
 ### Priority 4: Web UI Display
 
@@ -119,7 +119,7 @@ Ensure all tool cards are being rendered in `app.js`:
 # Check if they appear in the web UI
 ```
 
-### Test 2: Force Layers 18 & 19 to Run
+### Test 2: Force Layers 22 & 23 to Run
 
 ```bash
 # Run with explicit environment
@@ -149,8 +149,8 @@ print(f"Tools in findings: {findings['summary']['tools_analyzed']}")
 ## Quick Wins
 
 1. **Add mobile code to findings parser** - 5 minute fix
-2. **Add debug logging** to layers 18 & 19 scripts - 10 minute fix
-3. **Test layer 18 & 19 manually** - 15 minute test
+2. **Add debug logging** to layers 22 & 23 scripts - 10 minute fix
+3. **Test layer 22 & 23 manually** - 15 minute test
 
 ## Long-term Improvements
 

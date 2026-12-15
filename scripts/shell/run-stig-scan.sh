@@ -43,7 +43,7 @@ cat << "EOF"
 ╚══════╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═══╝
 EOF
 echo -e "${NC}"
-echo -e "${GREEN}Absolute Security Control — Layer 13: STIG Compliance Assessment${NC}"
+echo -e "${GREEN}Absolute Security Control — Layer 26: STIG Compliance Assessment${NC}"
 echo ""
 
 # ── Help ─────────────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ done
 
 # ── Skip check ───────────────────────────────────────────────────────────────
 if [[ "${SKIP_STIG:-false}" == "true" ]]; then
-    echo -e "${YELLOW}[SKIP] SKIP_STIG=true — skipping Layer 13${NC}"
+    echo -e "${YELLOW}[SKIP] SKIP_STIG=true — skipping Layer 26${NC}"
     exit 0
 fi
 

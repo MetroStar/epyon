@@ -209,7 +209,7 @@ generate_sbom() {
 
     # Build Syft --exclude args from any `type: path` rules in the target's
     # .epyon-ignore.yml (e.g. Epyon's own self-assessment fixture) so Grype's
-    # SBOM-based scan (Layer 8) never inherits deliberately-suppressed
+    # SBOM-based scan (Layer 2) never inherits deliberately-suppressed
     # components, on top of the always-excluded node_modules/.venv/vendor/.git.
     SYFT_IGNORE_EXCLUDE_ARGS=()
     while IFS= read -r _pat; do

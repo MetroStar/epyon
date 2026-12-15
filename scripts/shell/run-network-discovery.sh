@@ -7,7 +7,7 @@
 # ███████╗██║        ██║   ╚██████╔╝██║ ╚████║
 # ╚══════╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═══╝
 #
-# Network Discovery Scanner — Layer 16
+# Network Discovery Scanner — Layer 17
 # Discovers ports, protocols, and services via static config analysis
 # and optional active nmap scanning.
 #
@@ -68,7 +68,7 @@ print_banner() {
 ███████╗██║        ██║   ╚██████╔╝██║ ╚████║
 ╚══════╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═══╝
 
-Network Discovery Scanner — Layer 16
+Network Discovery Scanner — Layer 17
 EOF
     echo -e "${NC}"
 }
@@ -86,7 +86,7 @@ print_section() {
 
 show_help() {
     cat << EOF
-Network Discovery Scanner — Layer 16: Ports, Protocols, and Services
+Network Discovery Scanner — Layer 17: Ports, Protocols, and Services
 
 USAGE:
     ./run-network-discovery.sh [TARGET_DIR]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Enhanced Layer 14 — Comprehensive Model File Analysis
+Enhanced Layer 20 — Comprehensive Model File Analysis
 Scans ML model files for security threats across multiple serialization formats:
 - Pickle exploits (via picklescan library + custom checks)
 - PyTorch JIT graph manipulation
@@ -438,7 +438,7 @@ class ModelExploitScanner:
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Enhanced Layer 14 — Comprehensive Model File Analysis'
+        description='Enhanced Layer 20 — Comprehensive Model File Analysis'
     )
     parser.add_argument('--target', required=True, help='Target directory to scan')
     parser.add_argument('--scan-dir', required=True, help='Output directory for results')

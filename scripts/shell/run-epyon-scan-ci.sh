@@ -45,8 +45,8 @@ fi
 #
 # Performance: Independent layers run in parallel using background jobs.
 # Dependency graph:
-#   - Layer 1 (SBOM) must complete before Layer 8 (Grype sbom mode)
-#   - Layer 3 (Sonar) must complete before Layer 4 (ClamAV) due to .scannerwork cleanup
+#   - Layer 1 (SBOM) must complete before Layer 2 (Grype sbom mode)
+#   - Layer 10 (Sonar) must complete before Layer 11 (ClamAV) due to .scannerwork cleanup
 #   - All other layers are independent and run concurrently.
 
 set -u -o pipefail
@@ -168,7 +168,7 @@ EOF
 fi
 
 # Enforce supported scan modes to prevent accidental drift/false negatives.
-# nightly runs all layers 1-12 but skips STIG (Layer 13).
+# nightly runs all default layers but skips STIG (Layer 26).
 case "${SCAN_MODE:-full}" in
   quick|full|nightly|stig) ;;
   *)
@@ -266,7 +266,7 @@ send_webhook() {
     local status="${3:-info}"
     local tool_name="${4:-}"
     local layer_num="${5:-}"
-    local total_layers="${6:-16}"
+    local total_layers="${6:-26}"
     local result_file="${7:-}"
     
     # Only send if callback URL is configured
@@ -312,57 +312,57 @@ _get_layer_result_file() {
       # SBOM produces filesystem.cyclonedx.json (with dot, not hyphen)
       echo "${SCAN_DIR}/sbom/filesystem.cyclonedx.json"
       ;;
-    "Layer 2 - TruffleHog")
+    "Layer 8 - TruffleHog")
       # TruffleHog runs in filesystem mode
       echo "${SCAN_DIR}/trufflehog/trufflehog-filesystem-results.json"
       ;;
-    "Layer 3 - SonarQube")
+    "Layer 10 - SonarQube")
       # SonarQube doesn't produce a local JSON file we can send
       echo ""
       ;;
-    "Layer 4 - ClamAV")
+    "Layer 11 - ClamAV")
       # ClamAV produces clamav-results.json
       echo "${SCAN_DIR}/clamav/clamav-results.json"
       ;;
-    "Layer 5 - Helm")
+    "Layer 14 - Helm")
       # Helm produces charts, not scan results
       echo ""
       ;;
-    "Layer 6 - Checkov")
+    "Layer 13 - Checkov")
       # Checkov produces checkov-results.json (no mode suffix)
       echo "${SCAN_DIR}/checkov/checkov-results.json"
       ;;
-    "Layer 7 - Trivy")
+    "Layer 15 - Trivy")
       # Trivy runs in filesystem mode, produces trivy-filesystem-results.json
       echo "${SCAN_DIR}/trivy/trivy-filesystem-results.json"
       ;;
-    "Layer 8 - Grype")
+    "Layer 2 - Grype")
       # Grype runs in sbom mode first (primary scan), produces grype-sbom-results.json
       echo "${SCAN_DIR}/grype/grype-sbom-results.json"
       ;;
-    "Layer 9 - Xeol")
+    "Layer 6 - Xeol")
       # Xeol runs in filesystem mode, produces xeol-filesystem-results.json
       echo "${SCAN_DIR}/xeol/xeol-filesystem-results.json"
       ;;
-    "Layer 10 - Anchore")
+    "Layer 16 - Anchore")
       # Anchore produces anchore-results.json
       echo "${SCAN_DIR}/anchore/anchore-results.json"
       ;;
-    "Layer 11 - API Discovery")
+    "Layer 18 - API Discovery")
       # API Discovery produces api-discovery-results.json
       echo "${SCAN_DIR}/api-discovery/api-discovery-results.json"
       ;;
-    "Layer 11.5 - pip-audit")
+    "Layer 3 - pip-audit")
       # pip-audit produces pip-audit-results.json
       echo "${SCAN_DIR}/pip-audit/pip-audit-results.json"
       ;;
-    "Layer 11.7 - npm audit")
+    "Layer 5 - npm audit")
       echo "${SCAN_DIR}/npm-audit/npm-audit-consolidated-results.json"
       ;;
-    "Layer 11.8 - Semgrep SAST")
+    "Layer 9 - Semgrep SAST")
       echo "${SCAN_DIR}/semgrep/semgrep-results.json"
       ;;
-    "Layer 11.6 - Python Safety Check")
+    "Layer 4 - Python Safety Check")
       # Safety produces safety-results.json
       echo "${SCAN_DIR}/safety/safety-results.json"
       ;;
@@ -379,7 +379,7 @@ _record_start() {
   # Send webhook: tool starting (with layer progress)
   local tool_slug=$(echo "$layer_name" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | sed 's/[^a-z0-9-]//g')
   local layer_num=$(_extract_layer_number "$layer_name")
-  send_webhook "tool_start" "Starting $layer_name" "in_progress" "$tool_slug" "$layer_num" "16"
+  send_webhook "tool_start" "Starting $layer_name" "in_progress" "$tool_slug" "$layer_num" "26"
 }
 
 _record_end() {
@@ -394,7 +394,7 @@ _record_end() {
   # Send webhook: tool completed (with results if available)
   local tool_slug=$(echo "$layer_name" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | sed 's/[^a-z0-9-]//g')
   local layer_num=$(_extract_layer_number "$layer_name")
-  send_webhook "tool_complete" "$layer_name completed in ${elapsed}s" "success" "$tool_slug" "$layer_num" "16" "$result_file"
+  send_webhook "tool_complete" "$layer_name completed in ${elapsed}s" "success" "$tool_slug" "$layer_num" "26" "$result_file"
 }
 
 _write_timing_report() {
@@ -539,7 +539,7 @@ run_phase_zero_evidence() {
 }
 
 run_sonar_layer() {
-  run_group "Layer 3 - Code Quality (SonarQube)" bash -lc '
+  run_group "Layer 10 - Code Quality (SonarQube)" bash -lc '
     RAW_BASE_KEY="${SONAR_PROJECT_KEY:-${GITHUB_REPOSITORY/\//\_}}"
     if [[ -n "${SUBDIR:-}" ]]; then
       SANITIZED_SUBDIR=$(echo "$SUBDIR" | sed -E "s#[/[:space:]]+#_#g; s#[^A-Za-z0-9._:-]#_#g")
@@ -580,7 +580,7 @@ run_sonar_layer() {
 
 run_garak_layer() {
   # Scan mode determines Garak default:
-  #   quick/stig     → always skipped (stig mode runs Layer 13 only; Garak is never auto-run)
+  #   quick/stig     → always skipped (stig mode runs Layer 26 only; Garak is never auto-run)
   #   all others     → skipped unless RUN_GARAK=true (manual opt-in)
   local _should_run="false"
   case "${SCAN_MODE:-full}" in
@@ -598,7 +598,7 @@ run_garak_layer() {
   [[ "${SKIP_GARAK:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
-    echo "[INFO] Skipping Layer 12 - LLM Security (scan_mode=${SCAN_MODE:-full})"
+    echo "[INFO] Skipping Layer 25 - LLM Security (scan_mode=${SCAN_MODE:-full})"
     return 0
   fi
 
@@ -632,7 +632,7 @@ run_garak_layer() {
 
   local _probes="${GARAK_PROBES:-promptinject}"
 
-  run_group "Layer 12 - LLM Security (Garak)" \
+  run_group "Layer 25 - LLM Security (Garak)" \
     env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" \
         GARAK_TARGET_TYPE="$_target_type" GARAK_TARGET_NAME="$_target_name" \
         GARAK_PROBES="$_probes" \
@@ -657,7 +657,7 @@ _detect_model_files() {
 }
 
 run_picklescan_layer() {
-  # Layer 14 — Comprehensive Model File Analysis (Enhanced Picklescan)
+  # Layer 20 — Comprehensive Model File Analysis (Enhanced Picklescan)
   # Multi-format detection: pickle, pytorch, onnx, tensorflow, config files
   # Runs in full/nightly/baseline/huggingface/local_model modes; skipped for quick and stig.
   # Scripts handle the "no model files" case gracefully (0-file result).
@@ -673,12 +673,12 @@ run_picklescan_layer() {
   [[ "${SKIP_PICKLESCAN:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
-    echo "[INFO] Skipping Layer 14 - Enhanced Picklescan (scan_mode=${SCAN_MODE:-full}; set RUN_PICKLESCAN=true to force)"
+    echo "[INFO] Skipping Layer 20 - Enhanced Picklescan (scan_mode=${SCAN_MODE:-full}; set RUN_PICKLESCAN=true to force)"
     return 0
   fi
 
   # Use enhanced Python scanner with multi-format support
-  run_group "Layer 14 - Comprehensive Model File Analysis (Enhanced Picklescan)" bash -lc '
+  run_group "Layer 20 - Comprehensive Model File Analysis (Enhanced Picklescan)" bash -lc '
     chmod +x scripts/shell/run-picklescan.py
     python3 scripts/shell/run-picklescan.py \
       --target "$TARGET_DIR" \
@@ -689,7 +689,7 @@ run_picklescan_layer() {
 }
 
 run_modelcard_layer() {
-  # Layer 15 — Model Card Compliance Checker
+  # Layer 21 — Model Card Compliance Checker
   # Runs in full/nightly/baseline/huggingface/local_model modes; skipped for quick and stig.
   # Script handles missing README gracefully (status: skipped).
   # Override: RUN_MODELCARD=true/false, SKIP_MODELCARD=true.
@@ -704,27 +704,27 @@ run_modelcard_layer() {
   [[ "${SKIP_MODELCARD:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
-    echo "[INFO] Skipping Layer 15 - Model Card Compliance (scan_mode=${SCAN_MODE:-full}; set RUN_MODELCARD=true to force)"
+    echo "[INFO] Skipping Layer 21 - Model Card Compliance (scan_mode=${SCAN_MODE:-full}; set RUN_MODELCARD=true to force)"
     return 0
   fi
 
-  run_layer_script "Layer 15 - Model Card Compliance (modelcard)" "scripts/shell/run-modelcard-check.sh"
+  run_layer_script "Layer 21 - Model Card Compliance (modelcard)" "scripts/shell/run-modelcard-check.sh"
 }
 
 run_network_discovery_layer() {
-  # Layer 16 — Network Discovery (ports, protocols, services)
+  # Layer 17 — Network Discovery (ports, protocols, services)
   # Runs static config analysis (Dockerfile, docker-compose, K8s, Helm, Spring Boot, .env).
   # Active nmap scanning is opt-in: set NMAP_TARGET=<host> to enable.
   # Override: SKIP_NETWORK_DISCOVERY=true to disable.
   if [[ "${SKIP_NETWORK_DISCOVERY:-false}" == "true" ]]; then
-    echo "[INFO] Skipping Layer 16 - Network Discovery (SKIP_NETWORK_DISCOVERY=true)"
+    echo "[INFO] Skipping Layer 17 - Network Discovery (SKIP_NETWORK_DISCOVERY=true)"
     return 0
   fi
-  run_layer_script "Layer 16 - Network Discovery" "scripts/shell/run-network-discovery.sh"
+  run_layer_script "Layer 17 - Network Discovery" "scripts/shell/run-network-discovery.sh"
 }
 
 run_model_provenance_layer() {
-  # Layer 18 — Model Provenance & Threat Intelligence
+  # Layer 22 — Model Provenance & Threat Intelligence
   # Validates model signatures, author reputation, and checks against blocklist.
   # Runs in full/nightly/baseline modes; skipped for quick and stig.
   # Override: RUN_MODEL_PROVENANCE=true/false, SKIP_MODEL_PROVENANCE=true.
@@ -739,15 +739,15 @@ run_model_provenance_layer() {
   [[ "${SKIP_MODEL_PROVENANCE:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
-    echo "[INFO] Skipping Layer 18 - Model Provenance (scan_mode=${SCAN_MODE:-full}; set RUN_MODEL_PROVENANCE=true to force)"
+    echo "[INFO] Skipping Layer 22 - Model Provenance (scan_mode=${SCAN_MODE:-full}; set RUN_MODEL_PROVENANCE=true to force)"
     return 0
   fi
 
-  run_layer_script "Layer 18 - Model Provenance & Threat Intelligence" "scripts/shell/run-model-provenance-check.sh"
+  run_layer_script "Layer 22 - Model Provenance & Threat Intelligence" "scripts/shell/run-model-provenance-check.sh"
 }
 
 run_inference_security_layer() {
-  # Layer 19 — Inference Environment Security
+  # Layer 23 — Inference Environment Security
   # Analyzes Dockerfile, docker-compose, and Kubernetes manifests for security misconfigurations.
   # Runs in full/nightly modes; skipped for quick and stig.
   # Override: RUN_INFERENCE_SECURITY=true/false, SKIP_INFERENCE_SECURITY=true.
@@ -762,35 +762,58 @@ run_inference_security_layer() {
   [[ "${SKIP_INFERENCE_SECURITY:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
-    echo "[INFO] Skipping Layer 19 - Inference Security (scan_mode=${SCAN_MODE:-full}; set RUN_INFERENCE_SECURITY=true to force)"
+    echo "[INFO] Skipping Layer 23 - Inference Security (scan_mode=${SCAN_MODE:-full}; set RUN_INFERENCE_SECURITY=true to force)"
     return 0
   fi
 
-  run_layer_script "Layer 19 - Inference Environment Security" "scripts/shell/run-inference-security-scan.sh"
+  run_layer_script "Layer 23 - Inference Environment Security" "scripts/shell/run-inference-security-scan.sh"
+}
+
+run_pqc_readiness_layer() {
+  # Layer 19 — Post-Quantum Cryptography (PQC) Readiness
+  # Inventories cryptographic algorithms and flags quantum-vulnerable ones.
+  # Lightweight (no Docker); runs in full/nightly modes.
+  # Override: RUN_PQC_READINESS=true/false, SKIP_PQC_READINESS=true.
+  local _should_run="false"
+  case "${SCAN_MODE:-full}" in
+    quick|stig) _should_run="false" ;;
+    *)          _should_run="true"  ;;
+  esac
+
+  [[ "${RUN_PQC_READINESS:-}" == "true"  ]] && _should_run="true"
+  [[ "${RUN_PQC_READINESS:-}" == "false" ]] && _should_run="false"
+  [[ "${SKIP_PQC_READINESS:-false}" == "true" ]] && _should_run="false"
+
+  if [[ "$_should_run" == "false" ]]; then
+    echo "[INFO] Skipping Layer 19 - PQC Readiness (scan_mode=${SCAN_MODE:-full}; set RUN_PQC_READINESS=true to force)"
+    return 0
+  fi
+
+  run_layer_script "Layer 19 - PQC Readiness" "scripts/shell/run-pqc-readiness-scan.sh"
 }
 
 run_ml_runtime_layer() {
-  # Layer 20 — ML Runtime Behavioral Analysis (Opt-in Only)
+  # Layer 24 — ML Runtime Behavioral Analysis (Opt-in Only)
   # Executes models in sandboxed containers to detect malicious runtime behavior.
   # Resource-intensive: requires Docker/Podman. Defaults to disabled.
   # Enable with: RUN_ML_RUNTIME=true
   # Override: SKIP_ML_RUNTIME=true to force-disable.
   local _should_run="false"
 
-  # Layer 20 is opt-in only — never runs automatically
+  # Layer 24 is opt-in only — never runs automatically
   [[ "${RUN_ML_RUNTIME:-false}" == "true" ]] && _should_run="true"
   [[ "${SKIP_ML_RUNTIME:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
     if [[ "${SKIP_ML_RUNTIME:-false}" == "true" ]]; then
-      echo "[INFO] Skipping Layer 20 - ML Runtime Analysis (SKIP_ML_RUNTIME=true)"
+      echo "[INFO] Skipping Layer 24 - ML Runtime Analysis (SKIP_ML_RUNTIME=true)"
     else
-      echo "[INFO] Skipping Layer 20 - ML Runtime Analysis (set RUN_ML_RUNTIME=true to enable)"
+      echo "[INFO] Skipping Layer 24 - ML Runtime Analysis (set RUN_ML_RUNTIME=true to enable)"
     fi
     return 0
   fi
 
-  run_group "Layer 20 - ML Runtime Behavioral Analysis" bash -lc '
+  run_group "Layer 24 - ML Runtime Behavioral Analysis" bash -lc '
     chmod +x scripts/shell/run-ml-runtime-analysis.py
     python3 scripts/shell/run-ml-runtime-analysis.py \
       --target "$TARGET_DIR" \
@@ -800,7 +823,7 @@ run_ml_runtime_layer() {
 }
 
 run_compromised_source_layer() {
-  # Layer 21 — Compromised Source / Supply Chain Incident Detection
+  # Layer 7 — Compromised Source / Supply Chain Incident Detection
   # Cross-references package manager configs, container manifests, and SBOMs
   # against configuration/compromised-sources.json (disclosed artifact-repository
   # compromises). Lightweight (no Docker); runs in full/nightly modes.
@@ -816,11 +839,11 @@ run_compromised_source_layer() {
   [[ "${SKIP_COMPROMISED_SOURCE:-false}" == "true" ]] && _should_run="false"
 
   if [[ "$_should_run" == "false" ]]; then
-    echo "[INFO] Skipping Layer 21 - Compromised Source Detection (scan_mode=${SCAN_MODE:-full}; set RUN_COMPROMISED_SOURCE=true to force)"
+    echo "[INFO] Skipping Layer 7 - Compromised Source Detection (scan_mode=${SCAN_MODE:-full}; set RUN_COMPROMISED_SOURCE=true to force)"
     return 0
   fi
 
-  run_layer_script "Layer 21 - Compromised Source Detection" "scripts/shell/run-compromised-source-check.sh"
+  run_layer_script "Layer 7 - Compromised Source Detection" "scripts/shell/run-compromised-source-check.sh"
 }
 
 # ── Per-tool skip helpers ─────────────────────────────────────────────────────
@@ -860,10 +883,10 @@ _install_prebuilt_sbom() {
 # LAYER EXECUTION — PARALLELIZED
 # ══════════════════════════════════════════════════════════════════════════════
 # Dependency graph:
-#   Phase 1 (parallel): Layers 1, 2, 3, 5, 6, 7, 9, 10, 11
-#   Phase 2 (after L1):  Layer 8 (Grype — needs SBOM)
-#   Phase 2 (after L3):  Layer 4 (ClamAV — needs .scannerwork removed)
-#   Phase 3:             Layers 12, 13, 14, 15 (conditional, run sequentially)
+#   Phase 1 (parallel): Layers 1, 6, 8, 10, 13, 14, 15, 16, 18
+#   Phase 2 (after L1):  Layer 2 (Grype — needs SBOM)
+#   Phase 2 (after L3):  Layer 11 (ClamAV — needs .scannerwork removed)
+#   Phase 3:             Layers 20, 21, 25, 26 (conditional, run sequentially)
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Send scan start webhook (Barbatos format: progress step)
@@ -871,9 +894,9 @@ run_phase_zero_evidence
 
 send_webhook "scan_start" "Security scan initialized - starting layers" "info" "scan-init"
 
-# Layers 1-12 — skipped entirely when SCAN_MODE=stig (STIG-only run)
+# Layers 1-25 — skipped entirely when SCAN_MODE=stig (STIG-only run)
 if [[ "${SCAN_MODE:-full}" == "stig" ]]; then
-  echo "[INFO] scan_mode=stig — skipping Layers 1-12 (STIG-only run)"
+  echo "[INFO] scan_mode=stig — skipping Layers 1-25 (STIG-only run)"
 else
 
 # ── Phase 1: Independent layers (parallel) ───────────────────────────────────
@@ -886,7 +909,7 @@ elif _should_run_tool SKIP_SBOM; then
   _record_start "Layer 1 - SBOM"
   chmod +x scripts/shell/run-complete-sbom-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-complete-sbom-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-01-sbom.log" 2>&1 &
+    > "${PARALLEL_LOG_DIR}/layer-1-sbom.log" 2>&1 &
   _set_parallel_pid "Layer 1 - SBOM" $!
   SBOM_READY=false
 else
@@ -894,168 +917,168 @@ else
   SBOM_READY=true
 fi
 
-# Layer 2 — TruffleHog (no deps)
+# Layer 8 — TruffleHog (no deps)
 if _should_run_tool SKIP_TRUFFLEHOG; then
-  _record_start "Layer 2 - TruffleHog"
+  _record_start "Layer 8 - TruffleHog"
   chmod +x scripts/shell/run-trufflehog-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-trufflehog-scan.sh filesystem \
-    > "${PARALLEL_LOG_DIR}/layer-02-trufflehog.log" 2>&1 &
-  _set_parallel_pid "Layer 2 - TruffleHog" $!
+    > "${PARALLEL_LOG_DIR}/layer-8-trufflehog.log" 2>&1 &
+  _set_parallel_pid "Layer 8 - TruffleHog" $!
 else
-  echo "[INFO] Skipping Layer 2 - TruffleHog (SKIP_TRUFFLEHOG=true)"
+  echo "[INFO] Skipping Layer 8 - TruffleHog (SKIP_TRUFFLEHOG=true)"
 fi
 
-# Layer 3 — Sonar (no deps, but Layer 4 depends on its completion)
+# Layer 10 — Sonar (no deps, but Layer 11 depends on its completion)
 SONAR_PID=""
 if _should_run_tool SKIP_SONAR && [[ "${SCAN_MODE:-full}" != "quick" || "${RUN_SONAR_IN_QUICK}" == "true" ]]; then
-  _record_start "Layer 3 - SonarQube"
+  _record_start "Layer 10 - SonarQube"
   (
     run_sonar_layer
     rm -rf "${TARGET_DIR:?}/.scannerwork"
-  ) > "${PARALLEL_LOG_DIR}/layer-03-sonar.log" 2>&1 &
+  ) > "${PARALLEL_LOG_DIR}/layer-10-sonar.log" 2>&1 &
   SONAR_PID=$!
-  _set_parallel_pid "Layer 3 - SonarQube" $SONAR_PID
+  _set_parallel_pid "Layer 10 - SonarQube" $SONAR_PID
 else
-  [[ "${SKIP_SONAR:-false}" == "true" ]] && echo "[INFO] Skipping Layer 3 - Sonar (SKIP_SONAR=true)" || echo "[INFO] Skipping Layer 3 (quick mode)"
+  [[ "${SKIP_SONAR:-false}" == "true" ]] && echo "[INFO] Skipping Layer 10 - Sonar (SKIP_SONAR=true)" || echo "[INFO] Skipping Layer 10 (quick mode)"
 fi
 
-# Layer 5 — Helm (no deps)
+# Layer 14 — Helm (no deps)
 if _should_run_tool SKIP_HELM && [[ "${SCAN_MODE:-full}" != "quick" ]]; then
-  _record_start "Layer 5 - Helm"
+  _record_start "Layer 14 - Helm"
   chmod +x scripts/shell/run-helm-build.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-helm-build.sh \
-    > "${PARALLEL_LOG_DIR}/layer-05-helm.log" 2>&1 &
-  _set_parallel_pid "Layer 5 - Helm" $!
+    > "${PARALLEL_LOG_DIR}/layer-14-helm.log" 2>&1 &
+  _set_parallel_pid "Layer 14 - Helm" $!
 else
-  [[ "${SKIP_HELM:-false}" == "true" ]] && echo "[INFO] Skipping Layer 5 - Helm (SKIP_HELM=true)" || echo "[INFO] Skipping Layer 5 (quick mode)"
+  [[ "${SKIP_HELM:-false}" == "true" ]] && echo "[INFO] Skipping Layer 14 - Helm (SKIP_HELM=true)" || echo "[INFO] Skipping Layer 14 (quick mode)"
 fi
 
-# Layer 6 — Checkov (no deps)
+# Layer 13 — Checkov (no deps)
 if _should_run_tool SKIP_CHECKOV && [[ "${SCAN_MODE:-full}" != "quick" ]]; then
-  _record_start "Layer 6 - Checkov"
+  _record_start "Layer 13 - Checkov"
   chmod +x scripts/shell/run-checkov-scan.sh
   env CI=true SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-checkov-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-06-checkov.log" 2>&1 &
-  _set_parallel_pid "Layer 6 - Checkov" $!
+    > "${PARALLEL_LOG_DIR}/layer-13-checkov.log" 2>&1 &
+  _set_parallel_pid "Layer 13 - Checkov" $!
 else
-  [[ "${SKIP_CHECKOV:-false}" == "true" ]] && echo "[INFO] Skipping Layer 6 - Checkov (SKIP_CHECKOV=true)" || echo "[INFO] Skipping Layer 6 (quick mode)"
+  [[ "${SKIP_CHECKOV:-false}" == "true" ]] && echo "[INFO] Skipping Layer 13 - Checkov (SKIP_CHECKOV=true)" || echo "[INFO] Skipping Layer 13 (quick mode)"
 fi
 
-# Layer 7 — Trivy (no deps)
+# Layer 15 — Trivy (no deps)
 if _should_run_tool SKIP_TRIVY; then
-  _record_start "Layer 7 - Trivy"
+  _record_start "Layer 15 - Trivy"
   chmod +x scripts/shell/run-trivy-scan.sh
   (
     SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" ./scripts/shell/run-trivy-scan.sh filesystem || true
     SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" ./scripts/shell/run-trivy-scan.sh base || true
-  ) > "${PARALLEL_LOG_DIR}/layer-07-trivy.log" 2>&1 &
-  _set_parallel_pid "Layer 7 - Trivy" $!
+  ) > "${PARALLEL_LOG_DIR}/layer-15-trivy.log" 2>&1 &
+  _set_parallel_pid "Layer 15 - Trivy" $!
 else
-  echo "[INFO] Skipping Layer 7 - Trivy (SKIP_TRIVY=true)"
+  echo "[INFO] Skipping Layer 15 - Trivy (SKIP_TRIVY=true)"
 fi
 
-# Layer 9 — Xeol (no deps)
+# Layer 6 — Xeol (no deps)
 if _should_run_tool SKIP_XEOL && [[ "${SCAN_MODE:-full}" != "quick" ]]; then
-  _record_start "Layer 9 - Xeol"
+  _record_start "Layer 6 - Xeol"
   chmod +x scripts/shell/run-xeol-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-xeol-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-09-xeol.log" 2>&1 &
-  _set_parallel_pid "Layer 9 - Xeol" $!
+    > "${PARALLEL_LOG_DIR}/layer-6-xeol.log" 2>&1 &
+  _set_parallel_pid "Layer 6 - Xeol" $!
 else
-  [[ "${SKIP_XEOL:-false}" == "true" ]] && echo "[INFO] Skipping Layer 9 - Xeol (SKIP_XEOL=true)" || echo "[INFO] Skipping Layer 9 (quick mode)"
+  [[ "${SKIP_XEOL:-false}" == "true" ]] && echo "[INFO] Skipping Layer 6 - Xeol (SKIP_XEOL=true)" || echo "[INFO] Skipping Layer 6 (quick mode)"
 fi
 
-# Layer 10 — Anchore (no deps)
+# Layer 16 — Anchore (no deps)
 if _should_run_tool SKIP_ANCHORE && [[ "${SCAN_MODE:-full}" != "quick" ]]; then
-  _record_start "Layer 10 - Anchore"
+  _record_start "Layer 16 - Anchore"
   chmod +x scripts/shell/run-anchore-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-anchore-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-10-anchore.log" 2>&1 &
-  _set_parallel_pid "Layer 10 - Anchore" $!
+    > "${PARALLEL_LOG_DIR}/layer-16-anchore.log" 2>&1 &
+  _set_parallel_pid "Layer 16 - Anchore" $!
 else
-  [[ "${SKIP_ANCHORE:-false}" == "true" ]] && echo "[INFO] Skipping Layer 10 - Anchore (SKIP_ANCHORE=true)" || echo "[INFO] Skipping Layer 10 (quick mode)"
+  [[ "${SKIP_ANCHORE:-false}" == "true" ]] && echo "[INFO] Skipping Layer 16 - Anchore (SKIP_ANCHORE=true)" || echo "[INFO] Skipping Layer 16 (quick mode)"
 fi
 
-# Layer 11 — API Discovery (no deps)
+# Layer 18 — API Discovery (no deps)
 if _should_run_tool SKIP_API_DISCOVERY && [[ "${SCAN_MODE:-full}" != "quick" ]]; then
-  _record_start "Layer 11 - API Discovery"
+  _record_start "Layer 18 - API Discovery"
   chmod +x scripts/shell/run-api-discovery.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-api-discovery.sh \
-    > "${PARALLEL_LOG_DIR}/layer-11-api-discovery.log" 2>&1 &
-  _set_parallel_pid "Layer 11 - API Discovery" $!
+    > "${PARALLEL_LOG_DIR}/layer-18-api-discovery.log" 2>&1 &
+  _set_parallel_pid "Layer 18 - API Discovery" $!
 else
-  [[ "${SKIP_API_DISCOVERY:-false}" == "true" ]] && echo "[INFO] Skipping Layer 11 - API Discovery (SKIP_API_DISCOVERY=true)" || echo "[INFO] Skipping Layer 11 (quick mode)"
+  [[ "${SKIP_API_DISCOVERY:-false}" == "true" ]] && echo "[INFO] Skipping Layer 18 - API Discovery (SKIP_API_DISCOVERY=true)" || echo "[INFO] Skipping Layer 18 (quick mode)"
 fi
 
-# Layer 11.5 — pip-audit (Direct Dependency Scanning)
+# Layer 3 — pip-audit (Direct Dependency Scanning)
 # Complements Grype by scanning requirements.txt directly, catching CVEs missed by SBOM-based scanners
 if _should_run_tool SKIP_PIP_AUDIT; then
-  _record_start "Layer 11.5 - pip-audit"
+  _record_start "Layer 3 - pip-audit"
   chmod +x scripts/shell/run-pip-audit-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-pip-audit-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-11.5-pip-audit.log" 2>&1 &
-  _set_parallel_pid "Layer 11.5 - pip-audit" $!
+    > "${PARALLEL_LOG_DIR}/layer-3-pip-audit.log" 2>&1 &
+  _set_parallel_pid "Layer 3 - pip-audit" $!
 else
-  [[ "${SKIP_PIP_AUDIT:-false}" == "true" ]] && echo "[INFO] Skipping Layer 11.5 - pip-audit (SKIP_PIP_AUDIT=true)"
+  [[ "${SKIP_PIP_AUDIT:-false}" == "true" ]] && echo "[INFO] Skipping Layer 3 - pip-audit (SKIP_PIP_AUDIT=true)"
 fi
 
-# Layer 11.7 — npm audit (works without a lockfile)
+# Layer 5 — npm audit (works without a lockfile)
 if _should_run_tool SKIP_NPM_AUDIT; then
-  _record_start "Layer 11.7 - npm audit"
+  _record_start "Layer 5 - npm audit"
   chmod +x scripts/shell/run-npm-audit-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-npm-audit-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-11.7-npm-audit.log" 2>&1 &
-  _set_parallel_pid "Layer 11.7 - npm audit" $!
+    > "${PARALLEL_LOG_DIR}/layer-5-npm-audit.log" 2>&1 &
+  _set_parallel_pid "Layer 5 - npm audit" $!
 else
-  echo "[INFO] Skipping Layer 11.7 - npm audit (SKIP_NPM_AUDIT=true)"
+  echo "[INFO] Skipping Layer 5 - npm audit (SKIP_NPM_AUDIT=true)"
 fi
 
-# Layer 11.8 — Semgrep SAST (code-level vulnerabilities and hardcoded secrets)
+# Layer 9 — Semgrep SAST (code-level vulnerabilities and hardcoded secrets)
 if _should_run_tool SKIP_SEMGREP; then
-  _record_start "Layer 11.8 - Semgrep SAST"
+  _record_start "Layer 9 - Semgrep SAST"
   chmod +x scripts/shell/run-semgrep-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-semgrep-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-11.8-semgrep.log" 2>&1 &
-  _set_parallel_pid "Layer 11.8 - Semgrep SAST" $!
+    > "${PARALLEL_LOG_DIR}/layer-9-semgrep.log" 2>&1 &
+  _set_parallel_pid "Layer 9 - Semgrep SAST" $!
 else
-  echo "[INFO] Skipping Layer 11.8 - Semgrep SAST (SKIP_SEMGREP=true)"
+  echo "[INFO] Skipping Layer 9 - Semgrep SAST (SKIP_SEMGREP=true)"
 fi
 
-# Layer 11.6 — Python Vulnerability Safety (complement pip-audit with NVD + PyPI advisory coverage)
+# Layer 4 — Python Vulnerability Safety (complement pip-audit with NVD + PyPI advisory coverage)
 # Catches CVEs in pip-audit's database gaps (e.g., GHSA-jm82-fx9c-mx94 for pypdf)
 if _should_run_tool SKIP_SAFETY; then
-  _record_start "Layer 11.6 - Python Safety Check"
+  _record_start "Layer 4 - Python Safety Check"
   chmod +x scripts/shell/run-safety-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-safety-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-11.6-safety.log" 2>&1 &
-  _set_parallel_pid "Layer 11.6 - Python Safety Check" $!
+    > "${PARALLEL_LOG_DIR}/layer-4-safety.log" 2>&1 &
+  _set_parallel_pid "Layer 4 - Python Safety Check" $!
 else
-  [[ "${SKIP_SAFETY:-false}" == "true" ]] && echo "[INFO] Skipping Layer 11.6 - Python Safety Check (SKIP_SAFETY=true)"
+  [[ "${SKIP_SAFETY:-false}" == "true" ]] && echo "[INFO] Skipping Layer 4 - Python Safety Check (SKIP_SAFETY=true)"
 fi
 
-# Layer 16 — Network Discovery (no deps; active scan requires NMAP_TARGET to be set)
+# Layer 17 — Network Discovery (no deps; active scan requires NMAP_TARGET to be set)
 if _should_run_tool SKIP_NETWORK_DISCOVERY && [[ "${SCAN_MODE:-full}" != "quick" ]]; then
-  _record_start "Layer 16 - Network Discovery"
+  _record_start "Layer 17 - Network Discovery"
   chmod +x scripts/shell/run-network-discovery.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" \
     NMAP_TARGET="${NMAP_TARGET:-}" \
     NMAP_FULL_SCAN="${NMAP_FULL_SCAN:-false}" \
     scripts/shell/run-network-discovery.sh \
-    > "${PARALLEL_LOG_DIR}/layer-16-network-discovery.log" 2>&1 &
-  _set_parallel_pid "Layer 16 - Network Discovery" $!
+    > "${PARALLEL_LOG_DIR}/layer-17-network-discovery.log" 2>&1 &
+  _set_parallel_pid "Layer 17 - Network Discovery" $!
 else
-  [[ "${SKIP_NETWORK_DISCOVERY:-false}" == "true" ]] && echo "[INFO] Skipping Layer 16 - Network Discovery (SKIP_NETWORK_DISCOVERY=true)" || echo "[INFO] Skipping Layer 16 (quick mode)"
+  [[ "${SKIP_NETWORK_DISCOVERY:-false}" == "true" ]] && echo "[INFO] Skipping Layer 17 - Network Discovery (SKIP_NETWORK_DISCOVERY=true)" || echo "[INFO] Skipping Layer 17 (quick mode)"
 fi
 
 echo "[INFO] Phase 1: ${#PARALLEL_LAYER_NAMES[@]} layers launched in parallel"
 
 # ── Phase 2: Layers with dependencies ────────────────────────────────────────
 
-# Layer 8 — Grype (depends on Layer 1 SBOM)
+# Layer 2 — Grype (depends on Layer 1 SBOM)
 if _should_run_tool SKIP_GRYPE; then
   # Wait for Layer 1 (SBOM) to complete first
   if [[ "$SBOM_READY" == "false" ]]; then
-    echo "[INFO] Layer 8 (Grype) waiting for Layer 1 (SBOM)..."
+    echo "[INFO] Layer 2 (Grype) waiting for Layer 1 (SBOM)..."
     await_layer "Layer 1 - SBOM"
     # Send SBOM results to Barbatos
     result_file="${SCAN_DIR}/sbom/filesystem-cyclonedx.json"
@@ -1067,7 +1090,7 @@ if _should_run_tool SKIP_GRYPE; then
     SBOM_READY=true
   fi
 
-  _record_start "Layer 8 - Grype"
+  _record_start "Layer 2 - Grype"
   chmod +x scripts/shell/run-grype-scan.sh
   (
     echo "[grype-debug] Starting Grype SBOM scan..."
@@ -1098,28 +1121,28 @@ if _should_run_tool SKIP_GRYPE; then
       ls -la "${SCAN_DIR}/grype/" || true
     fi
   ) > "${PARALLEL_LOG_DIR}/layer-08-grype.log" 2>&1 &
-  _set_parallel_pid "Layer 8 - Grype" $!
+  _set_parallel_pid "Layer 2 - Grype" $!
 else
-  echo "[INFO] Skipping Layer 8 - Grype (SKIP_GRYPE=true)"
+  echo "[INFO] Skipping Layer 2 - Grype (SKIP_GRYPE=true)"
 fi
 
-# Layer 4 — ClamAV (depends on Layer 3 Sonar completing to remove .scannerwork)
+# Layer 11 — ClamAV (depends on Layer 10 Sonar completing to remove .scannerwork)
 if _should_run_tool SKIP_CLAMAV; then
   # Wait for Sonar to complete first (if it ran)
   if [[ -n "$SONAR_PID" ]]; then
-    echo "[INFO] Layer 4 (ClamAV) waiting for Layer 3 (Sonar)..."
-    await_layer "Layer 3 - SonarQube"
+    echo "[INFO] Layer 11 (ClamAV) waiting for Layer 10 (Sonar)..."
+    await_layer "Layer 10 - SonarQube"
     # SonarQube doesn't produce a local JSON file to send
-    _record_end "Layer 3 - SonarQube"
+    _record_end "Layer 10 - SonarQube"
   fi
 
-  _record_start "Layer 4 - ClamAV"
+  _record_start "Layer 11 - ClamAV"
   chmod +x scripts/shell/run-clamav-scan.sh
   env SCAN_DIR="$SCAN_DIR" TARGET_DIR="$TARGET_DIR" scripts/shell/run-clamav-scan.sh \
-    > "${PARALLEL_LOG_DIR}/layer-04-clamav.log" 2>&1 &
-  _set_parallel_pid "Layer 4 - ClamAV" $!
+    > "${PARALLEL_LOG_DIR}/layer-11-clamav.log" 2>&1 &
+  _set_parallel_pid "Layer 11 - ClamAV" $!
 else
-  echo "[INFO] Skipping Layer 4 - ClamAV (SKIP_CLAMAV=true)"
+  echo "[INFO] Skipping Layer 11 - ClamAV (SKIP_CLAMAV=true)"
 fi
 
 # ── Wait for all Phase 1 + Phase 2 layers ────────────────────────────────────
@@ -1155,10 +1178,10 @@ fi  # end: SCAN_MODE != stig
 # ── Phase 3: Conditional sequential layers ────────────────────────────────────
 run_garak_layer
 
-# Layer 13 — STIG Compliance Assessment
+# Layer 26 — STIG Compliance Assessment
 # Runs only in full/stig modes (NOT nightly) when SKIP_STIG is not true.
 if [[ ("${SCAN_MODE:-full}" == "full" || "${SCAN_MODE:-full}" == "stig") && "${SCAN_MODE:-full}" != "nightly" ]] && _should_run_tool SKIP_STIG; then
-  run_group "Layer 13 - STIG Compliance Assessment" \
+  run_group "Layer 26 - STIG Compliance Assessment" \
     env \
       OPENAI_API_KEY="${OPENAI_API_KEY:-}" \
       OPENAI_MODEL="${OPENAI_MODEL:-gemma4-31b-q8-128k:2026-09-03}" \
@@ -1171,9 +1194,9 @@ if [[ ("${SCAN_MODE:-full}" == "full" || "${SCAN_MODE:-full}" == "stig") && "${S
       ./scripts/shell/run-stig-scan.sh "$TARGET_DIR" || echo "[WARNING] STIG assessment completed with warnings"
     '
 elif [[ "${SKIP_STIG:-false}" == "true" ]]; then
-  echo "[INFO] Skipping Layer 13 - STIG (SKIP_STIG=true)"
+  echo "[INFO] Skipping Layer 26 - STIG (SKIP_STIG=true)"
 else
-  echo "[INFO] Skipping Layer 13 - STIG (scan_mode=${SCAN_MODE:-full}; STIG runs only in full or stig mode)"
+  echo "[INFO] Skipping Layer 26 - STIG (scan_mode=${SCAN_MODE:-full}; STIG runs only in full or stig mode)"
 fi
 
 run_picklescan_layer
@@ -1188,11 +1211,13 @@ run_ml_runtime_layer
 
 run_compromised_source_layer
 
+run_pqc_readiness_layer
+
 # ── Post-scan: Reports & Dashboard ───────────────────────────────────────────
 
 run_group "Generate Scan Manifest" bash -lc '
   chmod +x scripts/shell/generate-scan-manifest.sh
-  ./scripts/shell/generate-scan-manifest.sh "$SCAN_DIR" || echo "Manifest generation completed with warnings"
+  ./scripts/shell/generate-scan-manifest.sh "$SCAN_DIR" "$TARGET_DIR" || echo "Manifest generation completed with warnings"
 '
 
 run_group "Generate Security Findings Summary" bash -lc '

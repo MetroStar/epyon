@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-# Unit tests for run-network-discovery.sh — Layer 16
+# Unit tests for run-network-discovery.sh — Layer 17
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
 SCRIPT_PATH="${SCRIPT_DIR}/run-network-discovery.sh"

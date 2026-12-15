@@ -5,6 +5,7 @@ import { dedupeTools, esc, fmtDate, act, ARG } from '../lib/format.js';
 import { computeStatus, scanTypeLabel } from '../lib/scans.js';
 import { buildPoamSection } from './poam.js';
 import { buildModelSecurityCard } from '../components/scan/model-security.js';
+import { buildPqcReadinessCard } from '../components/scan/pqc-readiness.js';
 import { buildNetworkDiscoveryCard } from '../components/scan/network-enrichment.js';
 import { buildBuildEvidenceCard, buildMisconfigurationsCard, buildSSPEvidenceCard } from '../components/scan/evidence.js';
 import { _findingsRegistry, _registerFinding } from '../state/registries.js';
@@ -267,6 +268,8 @@ export async function renderScanDetail(scanId, openFindingId = '', openFindingPa
       ${buildPoamSection(scanId)}
 
       ${buildModelSecurityCard(scan)}
+
+      ${buildPqcReadinessCard(scan)}
 
       ${buildMisconfigurationsCard(scan)}
 

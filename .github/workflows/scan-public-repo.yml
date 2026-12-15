@@ -35,12 +35,12 @@ on:
           - nightly
           - stig
       run_picklescan:
-        description: 'Force-enable Layer 14 — Pickle/Serialization Safety (auto-enabled when model files are found)'
+        description: 'Force-enable Layer 20 — Pickle/Serialization Safety (auto-enabled when model files are found)'
         required: false
         default: false
         type: boolean
       run_modelcard:
-        description: 'Force-enable Layer 15 — Model Card Compliance (auto-enabled when model files + README found)'
+        description: 'Force-enable Layer 21 — Model Card Compliance (auto-enabled when model files + README found)'
         required: false
         default: false
         type: boolean
@@ -60,7 +60,7 @@ on:
         default: false
         type: boolean
       run_garak:
-        description: 'Run Garak LLM security probing (Layer 12); requires a configured provider API key'
+        description: 'Run Garak LLM security probing (Layer 25); requires a configured provider API key'
         required: false
         default: false
         type: boolean

@@ -239,6 +239,7 @@ def _build_scan_object_fallback(scan_dir: Path) -> dict:
     misconfigurations  = None
     model_provenance   = None
     inference_security = None
+    pqc_readiness      = None
     ml_runtime         = None
     build_evidence     = None
     ssp_evidence       = None
@@ -321,6 +322,8 @@ def _build_scan_object_fallback(scan_dir: Path) -> dict:
         scan["model_provenance"] = model_provenance
     if inference_security:
         scan["inference_security"] = inference_security
+    if pqc_readiness:
+        scan["pqc_readiness"] = pqc_readiness
     if ml_runtime:
         scan["ml_runtime"] = ml_runtime
     if build_evidence:
@@ -431,7 +434,7 @@ def _coverage_card_html(scan: dict) -> str:
   <div>
     <div style="font-size:0.8rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">Test Coverage</div>
     <div style="font-size:1.6rem;font-weight:700;color:{color}">{pct:.1f}%{lines_html}</div>
-    <div style="font-size:0.78rem;color:#64748b">Layer 16{source_label}</div>
+    <div style="font-size:0.78rem;color:#64748b">Layer 17{source_label}</div>
   </div>
 </div>"""
 

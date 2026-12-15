@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ################################################################################
-# Layer 11.6: Python Safety Check - Direct dependency vulnerability scanner
+# Layer 4: Python Safety Check - Direct dependency vulnerability scanner
 #
 # Purpose: Scan Python dependencies against Safety's vulnerability database
 #          (complements pip-audit by providing NVD + PyPI advisory coverage)
@@ -40,7 +40,7 @@ SCAN_STATUS_FILE="$SAFETY_DIR/status.json"
 # Clean stale safety symlinks from prior runs (can cause ELOOP during artifact upload)
 find "$SAFETY_DIR" -maxdepth 1 -type l -name "safety-*-results.json" -delete 2>/dev/null || true
 
-echo "[INFO] Layer 11.6: Python Safety Check"
+echo "[INFO] Layer 4: Python Safety Check"
 echo "[INFO] Target: $TARGET_DIR"
 echo "[INFO] Output: $SAFETY_DIR"
 

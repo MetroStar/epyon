@@ -3,27 +3,27 @@ import { esc, act } from '../lib/format.js';
 // Manifest layer numbers that can be individually toggled for the
 // self-diagnostic run (mirrors tests/fixtures/self-assessment/expected-
 // findings.json and _SELF_ASSESSMENT_VALID_LAYERS in web/api/main.py).
-// Layer 3 (SonarQube) and Layer 20 (ML Runtime, opt-in only) are excluded —
+// Layer 10 (SonarQube) and Layer 24 (ML Runtime, opt-in only) are excluded —
 // they're never run by the harness regardless of selection.
 export const SELF_DIAG_LAYERS = [
-  { n: '1',  name: 'SBOM Generation' },
-  { n: '2',  name: 'Secret Detection' },
-  { n: '4',  name: 'Malware Detection' },
-  { n: '5',  name: 'Helm Chart Build' },
-  { n: '6',  name: 'IaC Security' },
-  { n: '7',  name: 'Container Security' },
-  { n: '8',  name: 'Vulnerability Scanning' },
-  { n: '8.5', name: 'Direct Dependency Scanning (pip-audit)' },
-  { n: '9',  name: 'EOL Detection' },
-  { n: '10', name: 'Container Analysis' },
-  { n: '11', name: 'API Discovery' },
-  { n: '13', name: 'STIG Compliance' },
-  { n: '14', name: 'Model File Analysis' },
-  { n: '15', name: 'Model Card Compliance' },
-  { n: '16', name: 'Network Discovery' },
-  { n: '18', name: 'Model Provenance & Threat Intel' },
-  { n: '19', name: 'Inference Environment Security' },
-  { n: '21', name: 'Compromised Source Detection' },
+  { n: '1', name: 'SBOM Generation' },
+  { n: '2', name: 'Vulnerability Scanning' },
+  { n: '3', name: 'Direct Dependency Scanning (pip-audit)' },
+  { n: '6', name: 'EOL Detection' },
+  { n: '7', name: 'Compromised Source Detection' },
+  { n: '8', name: 'Secret Detection' },
+  { n: '11', name: 'Malware Detection' },
+  { n: '13', name: 'IaC Security' },
+  { n: '14', name: 'Helm Chart Build' },
+  { n: '15', name: 'Container Security' },
+  { n: '16', name: 'Container Analysis' },
+  { n: '17', name: 'Network Discovery' },
+  { n: '18', name: 'API Discovery' },
+  { n: '20', name: 'Model File Analysis' },
+  { n: '21', name: 'Model Card Compliance' },
+  { n: '22', name: 'Model Provenance & Threat Intel' },
+  { n: '23', name: 'Inference Environment Security' },
+  { n: '26', name: 'STIG Compliance' },
 ];
 
 export function renderSelfDiagLayerPicker() {

@@ -33,29 +33,29 @@ Quartz-Evaluator is a multi-layer DevSecOps security scanner designed for human-
 │  │              Security Scan Engine (see SCAN_MATRIX.md)           │   │
 │  ├─────────────────────────────────────────────────────────────────┤   │
 │  │  Layer 1:  SBOM Generation (Syft)                                │   │
-│  │  Layer 2:  Secret Detection (TruffleHog)                         │   │
-│  │  Layer 3:  Code Quality (SonarQube)                              │   │
-│  │  Layer 4:  Malware Detection (ClamAV)                            │   │
-│  │  Layer 5:  Helm Chart Build                                      │   │
-│  │  Layer 6:  IaC Security (Checkov)                                │   │
-│  │  Layer 7:  Container Security (Trivy)                            │   │
-│  │  Layer 8:  Vulnerability Scanning (Grype)                        │   │
-│  │  Layer 8.5: Direct Dependency Scanning (pip-audit)               │   │
-│  │  Layer 9:  EOL Detection (Xeol)                                  │   │
-│  │  Layer 10: Container Analysis (Anchore)                          │   │
-│  │  Layer 11: API Discovery                                         │   │
-│  │  Layer 11.6: Python Safety Check (Safety)                        │   │
-│  │  Layer 11.7: Node Dependency Audit (npm audit)                   │   │
-│  │  Layer 11.8: SAST (Semgrep)                                      │   │
-│  │  Layer 12: LLM Security (Garak) [opt-in]                         │   │
-│  │  Layer 13: STIG Compliance (AI)                                  │   │
-│  │  Layer 14: Model File Analysis (picklescan)                           │   │
-│  │  Layer 15: Model Card Compliance                                 │   │
-│  │  Layer 16: Network Discovery (nmap)                              │   │
-│  │  Layer 17: Mobile Code Detection                                 │   │
-│  │  Layer 18: Model Provenance & Threat Intelligence                │   │
-│  │  Layer 19: Inference Environment Security                        │   │
-│  │  Layer 20: ML Runtime Behavioral Analysis [opt-in]               │   │
+│  │  Layer 8:  Secret Detection (TruffleHog)                         │   │
+│  │  Layer 10:  Code Quality (SonarQube)                              │   │
+│  │  Layer 11:  Malware Detection (ClamAV)                            │   │
+│  │  Layer 14:  Helm Chart Build                                      │   │
+│  │  Layer 13:  IaC Security (Checkov)                                │   │
+│  │  Layer 15:  Container Security (Trivy)                            │   │
+│  │  Layer 2:  Vulnerability Scanning (Grype)                        │   │
+│  │  Layer 3: Direct Dependency Scanning (pip-audit)               │   │
+│  │  Layer 6:  EOL Detection (Xeol)                                  │   │
+│  │  Layer 16: Container Analysis (Anchore)                          │   │
+│  │  Layer 18: API Discovery                                         │   │
+│  │  Layer 4: Python Safety Check (Safety)                        │   │
+│  │  Layer 5: Node Dependency Audit (npm audit)                   │   │
+│  │  Layer 9: SAST (Semgrep)                                      │   │
+│  │  Layer 25: LLM Security (Garak) [opt-in]                         │   │
+│  │  Layer 26: STIG Compliance (AI)                                  │   │
+│  │  Layer 20: Model File Analysis (picklescan)                           │   │
+│  │  Layer 21: Model Card Compliance                                 │   │
+│  │  Layer 17: Network Discovery (nmap)                              │   │
+│  │  Layer 12: Mobile Code Detection                                 │   │
+│  │  Layer 22: Model Provenance & Threat Intelligence                │   │
+│  │  Layer 23: Inference Environment Security                        │   │
+│  │  Layer 24: ML Runtime Behavioral Analysis [opt-in]               │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
 │                                                                           │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
@@ -323,24 +323,24 @@ Option B (raw tool outputs):
 ```
 scans/{app}_{YYYY-MM-DD_HH-MM-SS}/
 ├── sbom-*.json                         # Layer 1: Syft
-├── trufflehog-results.json             # Layer 2: TruffleHog
-├── sonarqube/                          # Layer 3: SonarQube
-├── clamav-results.txt                  # Layer 4: ClamAV
-├── helm-*.tgz                          # Layer 5: Helm
-├── checkov-results.json                # Layer 6: Checkov
-├── trivy-*.json                        # Layer 7: Trivy
-├── grype-results.json                  # Layer 8: Grype
-├── pip-audit-consolidated-results.json # Layer 8.5: pip-audit
-├── xeol-results.json                   # Layer 9: Xeol
-├── anchore-results.json                # Layer 10: Anchore
-├── api-discovery-results.json          # Layer 11: API Discovery
-├── safety-consolidated-results.json    # Layer 11.6: Safety
-├── garak-results.json                  # Layer 12: Garak (opt-in)
-├── stig-results-*.json                 # Layer 13: STIG
-├── stig-findings.md                    # Layer 13: STIG (human-readable)
-├── picklescan-results.json             # Layer 14: picklescan
-├── model-card-compliance.json          # Layer 15: Model Cards
-├── nmap-results.xml                    # Layer 16: nmap
+├── trufflehog-results.json             # Layer 8: TruffleHog
+├── sonarqube/                          # Layer 10: SonarQube
+├── clamav-results.txt                  # Layer 11: ClamAV
+├── helm-*.tgz                          # Layer 14: Helm
+├── checkov-results.json                # Layer 13: Checkov
+├── trivy-*.json                        # Layer 15: Trivy
+├── grype-results.json                  # Layer 2: Grype
+├── pip-audit-consolidated-results.json # Layer 3: pip-audit
+├── xeol-results.json                   # Layer 6: Xeol
+├── anchore-results.json                # Layer 16: Anchore
+├── api-discovery-results.json          # Layer 18: API Discovery
+├── safety-consolidated-results.json    # Layer 4: Safety
+├── garak-results.json                  # Layer 25: Garak (opt-in)
+├── stig-results-*.json                 # Layer 26: STIG
+├── stig-findings.md                    # Layer 26: STIG (human-readable)
+├── picklescan-results.json             # Layer 20: picklescan
+├── model-card-compliance.json          # Layer 21: Model Cards
+├── nmap-results.xml                    # Layer 17: nmap
 ├── security-findings-summary.json      # Consolidated findings
 ├── security-findings-filtered.json     # After suppression
 ├── security-dashboard.html             # Self-contained deliverable
@@ -449,7 +449,7 @@ scans/{app}_{YYYY-MM-DD_HH-MM-SS}/
 - **Quick mode:** ~3–5 minutes (Syft, TruffleHog, Trivy, Grype, pip-audit, Safety)
 - **Nightly mode:** 20–40 minutes (all non-AI layers; STIG skipped unless explicitly enabled)
 - **Full mode:** 30–60 minutes (all non-AI layers; STIG runs only when explicitly enabled)
-- **STIG-only mode:** 10–20 minutes (Layer 13 only, depends on control count)
+- **STIG-only mode:** 10–20 minutes (Layer 26 only, depends on control count)
 
 ### Bottlenecks
 - **SonarQube:** Can hang on large codebases (timeout: 30 minutes)
@@ -556,7 +556,7 @@ Cron/Scheduler → epyon.sh → Target Repos (cloned)
 - **Scan history pruning:** Automatic cleanup of old scans (currently manual)
 
 ### Performance Optimizations
-- **Layer parallelization:** Run independent layers concurrently (Layer 1-6 in parallel)
+- **Layer parallelization:** Run independent layers concurrently (e.g. the supply-chain layers 1–5 in parallel)
 - **Incremental scans:** Only re-scan changed files (Git diff-based)
 - **STIG caching:** Reuse frozen controls across multiple scans of same codebase
 - **Dashboard lazy loading:** Paginate large findings lists

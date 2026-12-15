@@ -3,7 +3,7 @@
 # Called by run-epyon-scan-ci.sh to provide real-time progress updates.
 #
 # Barbatos API Contract (from official spec v1.0):
-# 1. Progress (layer): {"progress": {"layer": 1, "name": "syft", "total": 16}}
+# 1. Progress (layer): {"progress": {"layer": 1, "name": "syft", "total": 26}}
 # 2. Progress (step): {"progress": {"step": "checkout-repo", "label": "message"}}
 # 3. Tool results: {"tool": "grype", "content": {...actual grype JSON...}}
 # 4. Completion: {"done": true}
@@ -19,7 +19,7 @@
 #   MESSAGE       - Human-readable message  
 #   STATUS        - info|success|error (optional, default: info)
 #   TOOL_NAME     - Tool slug (e.g., "layer-1---sbom") (optional)
-#   LAYER_NUM     - Layer number 1-16 (optional, for tool_start)
+#   LAYER_NUM     - Layer number 1-26 (optional, for tool_start)
 #   TOTAL_LAYERS  - Total layer count (optional, default: 16)
 #   RESULT_FILE   - Path to tool JSON output (optional, for tool_complete with results)
 #
@@ -50,7 +50,7 @@ MESSAGE="${2:-No message provided}"
 STATUS="${3:-info}"
 TOOL_NAME="${4:-}"
 LAYER_NUM="${5:-}"
-TOTAL_LAYERS="${6:-16}"
+TOTAL_LAYERS="${6:-26}"
 RESULT_FILE="${7:-}"
 
 debug_log "Event: $EVENT_TYPE, Layer: ${LAYER_NUM:-N/A}, Tool: ${TOOL_NAME:-N/A}, Results: ${RESULT_FILE:-none}"
@@ -76,18 +76,18 @@ map_tool_name() {
     local layer_name="$1"
     case "$layer_name" in
         layer-1---sbom|layer-1-*|sbom) echo "syft" ;;
-        layer-2---trufflehog|layer-2-*|trufflehog) echo "trufflehog" ;;
-        layer-3---sonar*|layer-3-*|sonar*) echo "sonarqube" ;;
-        layer-4---clamav|layer-4-*|clamav) echo "clamav" ;;
-        layer-5---helm|layer-5-*|helm) echo "helm" ;;
-        layer-6---checkov|layer-6-*|checkov) echo "checkov" ;;
-        layer-7---trivy|layer-7-*|trivy) echo "trivy" ;;
-        layer-8---grype|layer-8-*|grype) echo "grype" ;;
-        layer-9---xeol|layer-9-*|xeol) echo "xeol" ;;
-        layer-10---anchore|layer-10-*|anchore) echo "anchore" ;;
-        layer-11---api-discovery|layer-11-*|api-discovery) echo "api-discovery" ;;
-        layer-115---pip-audit|pip-audit) echo "pip-audit" ;;
-        layer-116---*safety*|safety) echo "safety" ;;
+        layer-8---trufflehog|layer-8-*|trufflehog) echo "trufflehog" ;;
+        layer-10---sonar*|layer-10-*|sonar*) echo "sonarqube" ;;
+        layer-11---clamav|layer-11-*|clamav) echo "clamav" ;;
+        layer-14---helm|layer-14-*|helm) echo "helm" ;;
+        layer-13---checkov|layer-13-*|checkov) echo "checkov" ;;
+        layer-15---trivy|layer-15-*|trivy) echo "trivy" ;;
+        layer-2---grype|layer-2-*|grype) echo "grype" ;;
+        layer-6---xeol|layer-6-*|xeol) echo "xeol" ;;
+        layer-16---anchore|layer-16-*|anchore) echo "anchore" ;;
+        layer-18---api-discovery|layer-18-*|api-discovery) echo "api-discovery" ;;
+        layer-3---pip-audit|pip-audit) echo "pip-audit" ;;
+        layer-4---*safety*|safety) echo "safety" ;;
         *) 
             # Fallback: extract tool name from layer name
             echo "${layer_name}" | tr '[:upper:]' '[:lower:]' | sed 's/^layer-[0-9]*---//; s/^layer-[0-9]*-//' | sed 's/[^a-z0-9-]/-/g'
@@ -111,7 +111,7 @@ extract_layer_number() {
 
 # Build Barbatos-compatible JSON payload
 # Barbatos API contract (v1.0):
-# - Progress (layer): { progress: { layer: 1, name: "syft", total: 16 } }
+# - Progress (layer): { progress: { layer: 1, name: "syft", total: 26 } }
 # - Progress (step): { progress: { step: "checkout-repo", label: "message" } }
 # - Tool results: { tool: "grype", content: {...actual JSON...} }
 # - Completion: { done: true }

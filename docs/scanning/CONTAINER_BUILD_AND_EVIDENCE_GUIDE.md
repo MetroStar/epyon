@@ -73,7 +73,7 @@ A successful build now also records `"mode": "container_build"` in `build-summar
 ### CLI Usage
 
 ```bash
-# Build image and run full 21-layer security scan
+# Build image and run full 26-layer security scan
 ./epyon.sh --target /path/to/app --build-image --image-name myapp --image-tag v1.0.0
 
 # Monorepo: pin the Dockerfile to build when more than one exists

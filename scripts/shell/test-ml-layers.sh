@@ -6,7 +6,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-echo "=== Testing ML Security Layers 18 & 19 ==="
+echo "=== Testing ML Security Layers 22 & 23 ==="
 echo ""
 
 # Create a test target directory with some dummy files
@@ -35,9 +35,9 @@ echo "  SCAN_ID=$SCAN_ID"
 echo "  SCAN_DIR=$SCAN_DIR"
 echo ""
 
-# Test Layer 18 - Model Provenance
+# Test Layer 22 - Model Provenance
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Testing Layer 18: Model Provenance"
+echo "Testing Layer 22: Model Provenance"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
@@ -46,7 +46,7 @@ if [[ -x "$LAYER18_SCRIPT" ]]; then
     echo "Script found: $LAYER18_SCRIPT"
     echo "Running..."
     if "$LAYER18_SCRIPT"; then
-        echo "✓ Layer 18 completed"
+        echo "✓ Layer 22 completed"
         
         # Check outputs
         if [[ -d "$SCAN_DIR/model-provenance" ]]; then
@@ -56,16 +56,16 @@ if [[ -x "$LAYER18_SCRIPT" ]]; then
             echo "✗ Output directory NOT created"
         fi
     else
-        echo "✗ Layer 18 failed with exit code $?"
+        echo "✗ Layer 22 failed with exit code $?"
     fi
 else
     echo "✗ Script not found or not executable: $LAYER18_SCRIPT"
 fi
 echo ""
 
-# Test Layer 19 - Inference Security
+# Test Layer 23 - Inference Security
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Testing Layer 19: Inference Security"
+echo "Testing Layer 23: Inference Security"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
@@ -74,7 +74,7 @@ if [[ -x "$LAYER19_SCRIPT" ]]; then
     echo "Script found: $LAYER19_SCRIPT"
     echo "Running..."
     if "$LAYER19_SCRIPT"; then
-        echo "✓ Layer 19 completed"
+        echo "✓ Layer 23 completed"
         
         # Check outputs
         if [[ -d "$SCAN_DIR/inference-security" ]]; then
@@ -84,7 +84,7 @@ if [[ -x "$LAYER19_SCRIPT" ]]; then
             echo "✗ Output directory NOT created"
         fi
     else
-        echo "✗ Layer 19 failed with exit code $?"
+        echo "✗ Layer 23 failed with exit code $?"
     fi
 else
     echo "✗ Script not found or not executable: $LAYER19_SCRIPT"

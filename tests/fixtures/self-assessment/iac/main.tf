@@ -1,5 +1,5 @@
 # Intentionally misconfigured Terraform, used only to validate that
-# Checkov (Layer 6: IaC Security) actually flags real misconfigurations.
+# Checkov (Layer 13: IaC Security) actually flags real misconfigurations.
 # Do NOT apply this — it is a scan fixture, not real infrastructure.
 
 resource "aws_security_group" "self_assessment_open_ingress" {

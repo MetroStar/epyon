@@ -1267,7 +1267,7 @@ jobs:
     with:
       scan_mode: quick
       skip_garak: true
-      # Note: STIG (Layer 13) is opt-in by default. Set run_stig: true to enable.
+      # Note: STIG (Layer 26) is opt-in by default. Set run_stig: true to enable.
     secrets: inherit
 
   security-scan-main:
@@ -1980,23 +1980,23 @@ epyon install-workflow</pre>
   });
   var SELF_DIAG_LAYERS = [
     { n: "1", name: "SBOM Generation" },
-    { n: "2", name: "Secret Detection" },
-    { n: "4", name: "Malware Detection" },
-    { n: "5", name: "Helm Chart Build" },
-    { n: "6", name: "IaC Security" },
-    { n: "7", name: "Container Security" },
-    { n: "8", name: "Vulnerability Scanning" },
-    { n: "8.5", name: "Direct Dependency Scanning (pip-audit)" },
-    { n: "9", name: "EOL Detection" },
-    { n: "10", name: "Container Analysis" },
-    { n: "11", name: "API Discovery" },
-    { n: "13", name: "STIG Compliance" },
-    { n: "14", name: "Model File Analysis" },
-    { n: "15", name: "Model Card Compliance" },
-    { n: "16", name: "Network Discovery" },
-    { n: "18", name: "Model Provenance & Threat Intel" },
-    { n: "19", name: "Inference Environment Security" },
-    { n: "21", name: "Compromised Source Detection" }
+    { n: "2", name: "Vulnerability Scanning" },
+    { n: "3", name: "Direct Dependency Scanning (pip-audit)" },
+    { n: "6", name: "EOL Detection" },
+    { n: "7", name: "Compromised Source Detection" },
+    { n: "8", name: "Secret Detection" },
+    { n: "11", name: "Malware Detection" },
+    { n: "13", name: "IaC Security" },
+    { n: "14", name: "Helm Chart Build" },
+    { n: "15", name: "Container Security" },
+    { n: "16", name: "Container Analysis" },
+    { n: "17", name: "Network Discovery" },
+    { n: "18", name: "API Discovery" },
+    { n: "20", name: "Model File Analysis" },
+    { n: "21", name: "Model Card Compliance" },
+    { n: "22", name: "Model Provenance & Threat Intel" },
+    { n: "23", name: "Inference Environment Security" },
+    { n: "26", name: "STIG Compliance" }
   ];
   function renderSelfDiagLayerPicker() {
     const boxes = SELF_DIAG_LAYERS.map((l) => `
@@ -7552,7 +7552,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     const mp = scan.model_provenance;
     const is = scan.inference_security;
     const mr = scan.ml_runtime;
-    const ML_LAYER_NUMS = ["14", "15", "18", "19", "20"];
+    const ML_LAYER_NUMS = ["20", "21", "22", "23", "24"];
     const requested = scan.layers_requested;
     if (Array.isArray(requested) && !ML_LAYER_NUMS.some((n) => requested.includes(n))) {
       return "";
@@ -7588,7 +7588,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🥒</span>
-            <span>Layer 14 — Comprehensive Model File Analysis</span>
+            <span>Layer 20 — Comprehensive Model File Analysis</span>
             <span class="hf-tool-name">picklescan-enhanced</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel2)}</span>
@@ -7616,7 +7616,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🥒</span>
-            <span>Layer 14 — Pickle / Serialization Safety</span>
+            <span>Layer 20 — Pickle / Serialization Safety</span>
             <span class="hf-tool-name">picklescan</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel2)}</span>
@@ -7658,7 +7658,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">📋</span>
-            <span>Layer 15 — Model Card Compliance</span>
+            <span>Layer 21 — Model Card Compliance</span>
             ${fileLabel}
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel2)}</span>
@@ -7703,7 +7703,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🔐</span>
-            <span>Layer 18 — Model Provenance & Threat Intelligence</span>
+            <span>Layer 22 — Model Provenance & Threat Intelligence</span>
             <span class="hf-tool-name">model-provenance</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel2)}</span>
@@ -7747,7 +7747,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">🐳</span>
-            <span>Layer 19 — Inference Environment Security</span>
+            <span>Layer 23 — Inference Environment Security</span>
             <span class="hf-tool-name">inference-security</span>
           </div>
           <span class="hf-status-badge ${statusClass}">${icon} ${esc(statusLabel2)}</span>
@@ -7791,7 +7791,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <div class="ms-layer-header">
           <div class="ms-layer-title">
             <span class="hf-tool-icon">⚡</span>
-            <span>Layer 20 — ML Runtime Behavioral Analysis</span>
+            <span>Layer 24 — ML Runtime Behavioral Analysis</span>
             <span class="hf-tool-name">ml-runtime</span>
             <span class="tool-tag" style="background:var(--purple-bg);color:var(--purple);border:1px solid #7c3aed66;margin-left:6px">OPT-IN</span>
           </div>
@@ -7819,7 +7819,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     const emptyState2 = !anyLayersRan ? `
     <div style="padding:16px;text-align:center;color:var(--text-muted);font-size:13px">
       <div style="margin-bottom:8px">ℹ️ No ML/AI security layers detected in this scan</div>
-      <div style="font-size:12px;color:var(--text-dim)">ML security scanning (layers 14, 15, 18, 19, 20) only runs for repositories containing ML models or AI artifacts</div>
+      <div style="font-size:12px;color:var(--text-dim)">ML security scanning (layers 20, 21, 22, 23, 24) only runs for repositories containing ML models or AI artifacts</div>
     </div>` : "";
     return `
     <details class="ms-card" id="model-security-card">
@@ -7845,6 +7845,60 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         ${provenanceSection}
         ${inferenceSection}
         ${runtimeSection}
+      </div>
+    </details>`;
+  }
+
+  // src/components/scan/pqc-readiness.js
+  var LEVEL_LABELS = {
+    quantum_vulnerable: ["status-open", "🚨", "Quantum-vulnerable"],
+    transitioning: ["status-warn", "⚠", "Transitioning to PQC"],
+    pqc_adopted: ["status-clean", "✓", "PQC adopted"],
+    no_crypto_detected: ["status-clean", "✓", "No crypto detected"]
+  };
+  function buildPqcReadinessCard(scan) {
+    const pqc = scan.pqc_readiness;
+    if (!pqc) return "";
+    const level = pqc.readiness?.level || "no_crypto_detected";
+    const [statusClass, statusIcon, statusLabel2] = LEVEL_LABELS[level] || LEVEL_LABELS.no_crypto_detected;
+    const findings = pqc.findings || [];
+    const rows = findings.map((f) => {
+      const fid = _registerFinding({
+        severity: f.severity || "low",
+        id: f.id || "",
+        tool: "pqc-readiness",
+        title: `${f.algorithm}: ${(f.category || "").replace(/_/g, " ")}`,
+        description: `${f.description || ""} ${(f.remediation || [])[0] || ""}`.trim(),
+        file: f.file || "",
+        target: f.target || ""
+      });
+      return `
+      <div class="hf-finding-row hf-finding-row--clickable" ${act("openFindingDetail", fid)} title="Click to view details">
+        <span class="hf-finding-sev hf-sev-${esc(f.severity || "low")}">${esc(f.severity || "low")}</span>
+        <code class="hf-finding-file">${esc(f.file || "—")}${f.line ? `:${esc(f.line)}` : ""}</code>
+        <span class="hf-finding-msg">${esc(f.algorithm)} — ${esc((f.category || "").replace(/_/g, " "))}${f.occurrences > 1 ? ` (${esc(f.occurrences)}×)` : ""}</span>
+        <span class="hf-finding-chevron">›</span>
+      </div>`;
+    }).join("");
+    const libs = pqc.pqc_adoption?.libraries || [];
+    const signals = pqc.readiness?.pqc_signals || 0;
+    const adoption = libs.length || signals ? `<div style="padding:8px 0;font-size:13px">PQC adoption signals: ${esc(signals)}${libs.length ? ` · libraries: ${libs.map((l) => `<code>${esc(l)}</code>`).join(", ")}` : ""}</div>` : "";
+    return `
+    <details class="ms-card" id="pqc-readiness-card">
+      <summary class="ms-summary">
+        <span class="ms-summary-left">
+          <span class="findings-chevron" aria-hidden="true"></span>
+          <span class="ms-summary-title">PQC Readiness</span>
+          <span class="tool-tag" style="font-size:12px">Layer 22 — Post-Quantum Cryptography</span>
+        </span>
+        <span class="ms-summary-right">
+          <span class="hf-status-badge ${statusClass}">${statusIcon} ${statusLabel2}</span>
+          <span class="findings-summary-hint" style="margin-left:8px">Click to expand</span>
+        </span>
+      </summary>
+      ${adoption}
+      <div class="hf-findings" style="margin-top:10px">
+        ${rows || '<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:13px">✓ No quantum-vulnerable algorithms detected</div>'}
       </div>
     </details>`;
   }
@@ -8194,7 +8248,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <span class="ms-summary-left">
           <span class="findings-chevron" aria-hidden="true"></span>
           <span class="ms-summary-title">Misconfigurations</span>
-          <span class="tool-tag" style="font-size:12px">Layers 2, 6 & 21 — Secrets, IaC & Supply Chain</span>
+          <span class="tool-tag" style="font-size:12px">Layers 7, 8 & 13 — Secrets, IaC & Supply Chain</span>
         </span>
         <span class="ms-summary-right">
           <span class="hf-status-badge ${statusClass}">${statusIcon} ${statusLabel2}</span>
@@ -9323,7 +9377,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       <p>The Score Card rates the <strong>application</strong>, not a single scan. Findings are those of the latest scan; earlier findings that are gone are treated as closed out, and history only feeds the trend. STIG results come from the last STIG run, since STIGs run on demand. Scan type does not change the score or weights.</p>
       <h3>Six dimensions, each 0–100</h3>
       <table>
-        ${row("Security (30%)", 'Starts at 100. Critical −15, high −5, medium −1, low −0.2 per vulnerability (CVEs only). IaC misconfigurations (Checkov) are scored separately and more lightly: critical −5, high −2, medium −0.5, low −0.1, max −25. Semgrep SAST findings are code weaknesses, not CVEs, so they also get their own line (critical −3, high −1.5, medium −0.5, low −0.1, max −15) and still feed Code Quality. Findings under tests/fixtures-style directories (tests*, test, __tests__, fixtures, spec) are never scored — they are listed as "suppressed (test path)" at 0 weight unless the repo sets include_tests: true in .epyon-ignore.yml. Findings suppressed by approved .epyon-ignore.yml rules are listed as evidence ("suppressed") but carry 0 weight. Known-exploited (CISA KEV) −10 each, max −30. ML layers 14/18/19/20 −25 max each. <em>Caps:</em> leaked secrets → 30, malware → 20, dangerous model files or critical provenance → 40, LLM probe pass rate under 80% → 50.')}
+        ${row("Security (30%)", 'Starts at 100. Critical −15, high −5, medium −1, low −0.2 per vulnerability (CVEs only). IaC misconfigurations (Checkov) are scored separately and more lightly: critical −5, high −2, medium −0.5, low −0.1, max −25. Semgrep SAST findings are code weaknesses, not CVEs, so they also get their own line (critical −3, high −1.5, medium −0.5, low −0.1, max −15) and still feed Code Quality. Findings under tests/fixtures-style directories (tests*, test, __tests__, fixtures, spec) are never scored — they are listed as "suppressed (test path)" at 0 weight unless the repo sets include_tests: true in .epyon-ignore.yml. Findings suppressed by approved .epyon-ignore.yml rules are listed as evidence ("suppressed") but carry 0 weight. Known-exploited (CISA KEV) −10 each, max −30. ML layers 20/22/23/24 −25 max each. <em>Caps:</em> leaked secrets → 30, malware → 20, dangerous model files or critical provenance → 40, LLM probe pass rate under 80% → 50.')}
         ${row("Supply Chain (20%)", "Needs an SBOM (without one in any scan the dimension scores 0). Deducts for end-of-support (−20) and EOL (−5) components, vulnerability density, high/critical findings that already have a fix (−2 each, max −20) and typosquatted models.")}
         ${row("Code Quality (15%)", "Weighted average of tools that have run: SonarQube gate 40, Checkov IaC pass rate 30, Semgrep SAST 30. Tools that never ran are listed as missing and their weight is redistributed.")}
         ${row("Compliance (15%)", "Weighted average of STIG (70, pass rate = Not a Finding ÷ applicable controls; Not Applicable controls are excluded from the denominator, Open and Not Reviewed count against; always counted: no STIG assessment scores 0; includes a CAT I penalty and a penalty for “Not a Finding” controls with no written evidence), plus model card (20) and documented APIs (10) when present. No STIG assessment in any scan scores the STIG part 0.")}
@@ -9679,6 +9733,8 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
 
       ${buildModelSecurityCard(scan)}
 
+      ${buildPqcReadinessCard(scan)}
+
       ${buildMisconfigurationsCard(scan)}
 
       ${buildBuildEvidenceCard(scan)}
@@ -9956,6 +10012,8 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     ${stigCard}
 
     ${buildModelSecurityCard(scan)}
+
+    ${buildPqcReadinessCard(scan)}
 
     ${buildMisconfigurationsCard(scan)}
 
@@ -10358,7 +10416,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       label: "STIG — STIG compliance assessment only (on demand)",
       icon: "📋",
       title: "STIG",
-      desc: "Only the AI-powered STIG compliance assessment (Layer 13) against the configured STIG checklists — no other security layers run. Requires OPENAI_API_KEY."
+      desc: "Only the AI-powered STIG compliance assessment (Layer 26) against the configured STIG checklists — no other security layers run. Requires OPENAI_API_KEY."
     }
   ];
   var CONTAINER_IMAGE_TYPE = {
@@ -10370,7 +10428,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
   };
   var LOCAL_MODEL_TYPE = {
     id: "local_model",
-    label: "Local Model — Scan model weights in a local directory (layers 14–15)",
+    label: "Local Model — Scan model weights in a local directory (layers 20–21)",
     icon: "🧠",
     title: "Local Model",
     desc: "Scan model weights in a local directory"
@@ -10513,24 +10571,25 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
   }
   var SCAN_LAYER_OPTIONS = [
     { n: "1", name: "SBOM Generation" },
-    { n: "2", name: "Secret Detection" },
-    { n: "4", name: "Malware Detection" },
-    { n: "5", name: "Helm Chart Build" },
-    { n: "6", name: "IaC Security" },
-    { n: "7", name: "Container Security" },
-    { n: "8", name: "Vulnerability Scanning" },
-    { n: "8.5", name: "Direct Dependency Scanning (pip-audit)" },
-    { n: "9", name: "EOL Detection" },
-    { n: "10", name: "Container Analysis" },
-    { n: "11", name: "API Discovery" },
-    { n: "14", name: "Model File Analysis" },
-    { n: "15", name: "Model Card Compliance" },
-    { n: "16", name: "Network Discovery" },
-    { n: "18", name: "Model Provenance & Threat Intel" },
-    { n: "19", name: "Inference Environment Security" },
-    { n: "21", name: "Compromised Source Detection" }
+    { n: "2", name: "Vulnerability Scanning" },
+    { n: "3", name: "Direct Dependency Scanning (pip-audit)" },
+    { n: "6", name: "EOL Detection" },
+    { n: "7", name: "Compromised Source Detection" },
+    { n: "8", name: "Secret Detection" },
+    { n: "11", name: "Malware Detection" },
+    { n: "13", name: "IaC Security" },
+    { n: "14", name: "Helm Chart Build" },
+    { n: "15", name: "Container Security" },
+    { n: "16", name: "Container Analysis" },
+    { n: "17", name: "Network Discovery" },
+    { n: "18", name: "API Discovery" },
+    { n: "19", name: "PQC Readiness" },
+    { n: "20", name: "Model File Analysis" },
+    { n: "21", name: "Model Card Compliance" },
+    { n: "22", name: "Model Provenance & Threat Intel" },
+    { n: "23", name: "Inference Environment Security" }
   ];
-  var QUICK_LAYER_NUMS = ["1", "2", "7", "8", "8.5"];
+  var QUICK_LAYER_NUMS = ["1", "2", "3", "8", "15"];
   function _layerPill({ cls, id, value, checked, label, title, onChange, onChangeArgs }) {
     return `
     <label class="scan-layer-pill${checked ? " active" : ""}"${title ? ` title="${esc(title)}"` : ""}>
@@ -10626,7 +10685,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     }
     if (targetLabel) targetLabel.textContent = isImageOnly ? "Container Image Source" : isLocalModel ? "Model Directory" : "Target";
     if (targetHint) {
-      targetHint.textContent = isImageOnly ? 'A registry reference to pull (e.g. ghcr.io/org/app:tag) or an https:// URL to an image tarball. A local image name/tag or tarball path only works if it already exists on THIS SERVER’s filesystem/Docker daemon — for an image on your own machine, use "Upload image tarball" below instead.' : isLocalModel ? "Absolute local directory path containing model weight files (.pkl, .pt, .safetensors, etc.) and card metadata — scans layers 14–15 only." : "Absolute local directory path, relative path, or Git repository URL (HTTPS/SSH)";
+      targetHint.textContent = isImageOnly ? 'A registry reference to pull (e.g. ghcr.io/org/app:tag) or an https:// URL to an image tarball. A local image name/tag or tarball path only works if it already exists on THIS SERVER’s filesystem/Docker daemon — for an image on your own machine, use "Upload image tarball" below instead.' : isLocalModel ? "Absolute local directory path containing model weight files (.pkl, .pt, .safetensors, etc.) and card metadata — scans layers 20–21 only." : "Absolute local directory path, relative path, or Git repository URL (HTTPS/SSH)";
     }
     const uploadBtn = document.getElementById("target-mode-upload-btn");
     const modeHint = document.getElementById("target-mode-hint");
@@ -11359,7 +11418,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     }
     try {
       const job = await api.getJob(jobId);
-      statusDiv.textContent = job.status === "running" ? "⏳ Running full 21-layer scan against the self-assessment fixture…" : `Status: ${ucFirst(job.status)}`;
+      statusDiv.textContent = job.status === "running" ? "⏳ Running full 26-layer scan against the self-assessment fixture…" : `Status: ${ucFirst(job.status)}`;
       const lines = job.output || [];
       if (lines.length > _saLastLogLen) {
         const frag = lines.slice(_saLastLogLen).map((l) => `<div class="log-line">${esc(l)}</div>`).join("");

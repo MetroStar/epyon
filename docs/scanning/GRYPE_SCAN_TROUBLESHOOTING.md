@@ -69,7 +69,7 @@ Parallel execution logs are in a hidden directory:
 
 ```bash
 # View Grype logs
-cat scans/YOUR_SCAN/.parallel-logs/layer-08-grype.log
+cat scans/YOUR_SCAN/.parallel-logs/layer-2-grype.log
 
 # List all parallel logs
 ls -la scans/YOUR_SCAN/.parallel-logs/
@@ -121,7 +121,7 @@ export SCAN_ID="test_$(date +%Y-%m-%d_%H-%M-%S)"
 After applying fixes, Grype failures will be visible in:
 
 1. **CI logs**: Search for `[grype-error]` prefix
-2. **Parallel logs**: `scans/{scan_id}/.parallel-logs/layer-08-grype.log`
+2. **Parallel logs**: `scans/{scan_id}/.parallel-logs/layer-2-grype.log`
 3. **Scan logs**: `scans/{scan_id}/grype/scan.log` (if directory was created)
 
 ### Expected Behavior
@@ -142,7 +142,7 @@ After applying fixes, Grype failures will be visible in:
 
 1. **Monitor**: Check `.parallel-logs` in upcoming scans
 2. **Report**: If errors persist, file issue with:
-   - Full contents of `layer-08-grype.log`
+   - Full contents of `layer-2-grype.log`
    - `scan-metadata.json` (scan mode, version)
    - Container runtime info (`docker version` or `podman version`)
 3. **Workaround**: Install local Grype to bypass container dependency:

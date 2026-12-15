@@ -110,7 +110,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "ML checklist: Layer 14 controls (ML-001 to ML-004)" {
+@test "ML checklist: Layer 20 controls (ML-001 to ML-004)" {
     run python3 -c "
 import json
 checklist = json.load(open('$ML_CHECKLIST'))
@@ -124,7 +124,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "ML checklist: Layer 18 controls (ML-005 to ML-009)" {
+@test "ML checklist: Layer 22 controls (ML-005 to ML-009)" {
     run python3 -c "
 import json
 checklist = json.load(open('$ML_CHECKLIST'))
@@ -138,7 +138,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "ML checklist: Layer 19 controls (ML-010 to ML-012)" {
+@test "ML checklist: Layer 23 controls (ML-010 to ML-012)" {
     run python3 -c "
 import json
 checklist = json.load(open('$ML_CHECKLIST'))
@@ -152,7 +152,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "ML checklist: Layer 20 controls (ML-013 to ML-015)" {
+@test "ML checklist: Layer 24 controls (ML-013 to ML-015)" {
     run python3 -c "
 import json
 checklist = json.load(open('$ML_CHECKLIST'))
@@ -176,7 +176,7 @@ print('OK')
     [ -f "tests/fixtures/ml-stig/layer20-present/ml-runtime-analysis-results.json" ]
 }
 
-@test "Layer 14 fixture: has dangerous import findings" {
+@test "Layer 20 fixture: has dangerous import findings" {
     run python3 -c "
 import json
 data = json.load(open('tests/fixtures/ml-stig/layer14/picklescan-results.json'))
@@ -188,7 +188,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "Layer 18 fixture: has provenance findings" {
+@test "Layer 22 fixture: has provenance findings" {
     run python3 -c "
 import json
 data = json.load(open('tests/fixtures/ml-stig/layer18/model-provenance-results.json'))
@@ -202,7 +202,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "Layer 19 fixture: has infrastructure findings" {
+@test "Layer 23 fixture: has infrastructure findings" {
     run python3 -c "
 import json
 data = json.load(open('tests/fixtures/ml-stig/layer19/inference-security-results.json'))
@@ -215,7 +215,7 @@ print('OK')
     [[ "$output" = "OK" ]]
 }
 
-@test "Layer 20 fixture: has runtime findings" {
+@test "Layer 24 fixture: has runtime findings" {
     run python3 -c "
 import json
 data = json.load(open('tests/fixtures/ml-stig/layer20-present/ml-runtime-analysis-results.json'))

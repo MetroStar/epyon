@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-# Unit tests for run-stig-scan.sh (Layer 13 — STIG Compliance Assessment)
+# Unit tests for run-stig-scan.sh (Layer 26 — STIG Compliance Assessment)
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
 SCRIPT_PATH="${SCRIPT_DIR}/run-stig-scan.sh"
@@ -66,7 +66,7 @@ SCRIPT_PATH="${SCRIPT_DIR}/run-stig-scan.sh"
     grep -q "SCAN_DIR" "$SCRIPT_PATH"
 }
 
-@test "run-stig-scan.sh supports SKIP_STIG flag to bypass Layer 13" {
+@test "run-stig-scan.sh supports SKIP_STIG flag to bypass Layer 26" {
     grep -q "SKIP_STIG" "$SCRIPT_PATH"
 }
 
@@ -142,8 +142,8 @@ SCRIPT_PATH="${SCRIPT_DIR}/run-stig-scan.sh"
     grep -q "findings-" "$SCRIPT_PATH"
 }
 
-@test "run-stig-scan.sh identifies Layer 13 in comments or output" {
-    grep -q "Layer 13\|layer 13\|layer-13" "$SCRIPT_PATH"
+@test "run-stig-scan.sh identifies Layer 26 in comments or output" {
+    grep -q "Layer 26\|layer 26\|layer-13" "$SCRIPT_PATH"
 }
 
 @test "run-stig-scan.sh validates ASSESSMENT_SCRIPT exists before running" {

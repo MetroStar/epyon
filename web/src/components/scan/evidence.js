@@ -6,7 +6,7 @@ import { esc, act } from '../../lib/format.js';
 /* global _registerFinding */
 
 export function buildMisconfigurationsCard(scan) {
-  // Layers 2, 6 & 21: TruffleHog secret detection + Checkov IaC security + compromised-source supply chain detection - always show even if no findings
+  // Layers 7, 8 & 13: TruffleHog secret detection + Checkov IaC security + compromised-source supply chain detection - always show even if no findings
   const misconfigs = scan.misconfigurations;
   const summary = misconfigs?.summary || { total_critical: 0, total_high: 0, total_medium: 0, total_low: 0, tools_analyzed: [] };
   const totalIssues = summary.total_critical + summary.total_high + summary.total_medium + summary.total_low;
@@ -71,7 +71,7 @@ export function buildMisconfigurationsCard(scan) {
         <span class="ms-summary-left">
           <span class="findings-chevron" aria-hidden="true"></span>
           <span class="ms-summary-title">Misconfigurations</span>
-          <span class="tool-tag" style="font-size:12px">Layers 2, 6 & 21 — Secrets, IaC & Supply Chain</span>
+          <span class="tool-tag" style="font-size:12px">Layers 7, 8 & 13 — Secrets, IaC & Supply Chain</span>
         </span>
         <span class="ms-summary-right">
           <span class="hf-status-badge ${statusClass}">${statusIcon} ${statusLabel}</span>

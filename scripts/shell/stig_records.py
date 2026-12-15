@@ -1,4 +1,4 @@
-"""ETK stig-review record rendering for Epyon Layer 13 (MID-4532).
+"""ETK stig-review record rendering for Epyon Layer 26 (MID-4532).
 
 Renders one ``v-xxxxx.md`` entry per assessed control plus a ``README.md``
 index, from pinned copies of the ETK record template under
@@ -154,7 +154,7 @@ def automation_text(assessment: dict[str, Any], control: dict[str, Any]) -> str:
         f"Check: automate the STIG check for this control ({fix}); "
         "Data source: repository configuration and code at the scanned commit; "
         "Pass/fail rule: fail when the setting the control requires is absent or weaker than required; "
-        "Runs: Epyon Layer 13 on every full or stig scan"
+        "Runs: Epyon Layer 26 on every full or stig scan"
     )
 
 
@@ -325,7 +325,7 @@ def write_records(
     locked = locked or {}
     reviewer = f"Epyon AI assessment ({model})" if has_api_key else "Epyon (no AI key configured)"
     method = (
-        "Static review of repository files by Epyon Layer 13; no commands were run and no "
+        "Static review of repository files by Epyon Layer 26; no commands were run and no "
         "runtime state was inspected. Evidence cites the file and setting that was read."
         if has_api_key
         else "No assessment was made: no AI key was configured for this scan."

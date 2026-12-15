@@ -1,4 +1,4 @@
-# Epyon Ignore Rules Guide
+# Quartz-Evaluator Ignore Rules Guide
 
 Suppress security findings with documented justifications using `.epyon-ignore.yml`.
 
@@ -102,7 +102,7 @@ Disable an entire scanning tool:
 > - type: anchore   # WRONG — "anchore" is not a valid `type`
 >   value: "*"
 > ```
-> is not a recognized rule type and would otherwise silently match nothing (every Anchore finding keeps appearing despite the "suppress everything" intent). Epyon now detects this specific mistake for known tool names and treats it as `type: tool, value: anchore` with a `[WARNING]` in the scan log — but the rule should still be corrected to the form below to avoid relying on that fallback:
+> is not a recognized rule type and would otherwise silently match nothing (every Anchore finding keeps appearing despite the "suppress everything" intent). Quartz-Evaluator now detects this specific mistake for known tool names and treats it as `type: tool, value: anchore` with a `[WARNING]` in the scan log — but the rule should still be corrected to the form below to avoid relying on that fallback:
 > ```yaml
 > - type: tool
 >   value: anchore

@@ -1,8 +1,8 @@
-# Epyon System Architecture
+# Quartz-Evaluator System Architecture
 
 ## Overview
 
-Epyon is a multi-layer DevSecOps security scanner designed for human-centered cybersecurity workflows. It orchestrates multiple security tools in a single run, produces comprehensive reports, and integrates with external systems like Jira and GitHub.
+Quartz-Evaluator is a multi-layer DevSecOps security scanner designed for human-centered cybersecurity workflows. It orchestrates multiple security tools in a single run, produces comprehensive reports, and integrates with external systems like Jira and GitHub.
 
 ## High-Level Architecture
 
@@ -433,7 +433,7 @@ scans/{app}_{YYYY-MM-DD_HH-MM-SS}/
 ### Sandboxing
 - Shell scripts run in container sandbox by default
 - Filesystem: read-only outside workspace and $TMPDIR
-- Network: egress policy should be enforced by the runner/container runtime (no `requestAllowNetwork` flag is implemented in Epyon)
+- Network: egress policy should be enforced by the runner/container runtime (no `requestAllowNetwork` flag is implemented in Quartz-Evaluator)
 - Scan targets are untrusted — never execute code from target repos
 
 ### OWASP Top 10 Mitigations
@@ -565,4 +565,4 @@ Cron/Scheduler → epyon.sh → Target Repos (cloned)
 
 **Document Version:** 1.0  
 **Last Updated:** 2026-07-22  
-**Maintainer:** Epyon Core Team
+**Maintainer:** Quartz-Evaluator Core Team

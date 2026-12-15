@@ -2,13 +2,13 @@
 
 ## Overview
 
-Epyon automatically generates a **cryptographic manifest** for each scan to ensure integrity, authenticity, and non-repudiation of security assessment results. This Tier 1 integrity system provides tamper detection without requiring complex GPG key management.
+Quartz-Evaluator automatically generates a **cryptographic manifest** for each scan to ensure integrity, authenticity, and non-repudiation of security assessment results. This Tier 1 integrity system provides tamper detection without requiring complex GPG key management.
 
 ## What is a Scan Manifest?
 
 A scan manifest is a JSON file (`scan-manifest.json`) that contains:
 
-- **Scan Metadata**: Scan ID, timestamp, username, hostname, Epyon version
+- **Scan Metadata**: Scan ID, timestamp, username, hostname, Quartz-Evaluator version
 - **Target Information**: Repository URL, commit SHA, branch, subdirectory (if applicable)
 - **Tool Versions**: Versions of all security tools used (Trivy, Grype, Syft, TruffleHog, Checkov)
 - **File Hashes**: SHA-256 cryptographic hashes of all report files
@@ -105,7 +105,7 @@ The manifest is included in the downloaded scan artifacts along with all reports
 | `scan_id` | Unique scan identifier | `"myapp_user_2026-02-06_09-48-27"` |
 | `username` | User who ran the scan | `"user"` |
 | `hostname` | System where scan was executed | `"scan-host.local"` |
-| `epyon_version` | Git commit SHA of Epyon | `"16a19f6"` |
+| `epyon_version` | Git commit SHA of Quartz-Evaluator | `"16a19f6"` |
 | `repository` | Git repository URL (if applicable) | `"https://github.com/example/repo.git"` |
 | `commit_sha` | Exact git commit scanned | `"abc123def456"` |
 | `branch` | Git branch scanned | `"main"` |
@@ -539,7 +539,7 @@ Potential future additions:
 
 ## Summary
 
-Epyon's scan manifest system provides:
+Quartz-Evaluator's scan manifest system provides:
 
 ✅ **Automatic** - Generated for every scan  
 ✅ **Tamper Detection** - SHA-256 cryptographic hashing  

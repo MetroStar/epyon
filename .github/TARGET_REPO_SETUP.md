@@ -1,6 +1,6 @@
 # Target Repository Workflow Setup for Barbatos Webhooks
 
-This guide explains how to configure your target repository's GitHub Actions workflow to receive webhook notifications from Epyon and forward them to Barbatos.
+This guide explains how to configure your target repository's GitHub Actions workflow to receive webhook notifications from Quartz-Evaluator and forward them to Barbatos.
 
 ## Quick Start
 
@@ -37,7 +37,7 @@ on:
 
 ## Forward Inputs to Reusable Workflow
 
-Pass the webhook inputs through to the Epyon reusable workflow:
+Pass the webhook inputs through to the Quartz-Evaluator reusable workflow:
 
 ```yaml
 jobs:

@@ -289,7 +289,7 @@ export async function renderPerformanceDashboard() {
     const saBody = renderSelfAssessmentBody(sa);
 
     page.innerHTML = `
-      ${pageHeader(`Performance Dashboard`, { subtitle: `How Epyon itself is performing — cache efficiency, scanner accuracy, and validation that recent scans actually ran against real content.` })}
+      ${pageHeader(`Performance Dashboard`, { subtitle: `How Quartz-Evaluator itself is performing — cache efficiency, scanner accuracy, and validation that recent scans actually ran against real content.` })}
 
       <div class="section">
         <div class="section-title">Scan Integrity Check</div>

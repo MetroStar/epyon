@@ -147,7 +147,7 @@ export function showAddAppModal() {
         Add Application
       </h2>
       <p style="color:var(--text-muted);font-size:13px;margin:0 0 16px">
-        Register a GitHub repository with Epyon. A name will be auto-suggested from the URL.
+        Register a GitHub repository with Quartz-Evaluator. A name will be auto-suggested from the URL.
       </p>
 
       <div class="form-group">
@@ -199,14 +199,14 @@ export function showAddAppModal() {
         GitHub Workflow Setup
       </h2>
       <p style="color:var(--text-muted);font-size:13px;margin:0 0 14px">
-        To enable automated nightly scans, add the Epyon workflow file to your repository.
-        Follow the steps below, then Epyon will pick up scan results automatically.
+        To enable automated nightly scans, add the Quartz-Evaluator workflow file to your repository.
+        Follow the steps below, then Quartz-Evaluator will pick up scan results automatically.
       </p>
 
       <ol style="padding-left:18px;margin:0 0 14px;font-size:13px;color:var(--text-muted);line-height:1.9">
         <li>In your repository, create the directory <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">.github/workflows/</code> if it doesn't exist.</li>
         <li>Add a new file named <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">scan-private-repo.yml</code> with the contents below.</li>
-        <li>Review the workflow references and update the GitHub org or user only if the sample points to a different Epyon host than yours.</li>
+        <li>Review the workflow references and update the GitHub org or user only if the sample points to a different Quartz-Evaluator host than yours.</li>
         <li>Commit and push — the workflow will run nightly at 2 AM UTC and on manual dispatch.</li>
       </ol>
 
@@ -219,7 +219,7 @@ export function showAddAppModal() {
       <p style="font-size:12px;color:var(--text-dim);margin:10px 0 0">
         The full workflow with all optional parameters is available in
         <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">docs/integrations/scan-private-repo.yml</code>
-        in the Epyon repo.
+        in the Quartz-Evaluator repo.
       </p>
 
       <div class="modal-actions" style="margin-top:20px">

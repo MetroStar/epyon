@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-Epyon is a comprehensive security scanning orchestration platform that integrates 10+ security tools to provide multi-layered vulnerability detection, compliance checking, and security posture assessment. This document provides a complete security review of the Epyon platform, including test coverage, threat analysis, and security controls.
+Quartz-Evaluator is a comprehensive security scanning orchestration platform that integrates 10+ security tools to provide multi-layered vulnerability detection, compliance checking, and security posture assessment. This document provides a complete security review of the Quartz-Evaluator platform, including test coverage, threat analysis, and security controls.
 
 **Security Posture:** ✅ **SECURE**
 - 1,049 BATS tests and 264 Python tests (304 BATS tests at the February 2026 review)
@@ -443,7 +443,7 @@ failed=$(jq '[.[] | select(.results?) | .results.failed_checks | length] | add /
 | Xeol | Weekly (online), 30 days (offline) | ✅ Yes | ✅ Scanner tests |
 | ClamAV | 3x daily (online), 3 days (offline) | ✅ Yes | ✅ Scanner tests |
 
-**Offline mode:** an air-gapped bundle workflow is not implemented; Epyon currently needs network access to refresh vulnerability databases and pull scanner images.
+**Offline mode:** an air-gapped bundle workflow is not implemented; Quartz-Evaluator currently needs network access to refresh vulnerability databases and pull scanner images.
 
 ---
 
@@ -646,7 +646,7 @@ failed=$(jq '[.[] | select(.results?) | .results.failed_checks | length] | add /
 
 **Overall Rating:** ✅ **PRODUCTION READY**
 
-Epyon demonstrates a mature security posture with:
+Quartz-Evaluator demonstrates a mature security posture with:
 - **Comprehensive Testing:** 304 tests with 100% pass rate
 - **Defense-in-Depth:** Multi-layered security architecture
 - **Vulnerability Management:** Proactive CVE tracking and patching

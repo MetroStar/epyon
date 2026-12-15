@@ -1,4 +1,4 @@
-# Epyon Documentation
+# Quartz-Evaluator Documentation
 
 Guides grouped by topic. Start with `architecture/` and the scan matrix, then jump to the area you need.
 
@@ -13,7 +13,7 @@ Guides grouped by topic. Start with `architecture/` and the scan matrix, then ju
 | [`integrations/`](integrations/) | Webhooks and the private-repo workflow template |
 | [`releases/`](releases/) | Release process |
 | [`plans/`](plans/) | Roadmap and plans that are not implemented |
-| [`SECURITY.md`](SECURITY.md) | How to report a vulnerability in Epyon (kept at the top level so GitHub finds it) |
+| [`SECURITY.md`](SECURITY.md) | How to report a vulnerability in Quartz-Evaluator (kept at the top level so GitHub finds it) |
 
 ## architecture/
 
@@ -64,7 +64,7 @@ Guides grouped by topic. Start with `architecture/` and the scan matrix, then ju
 |---|---|
 | [WEB_UI_POST_SCAN_PARITY.md](plans/WEB_UI_POST_SCAN_PARITY.md) | Plan for web UI post-scan step parity |
 | [AI Integration Strategy for Epyon.md](plans/AI%20Integration%20Strategy%20for%20Epyon.md) | AI/ML integration roadmap (April 2026 memo) |
-| [Epyon Road Map.pptx](plans/Epyon%20Road%20Map.pptx) | Roadmap deck |
+| [Quartz-Evaluator Road Map.pptx](plans/Epyon%20Road%20Map.pptx) | Roadmap deck |
 
 ## Maintenance
 

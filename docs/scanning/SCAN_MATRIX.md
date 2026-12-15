@@ -1,4 +1,4 @@
-# Epyon Scan Matrix
+# Quartz-Evaluator Scan Matrix
 
 > 💡 **For Layer 0 container build and release evidence details**, see **[docs/scanning/CONTAINER_BUILD_AND_EVIDENCE_GUIDE.md](CONTAINER_BUILD_AND_EVIDENCE_GUIDE.md)**.
 

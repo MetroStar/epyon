@@ -78,7 +78,7 @@ export function resolve() {
   const path = q === -1 ? hash : hash.slice(0, q);
   const params = new URLSearchParams(q === -1 ? '' : hash.slice(q + 1));
   const hit = matchRoute(path);
-  setHeaderTitle(hit ? hit.route.title : 'Epyon');
+  setHeaderTitle(hit ? hit.route.title : 'Quartz-Evaluator');
   if (hit) hit.route.render(hit.arg, params);
   else renderOverview();
 }

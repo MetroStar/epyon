@@ -2,7 +2,7 @@
 
 ## Overview
 
-Epyon now enriches CVE findings from **seven international vulnerability feeds**, providing comprehensive global coverage beyond the standard NVD database:
+Quartz-Evaluator now enriches CVE findings from **seven international vulnerability feeds**, providing comprehensive global coverage beyond the standard NVD database:
 
 | Feed | Focus | API/Format | Coverage |
 |------|-------|------------|----------|

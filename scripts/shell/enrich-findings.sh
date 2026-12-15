@@ -9,6 +9,7 @@
 #
 # Environment variables:
 #   SCAN_DIR        – path to scan directory (overridden by --scan-dir)
+#   NVD_ENRICH_SEVERITIES – severities to look up in NVD (default: critical,high)
 #   NVD_API_KEY     – optional NVD API key (boosts rate limit to 50 req/30s)
 #   QUIET           – suppress non-error output when set to "true"
 #
@@ -161,8 +162,17 @@ severity_keys = ["critical_findings", "high_findings", "medium_findings", "low_f
 # Collect unique CVE IDs (skip non-CVE identifiers like GHSA, CKV_*, detector names)
 CVE_RE = re.compile(r'^CVE-\d{4}-\d+$', re.IGNORECASE)
 
+# NVD lookups are slow (rate-limited), so only critical/high CVEs are fetched by
+# default. KEV flagging is a local lookup and still covers every severity.
+NVD_SEVERITY_KEYS = [
+    f"{s.strip().lower()}_findings"
+    for s in os.getenv("NVD_ENRICH_SEVERITIES", "critical,high").split(",") if s.strip()
+]
+
 cve_set = set()
 for sk in severity_keys:
+    if sk not in NVD_SEVERITY_KEYS:
+        continue
     for finding in data.get(sk, []):
         vid = finding.get("vulnerability_id") or finding.get("id") or ""
         if CVE_RE.match(vid):

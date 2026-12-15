@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.91.1] - 2026-12-14
+
+### Changed
+- NVD enrichment now only looks up critical and high CVEs (it was the slowest step of a scan). CISA KEV flagging still covers every severity. Override with `NVD_ENRICH_SEVERITIES` (e.g. `critical,high,medium`).
+
 ## [3.91.0] - 2026-12-14
 
 ### Changed

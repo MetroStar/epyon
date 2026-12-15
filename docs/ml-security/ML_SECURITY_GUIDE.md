@@ -1,6 +1,6 @@
 # ML/AI Security Guide
 
-**Comprehensive Guide to Machine Learning and Artificial Intelligence Security in Epyon**
+**Comprehensive Guide to Machine Learning and Artificial Intelligence Security in Quartz-Evaluator**
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## Overview
 
-Epyon provides **five integrated ML/AI security capabilities** designed to detect and mitigate supply chain attacks, malicious model exploits, and infrastructure misconfigurations in machine learning applications. These capabilities were developed in response to real-world attacks like the 2026 Hugging Face sandbox escape incident, where attackers used malicious pickle files and PyTorch JIT exploits to break out of execution sandboxes.
+Quartz-Evaluator provides **five integrated ML/AI security capabilities** designed to detect and mitigate supply chain attacks, malicious model exploits, and infrastructure misconfigurations in machine learning applications. These capabilities were developed in response to real-world attacks like the 2026 Hugging Face sandbox escape incident, where attackers used malicious pickle files and PyTorch JIT exploits to break out of execution sandboxes.
 
 ### What Makes ML Security Different?
 
@@ -35,7 +35,7 @@ Traditional application security focuses on vulnerabilities in source code, depe
 2. **Model Provenance**: Models downloaded from third-party repositories may be backdoored, poisoned, or typosquatted
 3. **Inference Infrastructure**: ML workloads often run as privileged containers with GPU access, creating expanded attack surfaces
 
-Epyon addresses all three surfaces with **four dedicated security layers** (20, 22, 23, 24) plus **two enhanced existing layers** (3, 26).
+Quartz-Evaluator addresses all three surfaces with **four dedicated security layers** (20, 22, 23, 24) plus **two enhanced existing layers** (3, 26).
 
 ### Coverage Summary
 
@@ -52,7 +52,7 @@ Epyon addresses all three surfaces with **four dedicated security layers** (20, 
 
 ## Threat Model
 
-Epyon's ML security capabilities defend against the following attack vectors:
+Quartz-Evaluator's ML security capabilities defend against the following attack vectors:
 
 ### 1. Malicious Model Exploits
 
@@ -64,7 +64,7 @@ Epyon's ML security capabilities defend against the following attack vectors:
 - **ONNX operator injection**: Custom operators that perform network calls or file system access
 - **TensorFlow SavedModel manipulation**: Malicious ops embedded in graph definitions
 
-**Epyon Defense**: **Layer 20** scans all model files for dangerous imports, malicious opcodes, and obfuscation patterns
+**Quartz-Evaluator Defense**: **Layer 20** scans all model files for dangerous imports, malicious opcodes, and obfuscation patterns
 
 ### 2. Supply Chain Attacks
 
@@ -75,7 +75,7 @@ Epyon's ML security capabilities defend against the following attack vectors:
 - **Account takeover**: Compromising a popular model author's account to push backdoored models
 - **Dependency confusion**: Publishing malicious models with names similar to internal organizational models
 
-**Epyon Defense**: **Layer 22** checks model hashes against blocklists, detects typosquatting via Levenshtein distance, verifies GPG signatures, and checks Hugging Face author reputation
+**Quartz-Evaluator Defense**: **Layer 22** checks model hashes against blocklists, detects typosquatting via Levenshtein distance, verifies GPG signatures, and checks Hugging Face author reputation
 
 ### 3. Inference Infrastructure Exploits
 
@@ -87,7 +87,7 @@ Epyon's ML security capabilities defend against the following attack vectors:
 - **Read-write root filesystem**: Allows attackers to modify system binaries after initial compromise
 - **No AppArmor/seccomp**: Disabling Linux security modules removes sandboxing protection
 
-**Epyon Defense**: **Layer 23** scans Dockerfile, docker-compose.yml, and Kubernetes manifests for 25+ security misconfigurations
+**Quartz-Evaluator Defense**: **Layer 23** scans Dockerfile, docker-compose.yml, and Kubernetes manifests for 25+ security misconfigurations
 
 ### 4. Malicious Runtime Behavior
 
@@ -98,7 +98,7 @@ Epyon's ML security capabilities defend against the following attack vectors:
 - **Cryptocurrency mining**: Model spawns background processes to mine cryptocurrency
 - **Lateral movement**: Model scans internal network or attempts SSH connections to other hosts
 
-**Epyon Defense**: **Layer 24** loads models in an isolated Docker/Podman sandbox with network disabled and monitors for suspicious behavior
+**Quartz-Evaluator Defense**: **Layer 24** loads models in an isolated Docker/Podman sandbox with network disabled and monitors for suspicious behavior
 
 ### 5. Dependency Vulnerabilities
 
@@ -108,7 +108,7 @@ Epyon's ML security capabilities defend against the following attack vectors:
 - **Known CVEs**: Using vulnerable TensorFlow, PyTorch, or transformers versions with public exploits
 - **Typosquatted packages**: Installing `tensorfIow` (capital I) instead of `tensorflow`
 
-**Epyon Defense**: **Layer 3** highlights ML package CVEs and detects typosquatting with Levenshtein distance < 3
+**Quartz-Evaluator Defense**: **Layer 3** highlights ML package CVEs and detects typosquatting with Levenshtein distance < 3
 
 ---
 
@@ -976,7 +976,7 @@ The ML threat intelligence blocklist (`configuration/ml-blocklist.json`) should 
 
 ### Community Threat Feeds
 
-Epyon supports remote threat feeds via `--threat-feed-url`. Feed hosts must resolve to public addresses and redirects are not followed; set `EPYON_ALLOW_PRIVATE_THREAT_FEED=true` to allow an internal feed:
+Quartz-Evaluator supports remote threat feeds via `--threat-feed-url`. Feed hosts must resolve to public addresses and redirects are not followed; set `EPYON_ALLOW_PRIVATE_THREAT_FEED=true` to allow an internal feed:
 
 ```bash
 # Use organization's internal threat feed

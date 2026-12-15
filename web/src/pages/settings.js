@@ -39,7 +39,7 @@ export async function renderSettings() {
         <p class="section-desc">
           Point the primary endpoint at a locally hosted, OpenAI-compatible server such as
           <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>
-          (<code>http://localhost:11434/v1</code>) to keep scan data on-premises. Epyon uses that local
+          (<code>http://localhost:11434/v1</code>) to keep scan data on-premises. Quartz-Evaluator uses that local
           endpoint by default; choose the OpenAI provider to use the public OpenAI API. Set <code>OPENAI_API_KEY</code> in the server environment
           when the selected endpoint requires authentication.
         </p>
@@ -217,7 +217,7 @@ export async function renderSettings() {
         <summary class="section-title">GitHub Actions Integration</summary>
         <p class="section-desc">
           Import scan results from GitHub Actions directly into this dashboard.
-          Epyon workflows upload scan artifacts automatically. Configure
+          Quartz-Evaluator workflows upload scan artifacts automatically. Configure
           <code>GITHUB_TOKEN</code> or <code>GH_PAT</code> in the server environment
           and list the repositories to watch below.
         </p>
@@ -316,7 +316,7 @@ export async function renderSettings() {
       <details class="section settings-section">
         <summary class="section-title">Workflow File Setup</summary>
         <p class="section-desc">
-          Each repository needs the Epyon workflow file added once so that scans run
+          Each repository needs the Quartz-Evaluator workflow file added once so that scans run
           automatically and results are uploaded to this dashboard.
         </p>
         <div style="font-size:13px;color:var(--text-muted);margin:0 0 6px;font-weight:600">Option A — npm (recommended)</div>
@@ -328,9 +328,9 @@ epyon install-workflow</pre>
         <div style="font-size:13px;color:var(--text-muted);margin:0 0 6px;font-weight:600">Option C — manual</div>
         <ol style="padding-left:18px;margin:0 0 14px;font-size:13px;color:var(--text-muted);line-height:1.9">
           <li>Create <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">.github/workflows/scan-private-repo.yml</code> in your repository with the contents below.</li>
-          <li>Review the <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">uses:</code> line and change the GitHub org only if your Epyon instance is hosted outside <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">MetroStar/epyon</code>.</li>
+          <li>Review the <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">uses:</code> line and change the GitHub org only if your Quartz-Evaluator instance is hosted outside <code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">MetroStar/epyon</code>.</li>
         </ol>
-        <div style="font-size:13px;color:var(--text-muted);margin:0 0 14px;line-height:1.7">Then commit and push (<code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">git add .github/workflows/scan-private-repo.yml &amp;&amp; git commit -m "Add Epyon security scanning" &amp;&amp; git push</code>). Pull requests get a quick scan; the workflow also runs nightly at 2 AM UTC (full on Sundays; STIG only when triggered manually) and on manual dispatch.</div>
+        <div style="font-size:13px;color:var(--text-muted);margin:0 0 14px;line-height:1.7">Then commit and push (<code style="background:var(--bg-input);padding:1px 5px;border-radius:3px">git add .github/workflows/scan-private-repo.yml &amp;&amp; git commit -m "Add Quartz-Evaluator security scanning" &amp;&amp; git push</code>). Pull requests get a quick scan; the workflow also runs nightly at 2 AM UTC (full on Sundays; STIG only when triggered manually) and on manual dispatch.</div>
         <div style="position:relative;max-width:700px">
           <pre id="settings-yml" style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);
                padding:12px;font-size:12px;line-height:1.6;overflow-x:auto;margin:0;white-space:pre;color:var(--text)">${esc(WORKFLOW_YML)}</pre>
@@ -340,7 +340,7 @@ epyon install-workflow</pre>
       </details>
 
       <div class="section">
-        <div class="section-title">About Epyon</div>
+        <div class="section-title">About Quartz-Evaluator</div>
         <div class="detail-grid">
           <div class="detail-card">
             <div class="label">Version</div>

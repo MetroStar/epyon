@@ -2,7 +2,7 @@
 
 ## Overview
 
-Epyon's Anchore/Grype scanner **automatically detects** container characteristics (OS, architecture, runtime) to prevent false positives. The scanner inspects Docker images before scanning and configures itself appropriately — no manual configuration required for most cases.
+Quartz-Evaluator's Anchore/Grype scanner **automatically detects** container characteristics (OS, architecture, runtime) to prevent false positives. The scanner inspects Docker images before scanning and configures itself appropriately — no manual configuration required for most cases.
 
 ### Auto-Detection Features (v3.9.0+)
 
@@ -14,7 +14,7 @@ Epyon's Anchore/Grype scanner **automatically detects** container characteristic
 
 ## How Auto-Detection Works
 
-When scanning container images, Epyon:
+When scanning container images, Quartz-Evaluator:
 
 1. **Inspects image metadata** using `docker image inspect`
 2. **Detects architecture** (arm64/amd64) and sets `--platform` flag
@@ -321,7 +321,7 @@ After configuring, verify:
 
 - [Grype Platform Detection](https://github.com/anchore/grype#platform-selection)
 - [Multi-Stage Docker Builds](https://docs.docker.com/build/building/multi-stage/)
-- [SCAN_MATRIX.md](SCAN_MATRIX.md) — Epyon scan layer orchestration
+- [SCAN_MATRIX.md](SCAN_MATRIX.md) — Quartz-Evaluator scan layer orchestration
 - [IGNORE_RULES_GUIDE.md](IGNORE_RULES_GUIDE.md) — Suppressing confirmed false positives
 
 ---
@@ -330,7 +330,7 @@ After configuring, verify:
 
 ### File Locations
 
-Epyon stores container-specific vulnerability data in the scan directory:
+Quartz-Evaluator stores container-specific vulnerability data in the scan directory:
 
 ```
 scans/{app_name}_{timestamp}/
@@ -451,7 +451,7 @@ done
 
 ### Web UI Integration
 
-The Epyon Web UI shows container-specific vulnerabilities in the scan detail view:
+The Quartz-Evaluator Web UI shows container-specific vulnerabilities in the scan detail view:
 
 1. Start the web server:
    ```bash

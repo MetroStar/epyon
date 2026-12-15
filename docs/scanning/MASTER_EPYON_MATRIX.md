@@ -1,6 +1,6 @@
-# Master Epyon Capabilities & Scan Matrix
+# Master Quartz-Evaluator Capabilities & Scan Matrix
 
-This document provides a single landing page for Epyon's scan-mode matrix, release evidence coverage, and major platform capabilities.
+This document provides a single landing page for Quartz-Evaluator's scan-mode matrix, release evidence coverage, and major platform capabilities.
 
 ## Primary References
 

@@ -1,6 +1,6 @@
 # Container Image Building & Evidence-Based Scanning Guide
 
-Epyon serves as a unified orchestration engine for security scanning, ATO compliance, and supply chain attestation.
+Quartz-Evaluator serves as a unified orchestration engine for security scanning, ATO compliance, and supply chain attestation.
 
 ## Overview
 
@@ -8,7 +8,7 @@ When building container images (Docker/OCI), a security-focused pipeline must co
 
 ### 10-of-10 Release & Evidence Artifact Matrix
 
-| # | Artifact | Purpose / Description | Epyon Producer / Script | Output Location |
+| # | Artifact | Purpose / Description | Quartz-Evaluator Producer / Script | Output Location |
 |---|----------|----------------------|-------------------------|-----------------|
 | 1 | **Immutable Image Digest** | SHA-256 digest identifying exact image state | `run-build-scan.sh` | `build/image-digest.txt` |
 | 2 | **OCI Manifest & Layers** | Config JSON + ordered layer diff digests | `run-build-scan.sh` | `build/oci-manifest.json` |
@@ -36,7 +36,7 @@ Image index (multi-arch manifest list)
 
 ## Phase 0: Image Build & Supply Chain Module
 
-When `BUILD_ENABLED=true` or `--build-image` is supplied to `epyon.sh`, Epyon executes Phase 0 before running security scan layers:
+When `BUILD_ENABLED=true` or `--build-image` is supplied to `epyon.sh`, Quartz-Evaluator executes Phase 0 before running security scan layers:
 
 1. **Build Container Image**: Uses `docker`, `podman`, or `buildah` to build the image from target `Dockerfile`.
 2. **Extract Immutable Digest & Manifest**: Queries the image daemon/registry for `RepoDigests` and OCI manifest JSON.
@@ -50,7 +50,7 @@ When `BUILD_ENABLED=true` or `--build-image` is supplied to `epyon.sh`, Epyon ex
 
 1. **Explicit override** — `DOCKERFILE` env var or `-f`/`--dockerfile PATH` CLI flag (path is checked as given, then relative to the target directory). Use this to pin a specific Dockerfile when a repo has more than one (e.g. `ui/Dockerfile` in a monorepo with a frontend and backend).
 2. **Target root** — `Dockerfile`, `dockerfile`, `Containerfile`, or `Dockerfile.production` directly under the target directory.
-3. **Recursive discovery** — if no root-level Dockerfile exists, Epyon recursively searches the target directory (excluding `.git`, `node_modules`, and similar) and builds the first match alphabetically, printing a warning (and suggesting `--dockerfile`) if multiple candidates are found.
+3. **Recursive discovery** — if no root-level Dockerfile exists, Quartz-Evaluator recursively searches the target directory (excluding `.git`, `node_modules`, and similar) and builds the first match alphabetically, printing a warning (and suggesting `--dockerfile`) if multiple candidates are found.
 
 This mirrors the discovery logic Trivy/Anchore already use (`discover_dockerfile_base_images`) to find base images for baseline scanning, so the same Dockerfile that is scanned for `FROM` references is also the one actually built — a monorepo with only a nested Dockerfile (no root `Dockerfile`) previously fell back to a non-container scan and never had its real, patched image built or routed to Trivy/Anchore; those scanners would still find and scan the *raw upstream* base image referenced in the nested Dockerfile, reporting stale CVEs/EOL findings that the actual shipped image had already patched (e.g. via `apk upgrade`/`apt-get upgrade` layers).
 

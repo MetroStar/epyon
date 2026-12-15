@@ -1,6 +1,6 @@
 # Scan Directory Architecture
 
-Every scan writes all of its output into one self-contained directory. This guide describes the layout, how the directory is named, and which files other parts of Epyon (the web UI, the Score Card, the STIG engine) read from it.
+Every scan writes all of its output into one self-contained directory. This guide describes the layout, how the directory is named, and which files other parts of Quartz-Evaluator (the web UI, the Score Card, the STIG engine) read from it.
 
 ## Naming
 

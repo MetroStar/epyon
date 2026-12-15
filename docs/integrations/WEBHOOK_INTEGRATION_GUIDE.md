@@ -1,22 +1,22 @@
-# Epyon Webhook Integration Guide
+# Quartz-Evaluator Webhook Integration Guide
 
 ## Overview
 
-Epyon supports **real-time webhook notifications** during security scans, allowing management UIs (like Barbatos) to track scan progress without polling GitHub Actions or waiting for artifacts.
+Quartz-Evaluator supports **real-time webhook notifications** during security scans, allowing management UIs (like Barbatos) to track scan progress without polling GitHub Actions or waiting for artifacts.
 
-Webhooks are **completely optional** — if not configured, Epyon runs normally without any notifications.
+Webhooks are **completely optional** — if not configured, Quartz-Evaluator runs normally without any notifications.
 
 ## Features
 
 - **Real-time progress updates** - Get notified when each security tool starts and completes
-- **No workflow changes required** - Works with ANY workflow that runs Epyon
+- **No workflow changes required** - Works with ANY workflow that runs Quartz-Evaluator
 - **Graceful degradation** - If webhooks fail or aren't configured, the scan continues normally
 - **Secure HMAC signatures** - Optional cryptographic validation of webhook payloads
 - **Automatic retries** - Failed webhook calls are retried up to 3 times
 
 ## Configuration
 
-Epyon reads three **environment variables** for webhook configuration:
+Quartz-Evaluator reads three **environment variables** for webhook configuration:
 
 | Environment Variable | Required | Description |
 |---------------------|----------|-------------|
@@ -28,7 +28,7 @@ Epyon reads three **environment variables** for webhook configuration:
 
 #### Option 1: GitHub Actions Workflow (Recommended)
 
-The reusable workflow accepts webhook inputs that are automatically passed as environment variables to Epyon:
+The reusable workflow accepts webhook inputs that are automatically passed as environment variables to Quartz-Evaluator:
 
 ```yaml
 jobs:
@@ -221,7 +221,7 @@ Tool names are normalized slugs (lowercase, hyphenated):
 
 ## Security - HMAC Signatures
 
-When `EPYON_WEBHOOK_SECRET` is set, Epyon generates an **HMAC-SHA256 signature** of the payload and includes it in request headers:
+When `EPYON_WEBHOOK_SECRET` is set, Quartz-Evaluator generates an **HMAC-SHA256 signature** of the payload and includes it in request headers:
 
 ```
 X-Epyon-Signature: sha256=a1b2c3d4...
@@ -342,7 +342,7 @@ export EPYON_CALLBACK_URL="http://localhost:8000/webhook/epyon"
 
 ## Integration with Barbatos
 
-Barbatos (the Epyon management UI) automatically configures webhooks when triggering scans:
+Barbatos (the Quartz-Evaluator management UI) automatically configures webhooks when triggering scans:
 
 1. User clicks **"Run Security Scan"** in Barbatos
 2. Barbatos creates a job ID and webhook endpoint
@@ -350,8 +350,8 @@ Barbatos (the Epyon management UI) automatically configures webhooks when trigge
    - `epyon_callback_url`: `https://srtm.dialtone.cc/api/security-scan-webhook`
    - `epyon_job_id`: `scan-12345`
    - `epyon_webhook_secret`: Shared secret from Barbatos config
-4. The target repository's workflow passes these inputs to the reusable Epyon workflow
-5. Epyon automatically sends progress updates back to Barbatos during the scan
+4. The target repository's workflow passes these inputs to the reusable Quartz-Evaluator workflow
+5. Quartz-Evaluator automatically sends progress updates back to Barbatos during the scan
 6. Barbatos updates the UI in real-time
 
 **Example workflow_dispatch call from Barbatos:**
@@ -402,7 +402,7 @@ jobs:
     secrets: inherit
 ```
 
-**No other modifications needed** — the reusable workflow automatically propagates these inputs as environment variables to Epyon.
+**No other modifications needed** — the reusable workflow automatically propagates these inputs as environment variables to Quartz-Evaluator.
 
 ## Troubleshooting
 
@@ -439,7 +439,7 @@ Webhooks add minimal overhead (~50ms per notification). If your webhook endpoint
 
 ## Disabling Webhooks
 
-Simply don't set `EPYON_CALLBACK_URL` — Epyon will run normally without any webhook calls.
+Simply don't set `EPYON_CALLBACK_URL` — Quartz-Evaluator will run normally without any webhook calls.
 
 You can also disable specific notifications by modifying `send-webhook-notification.sh` or wrapping calls with skip conditions.
 
@@ -480,6 +480,6 @@ You can also disable specific notifications by modifying `send-webhook-notificat
 
 ## See Also
 
-- [Epyon Documentation](../../README.md)
+- [Quartz-Evaluator Documentation](../../README.md)
 - [GitHub Actions Workflow Reference](../../.github/workflows/epyon-scan.yml)
 - [Barbatos Integration](https://github.com/MetroStar/barbatos)

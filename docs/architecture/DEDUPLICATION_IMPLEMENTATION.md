@@ -18,7 +18,7 @@ This caused:
 - **Discrepancies between dashboards** (different scan types = different duplicate counts)
 
 ### Example Discrepancy
-- **Epyon Local Dashboard**: 33 critical, 101 high
+- **Quartz-Evaluator Local Dashboard**: 33 critical, 101 high
 - **GitHub Actions Summary**: 22 critical, 67 high
 - **Cause**: Local runs more scan types, creating more duplicates
 

@@ -1,4 +1,4 @@
-# Epyon GitHub Actions Integration
+# Quartz-Evaluator GitHub Actions Integration
 
 Automated security scanning for your repositories using GitHub Actions.
 
@@ -6,7 +6,7 @@ Automated security scanning for your repositories using GitHub Actions.
 
 ### Option 1: Scan Your Own Repository
 
-Add Epyon to your repository to automatically scan on every push and PR:
+Add Quartz-Evaluator to your repository to automatically scan on every push and PR:
 
 1. **Download the workflow file** to your repository:
    ```bash
@@ -33,14 +33,14 @@ Add Epyon to your repository to automatically scan on every push and PR:
 3. **View results** in the Actions tab of your repository
 
 **How it works:**
-- The workflow checks out **both** your repo and Epyon
-- Epyon scans your repository code
+- The workflow checks out **both** your repo and Quartz-Evaluator
+- Quartz-Evaluator scans your repository code
 - Results are uploaded as artifacts
 - PRs get automatic security comments
 
 ### Option 2: Scan External Repositories
 
-Use Epyon as a centralized security scanning service:
+Use Quartz-Evaluator as a centralized security scanning service:
 
 1. Go to **Actions** → **Scan External Repository**
 2. Click **Run workflow**
@@ -67,7 +67,7 @@ Scheduled and manual scanning for private repositories.
 - Manual dispatch with `quick`, `full`, or `stig`
 
 **Features:**
-- Full reusable Epyon workflow integration
+- Full reusable Quartz-Evaluator workflow integration
 - Optional subdirectory scans for monorepos
 - Artifacts, summaries, and findings reports
 - STIG-only schedule support via `stig` mode
@@ -83,7 +83,7 @@ Automatically scans your repository on push, PR, or schedule.
 - Manual dispatch
 
 **Features:**
-- ✅ Runs full Epyon security suite
+- ✅ Runs full Quartz-Evaluator security suite
 - ✅ Uploads dashboard and reports as artifacts
 - ✅ Posts summary to PR comments
 - ✅ Fails build on critical vulnerabilities
@@ -284,7 +284,7 @@ schedule:
 ## 📊 Viewing Results
 
 ### In Pull Requests
-Epyon automatically comments on PRs with:
+Quartz-Evaluator automatically comments on PRs with:
 - Severity summary
 - Executive summary (expandable)
 - Links to detailed artifacts
@@ -355,7 +355,7 @@ Only scan on specific conditions:
 
 ### Jira Ticket Creation
 
-Epyon defaults to manual Jira creation. In the web UI, open a scan and select **Jira Review** to choose the vulnerability, misconfiguration, secret, and ML/AI findings that should become tickets.
+Quartz-Evaluator defaults to manual Jira creation. In the web UI, open a scan and select **Jira Review** to choose the vulnerability, misconfiguration, secret, and ML/AI findings that should become tickets.
 
 **Required web service environment variables:**
 
@@ -372,7 +372,7 @@ Epyon defaults to manual Jira creation. In the web UI, open a scan and select **
 - Stable finding fingerprints prevent duplicate tickets and make retries idempotent.
 - Tracked tickets close when remediated and reopen if the finding recurs.
 - Ticket creation is unavailable if `JIRA_*` secrets are absent.
-- Service credentials cannot be entered in the Settings page or stored in JSON configuration files. Inject `JIRA_API_TOKEN`, `GH_PAT`/`GITHUB_TOKEN`, `OPENAI_API_KEY`, and `NVD_API_KEY` when starting the Epyon web service.
+- Service credentials cannot be entered in the Settings page or stored in JSON configuration files. Inject `JIRA_API_TOKEN`, `GH_PAT`/`GITHUB_TOKEN`, `OPENAI_API_KEY`, and `NVD_API_KEY` when starting the Quartz-Evaluator web service.
 - GitHub Secrets cannot be read back through the API; an Actions job must map `${{ secrets.JIRA_API_TOKEN }}` and `${{ secrets.EPYON_GH_PAT }}` into the server process environment.
 
 **Optional inputs:**
@@ -429,7 +429,7 @@ Send results to Slack, Teams, or email:
 
 ## 📚 Resources
 
-- [Epyon Documentation](../docs/)
+- [Quartz-Evaluator Documentation](../docs/)
 - [Scan Directory Architecture](../docs/architecture/SCAN_DIRECTORY_ARCHITECTURE.md)
 - [Score Card Guide](../docs/compliance/SCORE_CARD_GUIDE.md)
 - [Security Review & Test Coverage](../docs/compliance/SECURITY_REVIEW_AND_TEST_COVERAGE.md)

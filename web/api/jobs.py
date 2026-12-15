@@ -116,6 +116,7 @@ LAYER_SKIP_ENV: dict[str, str] = {
     "21":   "SKIP_MODELCARD",
     "22":   "SKIP_MODEL_PROVENANCE",
     "23":   "SKIP_INFERENCE_SECURITY",
+    "27":   "SKIP_AGENT_PREFLIGHT",
 }
 
 # Default layer set per scan mode, mirroring docs/scanning/SCAN_MATRIX.md.
@@ -473,6 +474,7 @@ async def _run_scan_job_inner(
             "SKIP_INFERENCE_SECURITY=true",
             "SKIP_COMPROMISED_SOURCE=true",
             "SKIP_PQC_READINESS=true",
+            "SKIP_AGENT_PREFLIGHT=true",
             "SKIP_STIG=true",
             "SKIP_GARAK=true",
             # No source checkout exists for an image-only scan, so the Python

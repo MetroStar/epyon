@@ -792,6 +792,19 @@ run_pqc_readiness_layer() {
   run_layer_script "Layer 19 - PQC Readiness" "scripts/shell/run-pqc-readiness-scan.sh"
 }
 
+run_agent_preflight_layer() {
+  # Layer 27 — Agent Preflight Policy Check (opt-in, advisory)
+  # Verifies the repo's authorization policy and agent-safety guardrails before
+  # agent-assisted web testing. Warnings never fail the scan.
+  # Enable with: RUN_AGENT_PREFLIGHT=true. Disable with SKIP_AGENT_PREFLIGHT=true.
+  if [[ "${RUN_AGENT_PREFLIGHT:-false}" != "true" || "${SKIP_AGENT_PREFLIGHT:-false}" == "true" ]]; then
+    echo "[INFO] Skipping Layer 27 - Agent Preflight (set RUN_AGENT_PREFLIGHT=true to enable)"
+    return 0
+  fi
+
+  run_layer_script "Layer 27 - Agent Preflight" "scripts/shell/run-agent-preflight-check.sh"
+}
+
 run_ml_runtime_layer() {
   # Layer 24 — ML Runtime Behavioral Analysis (Opt-in Only)
   # Executes models in sandboxed containers to detect malicious runtime behavior.
@@ -1212,6 +1225,8 @@ run_ml_runtime_layer
 run_compromised_source_layer
 
 run_pqc_readiness_layer
+
+run_agent_preflight_layer
 
 # ── Post-scan: Reports & Dashboard ───────────────────────────────────────────
 

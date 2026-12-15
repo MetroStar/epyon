@@ -1005,6 +1005,30 @@ def parse_pqc_readiness_dir(scan_dir: Path) -> Optional[dict]:
     }
 
 
+def parse_agent_preflight_dir(scan_dir: Path) -> Optional[dict]:
+    """Parse Layer 27 - Agent Preflight Policy Check.
+
+    Returns overall status, summary counts and per-check results from
+    agent-preflight-results.json, or None when the layer did not run. Checks are
+    advisory; they are not CVEs and are not synced to Jira.
+    """
+    result_file = scan_dir / "agent-preflight" / "agent-preflight-results.json"
+    if not result_file.exists():
+        return None
+    raw = _read_json(result_file)
+    if not raw or not isinstance(raw, dict) or raw.get("status") != "completed":
+        return None
+    return {
+        "overall": raw.get("overall", "warn"),
+        "mode": raw.get("mode", "advisory"),
+        "policy_file": raw.get("policy_file"),
+        "policy": raw.get("policy", {}),
+        "web_target": raw.get("web_target"),
+        "summary": raw.get("summary", {}),
+        "checks": raw.get("checks", []),
+    }
+
+
 def parse_mobile_code_dir(scan_dir: Path) -> list[dict]:
     """Parse Layer 12 mobile code detection results from mobile-code-results.json.
     
@@ -2550,6 +2574,11 @@ def load_scan(scan_dir: Path, epyon_root: Path) -> dict:
     pqc_readiness_data = parse_pqc_readiness_dir(scan_dir)
     if pqc_readiness_data:
         data["pqc_readiness"] = pqc_readiness_data
+
+    # ── Layer 27 — Agent Preflight (Opt-in) ─────────────────────────────────
+    agent_preflight_data = parse_agent_preflight_dir(scan_dir)
+    if agent_preflight_data:
+        data["agent_preflight"] = agent_preflight_data
 
     # ── Layer 17 — Network Discovery (PPSM) ─────────────────────────────────
     network_data = parse_network_discovery_dir(scan_dir)

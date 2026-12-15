@@ -12,7 +12,7 @@ Epyon is a 26-layer DevSecOps security scanner that installs a GitHub Actions wo
 
 ## Security Scan Layers
 
-Layers are numbered 1–26 and grouped by domain: **1–7** supply chain, **8–12** code & secrets, **13–18** infrastructure & containers, **19** cryptography, **20–25** ML/AI security (24–25 opt-in), **26** compliance (STIG, opt-in). Execution order in the runners is dependency-driven and does not follow these numbers.
+Layers are numbered 1–27 and grouped by domain: **1–7** supply chain, **8–12** code & secrets, **13–18** infrastructure & containers, **19** cryptography, **20–25** ML/AI security (24–25 opt-in), **26** compliance (STIG, opt-in), **27** agent safety (Agent Preflight, opt-in). Execution order in the runners is dependency-driven and does not follow these numbers.
 
 | # | Layer | Tool | Scan modes |
 |---|-------|------|-----------|
@@ -42,6 +42,7 @@ Layers are numbered 1–26 and grouped by domain: **1–7** supply chain, **8–
 | 24 | ML Runtime Behavioral Analysis | Custom | opt-in only (`RUN_ML_RUNTIME=true`) |
 | 25 | LLM Security Probing | Garak | opt-in only (`RUN_GARAK=true`) |
 | 26 | STIG Compliance | AI (OpenAI + ML controls) | full, stig |
+| 27 | Agent Preflight Policy Check | Custom (`run-agent-preflight-check.py`) | opt-in only (`RUN_AGENT_PREFLIGHT=true`), advisory |
 
 Every layer can be skipped with `SKIP_<LAYERNAME>=true`. See `docs/scanning/SCAN_MATRIX.md` for the full matrix.
 

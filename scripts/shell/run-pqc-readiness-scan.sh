@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Layer 22 — Post-Quantum Cryptography (PQC) Readiness
+# Layer 19 — Post-Quantum Cryptography (PQC) Readiness
 # Inventories cryptographic algorithms in the target repository, flags quantum-vulnerable
 # ones (RSA, DH, DSA, ECDH, ECDSA/EdDSA, AES-128) and detects PQC adoption signals.
 # No Docker required — pure Python (optional: openssl for certificate parsing).
@@ -12,7 +12,7 @@ WHITE='\033[1;37m'
 NC='\033[0m'
 
 show_help() {
-    echo -e "${WHITE}Layer 22 — Post-Quantum Cryptography Readiness${NC}"
+    echo -e "${WHITE}Layer 19 — Post-Quantum Cryptography Readiness${NC}"
     echo ""
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -62,7 +62,7 @@ EOF
 
 TARGET_SCAN_DIR="${TARGET_DIR:-$(pwd)}"
 TARGET_SCAN_DIR=$(realpath "${TARGET_SCAN_DIR}" 2>/dev/null) || {
-    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 22 (pqc-readiness)" >&2
+    echo "[INFO] TARGET_DIR does not exist (${TARGET_DIR}) — skipping Layer 19 (pqc-readiness)" >&2
     write_skipped "target directory does not exist"
     exit 0
 }
@@ -78,7 +78,7 @@ SCAN_LOG="$OUTPUT_DIR/pqc-readiness.log"
 SCANNER_SCRIPT="$SCRIPT_DIR/run-pqc-readiness-scan.py"
 
 echo -e "${WHITE}============================================${NC}"
-echo -e "${WHITE}Layer 22 — PQC Readiness${NC}"
+echo -e "${WHITE}Layer 19 — PQC Readiness${NC}"
 echo -e "${WHITE}============================================${NC}"
 echo "Target Directory : $TARGET_SCAN_DIR"
 echo "Output Directory : $OUTPUT_DIR"

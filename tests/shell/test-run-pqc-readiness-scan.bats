@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for Layer 22 — PQC Readiness (run-pqc-readiness-scan.sh / .py)
+# Tests for Layer 19 — PQC Readiness (run-pqc-readiness-scan.sh / .py)
 
 SCRIPT_DIR="${BATS_TEST_DIRNAME}/../../scripts/shell"
 BASH_SCRIPT="$SCRIPT_DIR/run-pqc-readiness-scan.sh"
@@ -21,7 +21,7 @@ query() {
 @test "PQC readiness: --help works and syntax is valid" {
     run "$BASH_SCRIPT" --help
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Layer 22" ]]
+    [[ "$output" =~ "Layer 19" ]]
     run bash -n "$BASH_SCRIPT"
     [ "$status" -eq 0 ]
 }

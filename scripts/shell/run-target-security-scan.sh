@@ -168,6 +168,7 @@ show_help() {
     echo "  Layer 22: Model Provenance & Threat Intelligence"
     echo "  Layer 23: Inference Environment Security"
     echo "  Layer 24: ML Runtime Behavioral Analysis (opt-in via RUN_ML_RUNTIME=true)"
+    echo "  Layer 27: Agent Preflight Policy Check (opt-in via RUN_AGENT_PREFLIGHT=true)"
     echo ""
     echo "Output:"
     echo "  Results saved to: scans/{TARGET}_{USER}_{TIMESTAMP}/"
@@ -258,6 +259,7 @@ apply_skip_tools() {
             ml-runtime) SKIP_ML_RUNTIME=true ;;
             compromised-source|supply-chain) SKIP_COMPROMISED_SOURCE=true ;;
             pqc|pqc-readiness|quantum) SKIP_PQC_READINESS=true ;;
+            preflight|agent-preflight) SKIP_AGENT_PREFLIGHT=true ;;
             *)
                 echo -e "${YELLOW}⚠️  Unknown tool in --skip-tools: $tool${NC}"
                 ;;
@@ -1574,6 +1576,14 @@ case "$SCAN_TYPE" in
             run_security_tool "PQC Readiness Scan" "$SCRIPT_DIR/run-pqc-readiness-scan.sh"
         else
             echo -e "${YELLOW}⏭️  Skipping Layer 19 - PQC Readiness (SKIP_PQC_READINESS=true)${NC}"
+        fi
+
+        if [[ "${RUN_AGENT_PREFLIGHT:-false}" == "true" ]] && [[ "${SKIP_AGENT_PREFLIGHT:-false}" != "true" ]]; then
+            echo -e "${PURPLE}🛂 Layer 27: Agent Preflight${NC}"
+            # Advisory policy checks before agent-assisted web testing
+            run_security_tool "Agent Preflight Check" "$SCRIPT_DIR/run-agent-preflight-check.sh"
+        else
+            echo -e "${YELLOW}⏭️  Skipping Layer 27 - Agent Preflight (set RUN_AGENT_PREFLIGHT=true to enable)${NC}"
         fi
         ;;
         

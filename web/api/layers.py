@@ -1,6 +1,6 @@
 """Layer numbering scheme.
 
-Layers are numbered 1-26 and grouped by domain (supply chain, code, infrastructure,
+Layers are numbered 1-27 and grouped by domain (supply chain, code, infrastructure,
 cryptography, ML/AI, compliance). Scans recorded before the renumbering carry the
 old numbers (including 8.5, 8.6, 11.7, 11.8) in `layers_requested`; LEGACY_TO_NEW
 translates those when a scan's metadata has no `layer_scheme` marker.
@@ -36,6 +36,7 @@ LEGACY_TO_NEW: dict[str, str] = {
     "20": "24",    # ML Runtime Analysis (opt-in)
     "12": "25",    # LLM Security Probing (opt-in)
     "13": "26",    # STIG Compliance (opt-in)
+    # 27 (Agent Preflight, opt-in) is new in scheme 2 and has no legacy number
 }
 
 

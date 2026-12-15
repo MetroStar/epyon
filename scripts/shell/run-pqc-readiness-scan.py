@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Layer 22 — Post-Quantum Cryptography (PQC) Readiness
+Layer 19 — Post-Quantum Cryptography (PQC) Readiness
 
 Builds a cryptographic inventory of a target repository and flags algorithms that a
 cryptographically relevant quantum computer would break (Shor: RSA, DH, DSA, ECDH,
@@ -374,7 +374,7 @@ def build_markdown(report: Dict) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Layer 22 — Post-Quantum Cryptography Readiness')
+    parser = argparse.ArgumentParser(description='Layer 19 — Post-Quantum Cryptography Readiness')
     parser.add_argument('--target', required=True, help='Target directory to scan')
     parser.add_argument('--scan-dir', required=True, help='Output directory for results')
     parser.add_argument('--app-name', required=True, help='Application name')

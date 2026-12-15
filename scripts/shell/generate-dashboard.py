@@ -240,6 +240,7 @@ def _build_scan_object_fallback(scan_dir: Path) -> dict:
     model_provenance   = None
     inference_security = None
     pqc_readiness      = None
+    agent_preflight    = None
     ml_runtime         = None
     build_evidence     = None
     ssp_evidence       = None
@@ -261,6 +262,10 @@ def _build_scan_object_fallback(scan_dir: Path) -> dict:
         try: model_provenance   = parsers.parse_model_provenance_dir(scan_dir)
         except Exception: pass
         try: inference_security = parsers.parse_inference_security_dir(scan_dir)
+        except Exception: pass
+        try: pqc_readiness      = parsers.parse_pqc_readiness_dir(scan_dir)
+        except Exception: pass
+        try: agent_preflight    = parsers.parse_agent_preflight_dir(scan_dir)
         except Exception: pass
         try: ml_runtime         = parsers.parse_ml_runtime_dir(scan_dir)
         except Exception: pass
@@ -324,6 +329,8 @@ def _build_scan_object_fallback(scan_dir: Path) -> dict:
         scan["inference_security"] = inference_security
     if pqc_readiness:
         scan["pqc_readiness"] = pqc_readiness
+    if agent_preflight:
+        scan["agent_preflight"] = agent_preflight
     if ml_runtime:
         scan["ml_runtime"] = ml_runtime
     if build_evidence:

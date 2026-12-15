@@ -11,7 +11,7 @@ const LEVEL_LABELS = {
 };
 
 export function buildPqcReadinessCard(scan) {
-  // Layer 22: PQC readiness. Hidden when the layer did not run for this scan.
+  // Layer 19: PQC readiness. Hidden when the layer did not run for this scan.
   const pqc = scan.pqc_readiness;
   if (!pqc) return '';
 
@@ -50,7 +50,7 @@ export function buildPqcReadinessCard(scan) {
         <span class="ms-summary-left">
           <span class="findings-chevron" aria-hidden="true"></span>
           <span class="ms-summary-title">PQC Readiness</span>
-          <span class="tool-tag" style="font-size:12px">Layer 22 — Post-Quantum Cryptography</span>
+          <span class="tool-tag" style="font-size:12px">Layer 19 — Post-Quantum Cryptography</span>
         </span>
         <span class="ms-summary-right">
           <span class="hf-status-badge ${statusClass}">${statusIcon} ${statusLabel}</span>

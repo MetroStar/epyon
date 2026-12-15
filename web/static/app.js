@@ -2702,7 +2702,7 @@ epyon install-workflow</pre>
                     <td data-stop><input type="checkbox" aria-label="Select ${esc(c.vuln_id)}" ${_stigJiraSel.has(regKey) ? "checked" : ""} ${actOn("click", "stigJiraToggle", regKey, ARG.checked, ARG.shift)}></td>
                     <td><code class="stig-id">${esc(c.group_id || c.vuln_id)}</code></td>
                     <td><span class="stig-sev stig-sev-${esc(c.severity)}">${esc(c.severity || "—")}</span></td>
-                    <td><span class="${esc(STATUS_CLASS2[c.status] || "stig-status-nr")}">${esc(stigStatusLabel(c.status))}</span>${c.locked_by_human ? ' <span class="stig-lock-badge" title="Human-reviewed; locked until a listed path changes">🔒</span>' : ""}${c.carried_forward_from ? ` <span class="stig-lock-badge" title="Carried forward unchanged from ${esc(c.carried_forward_from)}">↪</span>` : ""}${c.locked_by_stability ? ' <span class="stig-lock-badge" title="No repository evidence found across repeated scans — not re-assessed by AI to save time/tokens until code changes">💤</span>' : ""}</td>
+                    <td><span class="${esc(STATUS_CLASS3[c.status] || "stig-status-nr")}">${esc(stigStatusLabel(c.status))}</span>${c.locked_by_human ? ' <span class="stig-lock-badge" title="Human-reviewed; locked until a listed path changes">🔒</span>' : ""}${c.carried_forward_from ? ` <span class="stig-lock-badge" title="Carried forward unchanged from ${esc(c.carried_forward_from)}">↪</span>` : ""}${c.locked_by_stability ? ' <span class="stig-lock-badge" title="No repository evidence found across repeated scans — not re-assessed by AI to save time/tokens until code changes">💤</span>' : ""}</td>
                     <td><span class="stig-confidence ${confClass}" title="${conf}/100">${conf}</span></td>
                     <td class="stig-title-cell">${esc(c.title)}</td>
                     ${stigNames.length > 1 ? `<td class="stig-stig-cell" title="${esc(c._stig_name)}">${esc(sname)}</td>` : ""}
@@ -2766,7 +2766,7 @@ epyon install-workflow</pre>
       };
       const [scan, data] = await Promise.all([api.getScan(scanId), api.getStigData(scanId)]);
       const STATUS_ORDER = ["Open", "Not a Finding", "Not Applicable", "Not Reviewed"];
-      const STATUS_CLASS2 = {
+      const STATUS_CLASS3 = {
         "Open": "stig-status-open",
         "Not a Finding": "stig-status-pass",
         "Not Applicable": "stig-status-na",
@@ -7889,7 +7889,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
         <span class="ms-summary-left">
           <span class="findings-chevron" aria-hidden="true"></span>
           <span class="ms-summary-title">PQC Readiness</span>
-          <span class="tool-tag" style="font-size:12px">Layer 22 — Post-Quantum Cryptography</span>
+          <span class="tool-tag" style="font-size:12px">Layer 19 — Post-Quantum Cryptography</span>
         </span>
         <span class="ms-summary-right">
           <span class="hf-status-badge ${statusClass}">${statusIcon} ${statusLabel2}</span>
@@ -7900,6 +7900,41 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       <div class="hf-findings" style="margin-top:10px">
         ${rows || '<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:13px">✓ No quantum-vulnerable algorithms detected</div>'}
       </div>
+    </details>`;
+  }
+
+  // src/components/scan/agent-preflight.js
+  var STATUS_ICON = { pass: "✓", warn: "⚠", skipped: "–" };
+  var STATUS_CLASS2 = { pass: "hf-sev-low", warn: "hf-sev-medium", skipped: "hf-sev-low" };
+  function buildAgentPreflightCard(scan) {
+    const pf = scan.agent_preflight;
+    if (!pf) return "";
+    const checks = pf.checks || [];
+    const warnings = pf.summary?.warnings || 0;
+    const [statusClass, statusIcon, statusLabel2] = warnings ? ["status-warn", "⚠", `${warnings} warning${warnings > 1 ? "s" : ""}`] : ["status-clean", "✓", "Preflight passed"];
+    const rows = checks.map((c) => `
+    <div class="hf-finding-row" title="${esc(c.remediation || "")}">
+      <span class="hf-finding-sev ${STATUS_CLASS2[c.status] || ""}">${STATUS_ICON[c.status] || ""} ${esc(c.status)}</span>
+      <span class="hf-finding-file">${esc(c.title)}</span>
+      <span class="hf-finding-msg">${esc(c.detail)}${c.status === "warn" && c.remediation ? ` — <em>${esc(c.remediation)}</em>` : ""}</span>
+    </div>`).join("");
+    const meta = `<div style="padding:8px 0;font-size:13px;color:var(--text-muted)">Advisory only — never blocks a scan.
+    Policy: ${pf.policy_file ? `<code>${esc(pf.policy_file)}</code>` : "none found"}${pf.web_target ? ` · target: <code>${esc(pf.web_target)}</code>` : ""}</div>`;
+    return `
+    <details class="ms-card" id="agent-preflight-card">
+      <summary class="ms-summary">
+        <span class="ms-summary-left">
+          <span class="findings-chevron" aria-hidden="true"></span>
+          <span class="ms-summary-title">Agent Preflight</span>
+          <span class="tool-tag" style="font-size:12px">Layer 27 — Policy checks before agent-assisted testing</span>
+        </span>
+        <span class="ms-summary-right">
+          <span class="hf-status-badge ${statusClass}">${statusIcon} ${esc(statusLabel2)}</span>
+          <span class="findings-summary-hint" style="margin-left:8px">Click to expand</span>
+        </span>
+      </summary>
+      ${meta}
+      <div class="hf-findings" style="margin-top:10px">${rows}</div>
     </details>`;
   }
 
@@ -9780,6 +9815,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
       ${buildModelSecurityCard(scan)}
 
       ${buildPqcReadinessCard(scan)}
+      ${buildAgentPreflightCard(scan)}
 
       ${buildMisconfigurationsCard(scan)}
 
@@ -10060,6 +10096,7 @@ ${evidence.substring(0, 200)}${evidence.length > 200 ? "..." : ""}` : ""
     ${buildModelSecurityCard(scan)}
 
     ${buildPqcReadinessCard(scan)}
+    ${buildAgentPreflightCard(scan)}
 
     ${buildMisconfigurationsCard(scan)}
 

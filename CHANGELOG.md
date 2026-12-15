@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.92.0] - 2026-12-15
+
+### Added
+- Layer 27 — Agent Preflight Policy Check (opt-in via `RUN_AGENT_PREFLIGHT=true`): advisory, read-only checks to run before agent-assisted web testing. Verifies the repo's `.epyon-preflight.yml` authorization policy (owner, expiry, environment, allowed targets/actions, rate limit, test window), that an intended web target (`--web-target` / `EPYON_WEBTEST_TARGET`) is allowlisted, and that the environment is agent-safe (credential variable names, committed `.env` files, CODEOWNERS, branch protection). Warnings never fail or block a scan. Adds an Agent Preflight card to the scan detail page and static dashboard.
+
+### Fixed
+- The static dashboard now includes the PQC Readiness card data, and the PQC layer's stale "Layer 22" labels now read Layer 19.
 ## [3.91.2] - 2026-12-15
 
 ### Changed

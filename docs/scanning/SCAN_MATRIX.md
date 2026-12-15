@@ -4,7 +4,7 @@
 
 This table shows which layers run in each scan mode. Layers marked ✅ run by default; ⬜ means skipped; 🔧 means opt-in only (requires an explicit flag).
 
-Layers are numbered 1–26 and grouped by domain: **1–7** supply chain, **8–12** code & secrets, **13–18** infrastructure & containers, **19** cryptography, **20–25** ML/AI security (24–25 opt-in), **26** compliance (STIG, opt-in). Execution order in the runners is dependency-driven and does not follow these numbers.
+Layers are numbered 1–27 and grouped by domain: **1–7** supply chain, **8–12** code & secrets, **13–18** infrastructure & containers, **19** cryptography, **20–25** ML/AI security (24–25 opt-in), **26** compliance (STIG, opt-in), **27** agent safety (Agent Preflight, opt-in). Execution order in the runners is dependency-driven and does not follow these numbers.
 
 | # | Layer | Tool | `quick` | `nightly` | `full` | `stig` | Override Flag |
 |---|-------|------|:-------:|:---------:|:------:|:------:|---------------|
@@ -34,6 +34,7 @@ Layers are numbered 1–26 and grouped by domain: **1–7** supply chain, **8–
 | 24| ML Runtime Analysis    | Custom        | ⬜ | ⬜ | ⬜ | ⬜ | `RUN_ML_RUNTIME=true` (always opt-in) |
 | 25| LLM Security Probing   | Garak         | ⬜ | ⬜ | ⬜ | ⬜ | `RUN_GARAK=true` (always opt-in) |
 | 26| STIG Compliance        | AI Assessment | ⬜ | ⬜ | ⬜ | ✅ | workflow input `run_stig: true` or `scan_mode: stig` (opt-in; otherwise the workflow sets `SKIP_STIG=true`) |
+| 27| Agent Preflight Policy Check | Custom | ⬜ | ⬜ | ⬜ | ⬜ | opt-in: `RUN_AGENT_PREFLIGHT=true` (advisory; `SKIP_AGENT_PREFLIGHT=true` to force off) |
 
 ## Scheduled Scan Modes (scan-private-repo.yml)
 

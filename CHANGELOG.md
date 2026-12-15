@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The static dashboard now includes the PQC Readiness card data, and the PQC layer's stale "Layer 22" labels now read Layer 19.
+## [3.91.2] - 2026-12-15
+
+### Changed
+- Suppressed vulnerabilities are no longer mixed into the Critical/High/Medium/Low sections of the scan detail page and static dashboard. Severity counts now show live findings only, and a collapsed "Suppressed Vulnerabilities" table lists every suppressed finding with its severity.
 
 ## [3.91.1] - 2026-12-14
 

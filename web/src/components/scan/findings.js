@@ -196,23 +196,21 @@ export function buildFindingsSection(findings) {
     _pageState[sev] = { page: 1, size: 50 };
   }
 
+  // Suppressed findings are listed in their own table below, not mixed in with live ones.
+  const suppressedItems = [];
+
   // Always show all severity levels, even if empty
   for (const sev of severities) {
-    const allItems = findings[`${sev}_findings`] || [];
+    const rawItems = findings[`${sev}_findings`] || [];
+    const allItems = rawItems.filter(f => f.suppressed !== true);
+    for (const f of rawItems) if (f.suppressed === true) suppressedItems.push({ ...f, _sev: sev });
     _currentFindingsBySev[sev] = allItems;
     const items = allItems.slice(0, _pageState[sev].size);
     
     if (allItems.length > 0) {
       anyFindings = true;
       
-      // Count suppressed findings
-      const suppressedCount = allItems.filter(f => f.suppressed === true).length;
-      const activeCount = allItems.length - suppressedCount;
-
-      // Build count badge with suppressed indicator
-      const countBadge = suppressedCount > 0
-        ? `<span class="sev-badge ${esc(sev)}">${activeCount}</span><span style="background:var(--medium-bg);color:var(--medium);border:1px solid color-mix(in srgb, var(--medium) 27%, transparent);border-radius:3px;padding:1px 6px;font-size:12px;font-weight:700;margin-left:4px" title="${suppressedCount} suppressed by .epyon-ignore.yml">${suppressedCount} suppressed</span>`
-        : `<span class="sev-badge ${esc(sev)}">${allItems.length}</span>`;
+      const countBadge = `<span class="sev-badge ${esc(sev)}">${allItems.length}</span>`;
 
       html += `
         <details class="findings-collapsible findings-${esc(sev)}" id="findings-section-${esc(sev)}">
@@ -246,6 +244,7 @@ export function buildFindingsSection(findings) {
         </details>`;
     } else {
       // Empty severity level - show with 0 badge
+      const hiddenSuppressed = rawItems.length;
       html += `
         <details class="findings-collapsible findings-${esc(sev)}" id="findings-section-${esc(sev)}" style="opacity:0.6">
           <summary class="findings-summary">
@@ -258,7 +257,7 @@ export function buildFindingsSection(findings) {
           </summary>
           <div class="findings-body">
             <div style="padding:12px 18px;color:var(--text-muted);font-size:13px;text-align:center">
-              ✓ No ${sev} severity findings detected
+              ✓ No ${sev} severity findings detected${hiddenSuppressed ? ` (${hiddenSuppressed} suppressed — see Suppressed Vulnerabilities below)` : ''}
             </div>
           </div>
         </details>`;
@@ -301,7 +300,52 @@ export function buildFindingsSection(findings) {
       ${enrichmentBanner}
       ${summaryMessage}
       ${html}
+      ${_buildSuppressedVulnTable(suppressedItems)}
     </div>`;
+}
+
+function _buildSuppressedVulnTable(items) {
+  if (!items.length) return '';
+  const order = { critical: 0, high: 1, medium: 2, low: 3 };
+  const sorted = [...items].sort((a, b) => order[a._sev] - order[b._sev]);
+  const rows = sorted.map(f => {
+    const fid = _registerFinding(f);
+    const id = esc(f.id || f.cve_id || '—');
+    const title = esc((f.title || f.description || f.check_name || '').substring(0, 160));
+    const pkg = esc(f.package || f.component || f.target || '—');
+    const ver = esc(f.version || '');
+    return `
+      <tr class="finding-row" ${act('openFindingDetail', fid)} title="Click to view details">
+        <td><span class="sev-badge ${esc(f._sev)}">${ucFirst(f._sev)}</span></td>
+        <td><span class="tool-tag">${esc(f.tool || '—')}</span></td>
+        <td><code>${id}</code></td>
+        <td style="max-width:360px">${title}</td>
+        <td>${pkg}${ver ? ` <span style="color:var(--text-dim);font-size:12px">${ver}</span>` : ''}</td>
+      </tr>`;
+  }).join('');
+  return `
+    <details class="findings-collapsible" id="findings-section-suppressed" style="border-left-color:var(--medium)">
+      <summary class="findings-summary">
+        <span class="findings-summary-left">
+          <span class="findings-chevron" aria-hidden="true"></span>
+          <span class="findings-summary-title">Suppressed Vulnerabilities</span>
+          <span class="sev-badge" style="background:var(--medium-bg);color:var(--medium);border:1px solid color-mix(in srgb, var(--medium) 27%, transparent)">${items.length}</span>
+        </span>
+        <span class="findings-summary-hint">Click to expand</span>
+      </summary>
+      <div class="findings-body">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Excluded from the counts above by <code>.epyon-ignore.yml</code> rules in the scanned repository.</div>
+        <div class="table-container">
+          <table>
+            <thead><tr>
+              <th scope="col">Severity</th><th scope="col">Tool</th><th scope="col">CVE / ID</th>
+              <th scope="col">Title</th><th scope="col">Package</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+    </details>`;
 }
 
 // Called on every navigation (setActive) so one scan's sort/page state never leaks into the next.

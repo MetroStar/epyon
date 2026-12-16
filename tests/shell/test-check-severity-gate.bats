@@ -205,3 +205,51 @@ EOF
         rm -rf "$scan_dir" "$target_dir"
         rm -f "$summary_file"
 }
+
+# IRIS-3376: up to 10 critical and 50 high findings pass, counted separately.
+_gate_summary() {
+        local dir="$1" crit="$2" high="$3" extra_tool="${4:-}"
+        jq -n --argjson c "$crit" --argjson h "$high" --arg extra "$extra_tool" '
+            def f($sev): {tool: "grype", vulnerability_id: ("CVE-2099-" + ($sev) + "-" + (. | tostring)),
+                          package_name: ("pkg" + (. | tostring)), package_version: "1.0.0", severity: $sev};
+            { critical_findings: (([range(0; $c)] | map(f("Critical")))
+                + (if $extra == "" then [] else [{tool: $extra, vulnerability_id: "X", package_name: "x", package_version: "1"}] end)),
+              high_findings: ([range(0; $h)] | map(f("High"))),
+              medium_findings: [], low_findings: [], summary: {} }' > "$dir/security-findings-summary.json"
+}
+
+@test "check-severity-gate.sh passes with 10 critical and 50 high findings" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d); target_dir=$(mktemp -d)
+        _gate_summary "$scan_dir" 10 50
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" "$SCRIPT_PATH"
+        [ "$status" -eq 0 ]
+        rm -rf "$scan_dir" "$target_dir"
+}
+
+@test "check-severity-gate.sh fails with 11 critical findings" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d); target_dir=$(mktemp -d)
+        _gate_summary "$scan_dir" 11 0
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" "$SCRIPT_PATH"
+        [ "$status" -eq 1 ]
+        rm -rf "$scan_dir" "$target_dir"
+}
+
+@test "check-severity-gate.sh fails with 51 high findings" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d); target_dir=$(mktemp -d)
+        _gate_summary "$scan_dir" 0 51
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" "$SCRIPT_PATH"
+        [ "$status" -eq 1 ]
+        rm -rf "$scan_dir" "$target_dir"
+}
+
+@test "check-severity-gate.sh still fails on a single malware detection even under the critical allowance" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d); target_dir=$(mktemp -d)
+        _gate_summary "$scan_dir" 0 0 clamav
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" "$SCRIPT_PATH"
+        [ "$status" -eq 1 ]
+        rm -rf "$scan_dir" "$target_dir"
+}

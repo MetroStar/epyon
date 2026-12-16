@@ -243,7 +243,7 @@
   }
   function gateBadge(scan) {
     if (!scan || scan.gate_status == null) return "";
-    return scan.gate_status === "fail" ? '<span class="sev-badge critical" title="Critical vulnerability/malware/secret found, or 5 or more High vulnerabilities">🔴 FAIL</span>' : '<span class="sev-badge clean" title="No Critical findings and fewer than 5 High vulnerabilities">🟢 PASS</span>';
+    return scan.gate_status === "fail" ? '<span class="sev-badge critical" title="More than 10 Critical vulnerabilities, any malware/secret, or more than 50 High findings">🔴 FAIL</span>' : '<span class="sev-badge clean" title="10 or fewer Critical vulnerabilities, no malware/secrets, and 50 or fewer High findings">🟢 PASS</span>';
   }
   function sevBadgeRow(scan) {
     const parts = [];

@@ -14,7 +14,11 @@ Environment:
     TARGET_DIR         Optional. Target directory used for ignore rules.
     FAIL_ON_CRITICAL   true|false (default: true)
     FAIL_ON_HIGH       true|false (default: true)
-    HIGH_THRESHOLD     Integer high-severity threshold (default: 4)
+    CRITICAL_THRESHOLD Fail when vulnerability criticals reach this count
+                       (default: 11, i.e. up to 10 are allowed). Malware and
+                       secrets are always zero-tolerance.
+    HIGH_THRESHOLD     Fail when high findings reach this count
+                       (default: 51, i.e. up to 50 are allowed)
     WARNING_ONLY       true|false (default: false)
 
 Options:
@@ -37,7 +41,11 @@ NC='\033[0m'
 # Configuration from environment variables
 FAIL_ON_CRITICAL="${FAIL_ON_CRITICAL:-true}"
 FAIL_ON_HIGH="${FAIL_ON_HIGH:-true}"
-HIGH_THRESHOLD="${HIGH_THRESHOLD:-4}"
+# Gate limits (IRIS-3376), approved by Ronnie Nelson: up to 10 critical and up to 50 high
+# findings pass, counted separately. The gate fails at or above the thresholds below.
+# Malware and secrets (TruffleHog/ClamAV) are not covered by the critical allowance.
+CRITICAL_THRESHOLD="${CRITICAL_THRESHOLD:-11}"
+HIGH_THRESHOLD="${HIGH_THRESHOLD:-51}"
 WARNING_ONLY="${WARNING_ONLY:-false}"
 SCAN_DIR="${SCAN_DIR:-}"
 TARGET_DIR="${TARGET_DIR:-}"
@@ -118,8 +126,8 @@ echo -e "${CYAN}============================================${NC}"
 echo -e "${CYAN}🚦 Security Severity Gate Check${NC}"
 echo -e "${CYAN}============================================${NC}"
 echo -e "${CYAN}Scan Directory: $SCAN_DIR${NC}"
-echo -e "${CYAN}Fail on Critical: $FAIL_ON_CRITICAL${NC}"
-echo -e "${CYAN}Fail on High: $FAIL_ON_HIGH (threshold: $HIGH_THRESHOLD)${NC}"
+echo -e "${CYAN}Fail on Critical: $FAIL_ON_CRITICAL (fails at $CRITICAL_THRESHOLD or more vulnerabilities; any malware or secret fails)${NC}"
+echo -e "${CYAN}Fail on High: $FAIL_ON_HIGH (fails at $HIGH_THRESHOLD or more)${NC}"
 echo -e "${CYAN}Warning Only Mode: $WARNING_ONLY${NC}"
 echo ""
 
@@ -680,10 +688,20 @@ if [[ "${HASH_TAMPERED:-0}" -gt 0 && "$WARNING_ONLY" != "true" ]]; then
     FAILURE_REASONS+=("")
 fi
 
-# Critical findings always fail the build — WARNING_ONLY does not suppress them.
-if [[ "$FAIL_ON_CRITICAL" == "true" && $TOTAL_CRITICAL -gt 0 ]]; then
-    echo -e "${RED}❌ Build Gate Failed: $TOTAL_CRITICAL critical severity findings detected${NC}"
-    echo -e "${RED}   Policy: FAIL_ON_CRITICAL=true${NC}"
+# Secrets and malware are counted inside TOTAL_CRITICAL but stay zero-tolerance.
+# The dedup summary already holds both; ClamAV is also added to TOTAL_CRITICAL above.
+if [[ -f "${FINDINGS_SUMMARY:-}" ]]; then
+    ZERO_TOLERANCE_CRITICAL=$(jq -r '[.critical_findings[]? | select((.tool // "" | ascii_downcase) | test("^(trufflehog|clamav)"))] | length' "$FINDINGS_SUMMARY" 2>/dev/null || echo 0)
+else
+    ZERO_TOLERANCE_CRITICAL="${TRUFFLEHOG_SECRETS:-0}"
+fi
+ZERO_TOLERANCE_CRITICAL=$((ZERO_TOLERANCE_CRITICAL + ${CLAMAV_INFECTED:-0}))
+VULN_CRITICAL=$((TOTAL_CRITICAL - ZERO_TOLERANCE_CRITICAL))
+
+# Critical findings fail the build — WARNING_ONLY does not suppress them.
+if [[ "$FAIL_ON_CRITICAL" == "true" && ( $ZERO_TOLERANCE_CRITICAL -gt 0 || $VULN_CRITICAL -ge $CRITICAL_THRESHOLD ) ]]; then
+    echo -e "${RED}❌ Build Gate Failed: $TOTAL_CRITICAL critical severity findings detected ($VULN_CRITICAL vulnerabilities, $ZERO_TOLERANCE_CRITICAL malware/secrets)${NC}"
+    echo -e "${RED}   Policy: FAIL_ON_CRITICAL=true, CRITICAL_THRESHOLD=$CRITICAL_THRESHOLD (malware/secrets always fail)${NC}"
     ISSUES_FOUND=true
     EXIT_CODE=1
     

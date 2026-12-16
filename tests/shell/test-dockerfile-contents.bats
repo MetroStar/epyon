@@ -23,21 +23,24 @@ setup() {
 
 @test "Dockerfile uses patched Wolfi packages and npm without Debian's dependency tree" {
     grep -q '^FROM cgr.dev/chainguard/wolfi-base:latest$' "$DOCKERFILE"
-    grep -q 'python-3.12 py3.12-pip nodejs-24 docker-cli' "$DOCKERFILE"
+    grep -q 'jq xz python-3.12 py3.12-pip docker-cli' "$DOCKERFILE"
     grep -q 'python3 -m venv --system-site-packages --without-pip /opt/venv' "$DOCKERFILE"
     grep -q 'npm/bin/npm-cli.js /usr/local/bin/npm' "$DOCKERFILE"
     grep -q 'npm/bin/npx-cli.js /usr/local/bin/npx' "$DOCKERFILE"
-    grep -q '^ARG NPM_VERSION=12.2.2$' "$DOCKERFILE"
+    grep -q '^ARG NPM_VERSION=12.2.3$' "$DOCKERFILE"
     grep -q 'npm-${NPM_VERSION}.tgz' "$DOCKERFILE"
     grep -q 'node --version && npm --version && npx --version' "$DOCKERFILE"
     grep -q '^ARG NPM_GLOB_VERSION=14.0.6$' "$DOCKERFILE"
-    grep -q '^ARG NPM_MINIMATCH_VERSION=11.0.8$' "$DOCKERFILE"
+    grep -q '^ARG NPM_MINIMATCH_VERSION=11.0.10$' "$DOCKERFILE"
+    grep -q '^ARG NPM_TAR_VERSION=8.0.2$' "$DOCKERFILE"
+    grep -q '^ARG NODE_VERSION=24.24.0$' "$DOCKERFILE"
+    grep -q 'sha256sum -c -' "$DOCKERFILE"
     ! grep -Eq '^[[:space:]]+(nodejs|npm)[[:space:]]*\\?$' "$DOCKERFILE"
 }
 
 @test "Dockerfile rebuilds CLIs with patched Go dependencies and no daemon module" {
-    grep -q '^FROM golang:1.27.4-alpine AS cli-builder$' "$DOCKERFILE"
-    grep -q 'go get golang.org/x/net@v0.62.0 github.com/moby/go-archive@v0.3.0' "$DOCKERFILE"
+    grep -q '^FROM golang:1.27.5-alpine AS cli-builder$' "$DOCKERFILE"
+    grep -q 'go get golang.org/x/net@v0.65.0 golang.org/x/crypto@v0.62.0 github.com/moby/go-archive@v0.3.0' "$DOCKERFILE"
     grep -q 'go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0' "$DOCKERFILE"
     grep -q 'go mod edit -droprequire=github.com/docker/docker' "$DOCKERFILE"
     grep -q 'go test -p 2 ./store ./internal/namesgenerator' "$DOCKERFILE"

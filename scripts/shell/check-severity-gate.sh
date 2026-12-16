@@ -826,11 +826,7 @@ fi
 
 # Write summary to GitHub Step Summary (always)
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-    if [[ ${#FAILURE_REASONS[@]} -gt 0 ]]; then
-        echo "# ❌ Security Gate Failure Report" >> "$GITHUB_STEP_SUMMARY"
-    else
-        echo "# ✅ Security Scan Summary" >> "$GITHUB_STEP_SUMMARY"
-    fi
+    echo "# 📊 Security Gate Report" >> "$GITHUB_STEP_SUMMARY"
     echo "" >> "$GITHUB_STEP_SUMMARY"
     
     # Show scan metadata

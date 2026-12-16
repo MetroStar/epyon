@@ -46,6 +46,13 @@ RUN git clone --depth=1 --branch "v${HELM_VERSION}" https://github.com/helm/helm
 
 FROM cgr.dev/chainguard/wolfi-base:latest
 
+# Wolfi's nodejs-24 apk is stuck at 24.22.3-r2 (CVE-2026-143941/143942/143943/143948 fixed in
+# 24.24.0), so install the official Node release and verify its SHA-256. Drop this and go back to the
+# nodejs-24 apk once Wolfi ships >= 24.24.0.
+ARG TARGETARCH
+ARG NODE_VERSION=24.24.0
+ARG NODE_SHA256_AMD64=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+ARG NODE_SHA256_ARM64=1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31
 ARG NPM_VERSION=12.2.3
 # npm bundles glob 13.0.6 / minimatch 10.2.5 / tar 7.5.22, which carry GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249 and tar advisories fixed in 8.0.2.
 # Overlay patched releases until npm ships them.
@@ -55,7 +62,16 @@ ARG NPM_TAR_VERSION=8.0.2
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache bash coreutils findutils grep sed gnutar gzip unzip \
-        git curl ca-certificates jq python-3.12 py3.12-pip nodejs-24 docker-cli \
+        git curl ca-certificates jq xz python-3.12 py3.12-pip docker-cli \
+    && case "${TARGETARCH:-$(uname -m)}" in \
+        amd64|x86_64) NODE_ARCH=x64; NODE_SHA256="${NODE_SHA256_AMD64}" ;; \
+        arm64|aarch64) NODE_ARCH=arm64; NODE_SHA256="${NODE_SHA256_ARM64}" ;; \
+        *) echo "unsupported arch" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o /tmp/node.tar.xz \
+    && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/node.tar.xz --strip-components=1 -C /usr/local --exclude='*/CHANGELOG.md' --exclude='*/LICENSE' --exclude='*/README.md' --exclude='*/lib/node_modules' --exclude='*/share' --exclude='*/bin/npm' --exclude='*/bin/npx' --exclude='*/bin/corepack' \
+    && rm /tmp/node.tar.xz \
     && mkdir -p /usr/local/lib/node_modules/npm /usr/local/bin \
     && curl -fsSL "https://registry.npmjs.org/npm/-/npm-${NPM_VERSION}.tgz" -o /tmp/npm.tgz \
     && tar -xzf /tmp/npm.tgz --strip-components=1 -C /usr/local/lib/node_modules/npm \

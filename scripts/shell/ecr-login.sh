@@ -8,7 +8,13 @@
 # names as the CI repo secrets) when set, otherwise the AWS CLI's own credential
 # chain. SKIP_ECR_LOGIN=true disables it.
 #
+# Docker Hub: epyon_dockerhub_login logs in with DOCKERHUB_USERNAME +
+# DOCKERHUB_TOKEN (an access token, same names as the CI secrets) so private or
+# gated images such as metrostar/dhi-python can be pulled. SKIP_DOCKERHUB_LOGIN=true
+# disables it.
+#
 # Usage: source this file, then call: epyon_ecr_login <file> [<file>...]
+#                                     epyon_dockerhub_login
 
 _epyon_aws_ecr_password() {
     if [[ -n "${ECR_SCAN_AWS_ACCESS_KEY_ID:-}" && -n "${ECR_SCAN_AWS_SECRET_ACCESS_KEY:-}" ]]; then
@@ -56,5 +62,22 @@ epyon_ecr_login() {
         fi
         rm -f "$err_file"
     done <<< "$registries"
+    return 0
+}
+
+epyon_dockerhub_login() {
+    [[ "${SKIP_DOCKERHUB_LOGIN:-false}" == "true" ]] && return 0
+    [[ -z "${DOCKERHUB_USERNAME:-}" || -z "${DOCKERHUB_TOKEN:-}" ]] && return 0
+
+    local err_file
+    err_file="$(mktemp)"
+    if printf '%s' "$DOCKERHUB_TOKEN" \
+        | "${RUNTIME:-docker}" login --username "$DOCKERHUB_USERNAME" --password-stdin >"$err_file" 2>&1; then
+        echo "✅ Logged in to Docker Hub as $DOCKERHUB_USERNAME"
+    else
+        echo "⚠️  Docker Hub login failed for $DOCKERHUB_USERNAME (check DOCKERHUB_TOKEN); private image pulls may return 401."
+        echo "    Reason: $(grep -v '^$' "$err_file" | head -3 | tr '\n' ' ')"
+    fi
+    rm -f "$err_file"
     return 0
 }

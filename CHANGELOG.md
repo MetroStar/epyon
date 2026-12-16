@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python dependency floors raised to fixed releases: `python-multipart>=0.0.31`, plus explicit `starlette>=1.3.1`, `anyio>=4.14.2`, `urllib3>=2.8.0` and `requests>=2.33.0` in `web/api/requirements.txt`.
 - Still open (no fixed package published yet): Wolfi `nodejs-24` 24.22.3-r2 (fix in 24.24.0) and `python-3.12` advisories without a fix.
 
+## [3.92.2] - 2026-12-15
+
+### Fixed
+- The web container now logs in to Docker Hub with `DOCKERHUB_USERNAME` + `DOCKERHUB_TOKEN` (passed through `docker-compose.yml`, logged in at startup and before the Phase 0 build). Previously only ECR was handled, so UI scans could not pull private Docker Hub images such as `metrostar/dhi-python` and failed with `insufficient_scope`. `SKIP_DOCKERHUB_LOGIN=true` disables it.
+
+## [3.92.1] - 2026-12-15
+
+### Fixed
+- The web UI no longer reports every unverified TruffleHog detection as High. Severity now matches the CI scan summary: verified secrets are Critical, unverified private keys High, unverified Postgres/GitHub OAuth credentials Medium, and other unverified detections (for example `change_me` in `.env.example`) Low. This removes the UI-only misconfiguration highs that failed the gate when the GitHub run passed it.
+
 ## [3.92.0] - 2026-12-15
 
 ### Added

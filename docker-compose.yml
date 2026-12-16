@@ -48,6 +48,10 @@ services:
       ECR_REGION: ${ECR_REGION:-}
       AWS_PROFILE: ${AWS_PROFILE:-}
       ECR_REFRESH_HOURS: ${ECR_REFRESH_HOURS:-6}
+      # Docker Hub: logs the container's docker CLI in at startup so private
+      # images (e.g. metrostar/dhi-python) pull. Use an access token.
+      DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
     volumes:
       - ${HOME}/.aws:/root/.aws:ro
       # Docker-outside-of-docker: scan layers are spawned as sibling

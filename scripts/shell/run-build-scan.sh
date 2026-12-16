@@ -271,6 +271,7 @@ cp "$DOCKERFILE_PATH" "$BUILD_DIR/Dockerfile"
 
 # Log in to private ECR registries referenced by the Dockerfile (best-effort)
 epyon_ecr_login "$DOCKERFILE_PATH"
+epyon_dockerhub_login
 
 # Build Image
 BUILD_SUCCESS=false

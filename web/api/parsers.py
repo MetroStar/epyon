@@ -307,6 +307,18 @@ def parse_grype_dir(scan_dir: Path) -> list[dict]:
     return findings
 
 
+# Unverified detections follow generate-scan-findings-summary.sh: only these
+# detectors are escalated; other unverified hits (custom regexes like
+# HardcodedPassword, example/test values) are informational so they don't fail the gate.
+_TRUFFLEHOG_UNVERIFIED_SEVERITY = {"PrivateKey": "high", "Postgres": "medium", "GitHubOauth2": "medium"}
+
+
+def _trufflehog_severity(detector_name: str, verified: bool) -> str:
+    if verified:
+        return "critical"
+    return _TRUFFLEHOG_UNVERIFIED_SEVERITY.get(detector_name, "low")
+
+
 def parse_trufflehog_dir(scan_dir: Path) -> list[dict]:
     findings = []
     directory = scan_dir / "trufflehog"
@@ -360,7 +372,7 @@ def parse_trufflehog_dir(scan_dir: Path) -> list[dict]:
                     findings.append({
                         "tool": "TruffleHog",
                         "id": detector,
-                        "severity": "critical" if verified else "high",
+                        "severity": _trufflehog_severity(item.get("DetectorName", ""), verified),
                         "package": detector,
                         "version": "",
                         "fixed_version": "",

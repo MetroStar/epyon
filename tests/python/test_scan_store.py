@@ -125,10 +125,14 @@ def test_get_scan_summary_reflects_archived_state(scan_db_mod, sandbox):
 def test_run_retention_sweep_archives_only_old_scans(scan_db_mod, sandbox):
     db_mod, store_mod = scan_db_mod
     root, scan_dir = sandbox
+    # The fixture's fixed timestamp ages out, so give the copy a current one.
+    fresh = scan_dir.with_name(
+        f"goldenapp_testuser_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}"
+    )
+    scan_dir = scan_dir.rename(fresh)
     conn = db_mod.connect(root / "epyon.db")
 
-    # golden_scan_dir's name encodes a recent timestamp -> should NOT be archived
-    # at the default 90-day retention window.
+    # A just-created scan should NOT be archived at the default 90-day window.
     result = store_mod.run_retention_sweep(conn, root, retention_days=90)
     assert result["ingested"] == 1
     assert result["archived"] == 0

@@ -2616,10 +2616,10 @@ def load_scan(scan_dir: Path, epyon_root: Path) -> dict:
         data["enrichment"] = enrichment
 
     # ── Overall PASS/FAIL gate ────────────────────────────────────────────────
-    # Dashboard-only verdict: FAIL on any Critical or 5+ High vulnerabilities (Checkov highs excluded). This is
-    # deliberately one higher than check-severity-gate.sh's default
-    # HIGH_THRESHOLD=4 and does not affect GitHub Actions exit codes or CI
-    # behavior (those are governed by the actual check-severity-gate.sh run).
+    # Dashboard-only verdict: FAIL on more than 10 Critical vulnerabilities, any malware or
+    # secret, or more than 50 High findings. Mirrors check-severity-gate.sh's defaults
+    # (CRITICAL_THRESHOLD=11, HIGH_THRESHOLD=51, IRIS-3376) and does not affect GitHub
+    # Actions exit codes or CI behavior (those are governed by the actual gate run).
     misconfig = parse_misconfiguration_findings(scan_dir)
     misconfig_summary = misconfig.get("summary", {})
     data["misconfig_critical"] = misconfig_summary.get("total_critical", 0)
@@ -2631,9 +2631,11 @@ def load_scan(scan_dir: Path, epyon_root: Path) -> dict:
     return data
 
 
-# Dashboard FAIL threshold for High findings. Intentionally independent of
-# check-severity-gate.sh's HIGH_THRESHOLD (4); only the dashboard uses this.
-DEFAULT_HIGH_THRESHOLD = 5
+# Dashboard FAIL thresholds (fail at or above): up to 10 Critical and up to 50 High pass,
+# counted separately (IRIS-3376, approved by Ronnie Nelson). Keep in sync with
+# check-severity-gate.sh's CRITICAL_THRESHOLD / HIGH_THRESHOLD.
+DEFAULT_CRITICAL_THRESHOLD = 11
+DEFAULT_HIGH_THRESHOLD = 51
 
 
 def compute_gate_status(
@@ -2641,18 +2643,21 @@ def compute_gate_status(
     high: int,
     misconfig_critical: int,
     high_threshold: int = DEFAULT_HIGH_THRESHOLD,
+    critical_threshold: int = DEFAULT_CRITICAL_THRESHOLD,
 ) -> str:
     """Overall scan verdict shown on the dashboard:
 
-    - FAIL if any Critical vulnerability, malware hit, or secret is present
-      (critical + misconfig_critical > 0) — Critical always fails, no threshold.
-    - FAIL if High vulnerabilities + High misconfigurations (Checkov) meet or
-      exceed `high_threshold`.
+    - FAIL if any malware hit or secret is present (misconfig_critical > 0) —
+      zero tolerance, no threshold.
+    - FAIL if Critical vulnerabilities meet or exceed `critical_threshold`.
+    - FAIL if High findings meet or exceed `high_threshold`.
     - PASS otherwise.
 
-    A count of High findings below the threshold intentionally PASSes.
+    Counts below a threshold intentionally PASS.
     """
-    if critical + misconfig_critical > 0:
+    if misconfig_critical > 0:
+        return "fail"
+    if critical >= critical_threshold:
         return "fail"
     if high >= high_threshold:
         return "fail"

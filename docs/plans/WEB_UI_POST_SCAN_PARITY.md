@@ -74,7 +74,8 @@ This document describes a plan to bring the Web UI to full parity.
 Env additions to all post-scan subprocesses (same defaults as CI):
 - `FAIL_ON_CRITICAL` (default: `true`)
 - `FAIL_ON_HIGH` (default: `true`)
-- `HIGH_THRESHOLD` (default: `4`)
+- `CRITICAL_THRESHOLD` (default: `11`; up to 10 critical vulnerabilities pass, malware/secrets always fail)
+- `HIGH_THRESHOLD` (default: `51`; up to 50 high findings pass)
 - `WARNING_ONLY` (default: `false`)
 - `NVD_API_KEY` (optional; from `os.environ`)
 

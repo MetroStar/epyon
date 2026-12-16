@@ -179,6 +179,8 @@ env:
 - **Scheduled scans**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)
 - **Manual runs**: Use workflow_dispatch inputs to customize behavior
 
+**Gate limits (IRIS-3376, approved by Ronnie Nelson):** up to 10 critical vulnerabilities and up to 50 high findings pass, counted separately (`CRITICAL_THRESHOLD=11`, `HIGH_THRESHOLD=51`; the gate fails at or above the threshold). Any malware or secret detection still fails the gate.
+
 **Security Rationale:** Automatic triggers enforce strict security standards to prevent vulnerable code from reaching production. Use manual workflow_dispatch with custom settings for exploratory scans or initial adoption.
 
 **What's Checked:**

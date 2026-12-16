@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.92.3] - 2026-12-15
+
+### Security
+- Web image: the Go build stage moves to `golang:1.27.5-alpine` with `golang.org/x/net` v0.65.0 and `golang.org/x/crypto` v0.62.0, clearing the Go stdlib/x/net/x/crypto advisories in the bundled `helm` and `docker-buildx`. npm is updated to 12.2.3 with `tar` 8.0.2 and `minimatch` 11.0.10 overlaid, clearing 24 npm advisories.
+- Python dependency floors raised to fixed releases: `python-multipart>=0.0.31`, plus explicit `starlette>=1.3.1`, `anyio>=4.14.2`, `urllib3>=2.8.0` and `requests>=2.33.0` in `web/api/requirements.txt`.
+- Still open (no fixed package published yet): Wolfi `nodejs-24` 24.22.3-r2 (fix in 24.24.0) and `python-3.12` advisories without a fix.
+
 ## [3.92.2] - 2026-12-15
 
 ### Fixed

@@ -57,7 +57,7 @@ Cache storage must be writable only by trusted scanner jobs. Do not mount it
 into untrusted pull-request workloads.
 Quartz-Evaluator is a **production-ready, enterprise-grade** 26-layer DevSecOps security platform with a FastAPI-backed web UI, comprehensive test coverage, baseline scanning, automated comparison, and isolated scan directory architecture. Built for real-world applications with Docker-based tooling and 886 automated tests.
 
-**Version: 3.92.2** · **Updated: December 15, 2026**
+**Version: 3.92.3** · **Updated: December 15, 2026**
 
 CI scan manifests record the repository and exact commit of the supplied scanned
 checkout, including subdirectory and gitfile-backed targets. A non-Git target or

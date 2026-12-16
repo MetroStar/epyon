@@ -13,7 +13,7 @@
 # `jq ... || echo "0"` fallback pattern that was written assuming `jq`
 # exists, so without it installed here every one of those tools *appears* to
 # find zero results even when its underlying scan produced real findings.
-FROM golang:1.27.4-alpine AS cli-builder
+FROM golang:1.27.5-alpine AS cli-builder
 
 ENV CGO_ENABLED=0 GOFLAGS=-mod=mod GOMAXPROCS=2
 RUN apk add --no-cache git
@@ -29,7 +29,7 @@ RUN git clone --depth=1 --branch "v${BUILDX_VERSION}" https://github.com/docker/
     && cp vendor/github.com/docker/docker/LICENSE internal/namesgenerator/LICENSE \
     && sed -i 's|github.com/docker/docker/pkg/namesgenerator|github.com/docker/buildx/internal/namesgenerator|' store/util.go \
     && go mod edit -droprequire=github.com/docker/docker \
-    && go get golang.org/x/net@v0.62.0 github.com/moby/go-archive@v0.3.0 \
+    && go get golang.org/x/net@v0.65.0 golang.org/x/crypto@v0.62.0 github.com/moby/go-archive@v0.3.0 \
         go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
     && go mod tidy \
     && go list -m all > /tmp/buildx-modules \
@@ -40,17 +40,18 @@ RUN git clone --depth=1 --branch "v${BUILDX_VERSION}" https://github.com/docker/
 
 WORKDIR /src/helm
 RUN git clone --depth=1 --branch "v${HELM_VERSION}" https://github.com/helm/helm.git . \
-    && go get golang.org/x/net@v0.62.0 \
+    && go get golang.org/x/net@v0.65.0 golang.org/x/crypto@v0.62.0 \
     && go build -p 2 -trimpath -ldflags "-s -w -X helm.sh/helm/v3/internal/version.version=v${HELM_VERSION}-epyon" \
         -o /out/helm ./cmd/helm
 
 FROM cgr.dev/chainguard/wolfi-base:latest
 
-ARG NPM_VERSION=12.2.2
-# npm 12.2.2 bundles glob 13.0.6 / minimatch 10.2.5, which carry GHSA-3g3m-2fjr-6pw4 and
-# GHSA-g3hv-75wg-m249. Overlay patched releases until npm ships them.
+ARG NPM_VERSION=12.2.3
+# npm bundles glob 13.0.6 / minimatch 10.2.5 / tar 7.5.22, which carry GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249 and tar advisories fixed in 8.0.2.
+# Overlay patched releases until npm ships them.
 ARG NPM_GLOB_VERSION=14.0.6
-ARG NPM_MINIMATCH_VERSION=11.0.8
+ARG NPM_MINIMATCH_VERSION=11.0.10
+ARG NPM_TAR_VERSION=8.0.2
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache bash coreutils findutils grep sed gnutar gzip unzip \
@@ -61,11 +62,12 @@ RUN apk upgrade --no-cache \
     && rm /tmp/npm.tgz \
     && mkdir /tmp/npm-overlay && cd /tmp/npm-overlay && echo '{}' > package.json \
     && node /usr/local/lib/node_modules/npm/bin/npm-cli.js install --no-audit --no-fund --ignore-scripts --omit=dev \
-        "glob@${NPM_GLOB_VERSION}" "minimatch@${NPM_MINIMATCH_VERSION}" \
+        "glob@${NPM_GLOB_VERSION}" "minimatch@${NPM_MINIMATCH_VERSION}" "tar@${NPM_TAR_VERSION}" \
     && cp -r node_modules/. /usr/local/lib/node_modules/npm/node_modules/ \
     && cd / && rm -rf /tmp/npm-overlay \
     && test "$(node -p "require('/usr/local/lib/node_modules/npm/node_modules/glob/package.json').version")" = "${NPM_GLOB_VERSION}" \
     && test "$(node -p "require('/usr/local/lib/node_modules/npm/node_modules/minimatch/package.json').version")" = "${NPM_MINIMATCH_VERSION}" \
+    && test "$(node -p "require('/usr/local/lib/node_modules/npm/node_modules/tar/package.json').version")" = "${NPM_TAR_VERSION}" \
     && ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
     && node --version && npm --version && npx --version \

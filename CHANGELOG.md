@@ -7,10 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.93.1] - 2026-12-16
+
+### Changed
+- The GitHub step summary from `check-severity-gate.sh` is now always titled "Security Gate Report". The red "Failure Report" heading appeared on runs where the gate passed.
+
+### Fixed
+- The workflow's "Fail on Critical Vulnerabilities" step now uses the 10-critical limit instead of failing on any critical finding (IRIS-3376).
+
 ## [3.93.0] - 2026-12-16
 
 ### Changed
-- The vulnerability gate now allows up to 10 critical and up to 50 high findings, counted separately (IRIS-3376, limits approved by Ronnie Nelson). `check-severity-gate.sh` gains `CRITICAL_THRESHOLD` (default 11) and `HIGH_THRESHOLD` moves from 4 to 51; both fail at or above the threshold. Malware and secrets remain zero-tolerance. The dashboard PASS/FAIL chip and its tooltip use the same limits. The workflow's separate "Fail on Critical Vulnerabilities" step, which failed on any critical finding, now uses the same limit.
+- The vulnerability gate now allows up to 10 critical and up to 50 high findings, counted separately (IRIS-3376, limits approved by Ronnie Nelson). `check-severity-gate.sh` gains `CRITICAL_THRESHOLD` (default 11) and `HIGH_THRESHOLD` moves from 4 to 51; both fail at or above the threshold. Malware and secrets remain zero-tolerance. The dashboard PASS/FAIL chip and its tooltip use the same limits.
 
 ## [3.92.3] - 2026-12-15
 

@@ -2,7 +2,12 @@ fastapi>=0.111.0
 uvicorn[standard]>=0.30.0
 httpx>=0.27.0
 aiofiles>=24.1.0
-python-multipart>=0.0.9
+python-multipart>=0.0.31
 openai>=1.30.0
 python-docx>=1.1.0
 defusedxml>=0.7.1
+# Security floors for transitive dependencies (fixed CVE releases)
+starlette>=1.3.1
+anyio>=4.14.2
+urllib3>=2.8.0
+requests>=2.33.0

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.94.0] - 2026-12-17
+
+### Added
+- Reusable scan callers can set the minimum unsuppressed critical or high count that fails the security gate without changing the scanner defaults (MID-5570).
+
 ## [3.93.1] - 2026-12-16
 
 ### Changed

@@ -19,6 +19,7 @@ Environment:
                        secrets are always zero-tolerance.
     HIGH_THRESHOLD     Fail when high findings reach this count
                        (default: 51, i.e. up to 50 are allowed)
+                       Both thresholds accept positive integers up to 9 digits.
     WARNING_ONLY       true|false (default: false)
 
 Options:
@@ -49,6 +50,11 @@ HIGH_THRESHOLD="${HIGH_THRESHOLD:-51}"
 WARNING_ONLY="${WARNING_ONLY:-false}"
 SCAN_DIR="${SCAN_DIR:-}"
 TARGET_DIR="${TARGET_DIR:-}"
+
+if [[ ! "$CRITICAL_THRESHOLD" =~ ^[1-9][0-9]{0,8}$ || ! "$HIGH_THRESHOLD" =~ ^[1-9][0-9]{0,8}$ ]]; then
+    echo "Error: CRITICAL_THRESHOLD and HIGH_THRESHOLD must be positive integers of at most 9 digits" >&2
+    exit 1
+fi
 
 # Get script directory for sourcing filter functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

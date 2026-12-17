@@ -133,13 +133,11 @@ Manually scan any Git repository.
 
 Control when the workflow should fail based on security findings:
 
-**Default Behavior (Push/PR/Schedule):**
-- ✅ **ALWAYS fails on Critical** severity findings
-- ✅ **ALWAYS fails on High** severity findings  
+**Default behavior:**
+- Fails at 11 critical vulnerability findings or 51 high findings after suppressions.
+- Malware and secrets are zero-tolerance regardless of the vulnerability thresholds.
 - ℹ️ Reports **Medium** and **Low** findings
 - ℹ️ **Container vulnerabilities excluded** from build failures (informational only)
-
-**Important:** For automatic triggers (push, pull_request, schedule), the workflow will ALWAYS fail on both Critical and High severity findings to prevent vulnerable code from being merged.
 
 **Container Exclusion Logic:**
 - ❌ **Excluded from gates**: Grype image scans, Trivy base image scans
@@ -148,9 +146,12 @@ Control when the workflow should fail based on security findings:
 
 **Customization Options:**
 
-When running manually (workflow_dispatch), you can configure:
+Callers of `epyon-scan.yml` can configure:
 - `fail_on_critical` - Fail build on critical findings (default: true)
 - `fail_on_high` - Fail build on high findings (default: true)
+- `critical_threshold` and `high_threshold` - First unsuppressed count that
+  fails. Pass a quoted positive integer of at most nine digits, such as `'1'`
+  for zero tolerance. Omit the inputs to keep the scanner defaults.
 - `warning_only` - Report all findings without failing build (default: false)
 
 **Warning-Only Mode:**

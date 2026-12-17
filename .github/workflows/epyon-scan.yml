@@ -86,6 +86,14 @@ on:
         required: false
         default: true
         type: boolean
+      critical_threshold:
+        description: 'Fail at this many unsuppressed critical vulnerabilities (positive integer; empty uses the scanner default)'
+        required: false
+        type: string
+      high_threshold:
+        description: 'Fail at this many unsuppressed high findings (positive integer; empty uses the scanner default)'
+        required: false
+        type: string
       warning_only:
         description: 'Report vulnerabilities but never fail the build'
         required: false
@@ -355,6 +363,8 @@ jobs:
       SCAN_MODE: "${{ github.event_name == 'pull_request' && inputs.scan_mode == 'full' && 'quick' || inputs.scan_mode }}"
       FAIL_ON_CRITICAL: "${{ inputs.fail_on_critical }}"
       FAIL_ON_HIGH: "${{ inputs.fail_on_high }}"
+      CRITICAL_THRESHOLD: "${{ inputs.critical_threshold }}"
+      HIGH_THRESHOLD: "${{ inputs.high_threshold }}"
       WARNING_ONLY: "${{ inputs.warning_only }}"
       NOTIFY_USERS: "${{ vars.NOTIFY_USERS }}"
       GARAK_TARGET_TYPE: "${{ inputs.garak_target_type }}"
@@ -1164,7 +1174,7 @@ jobs:
       - name: Fail on Critical Vulnerabilities
         if: always() && steps.check-severity.outputs.critical > 0
         run: |
-          # Same limit as check-severity-gate.sh (IRIS-3376): up to 10 critical findings pass.
+          # Use the same caller policy and default as Check Severity Gate.
           # Malware and secrets are enforced by the Check Severity Gate step above.
           CRITICAL="${{ steps.check-severity.outputs.critical }}"
           THRESHOLD="${CRITICAL_THRESHOLD:-11}"

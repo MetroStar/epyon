@@ -1,5 +1,7 @@
 """Workflow inputs are data, never executable shell source."""
 
+import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -50,6 +52,61 @@ def test_image_builds_free_runner_disk_space_even_in_quick_mode():
     cleanup = next(step for step in workflow["jobs"]["security-scan"]["steps"]
                    if step["name"] == "Free Disk Space")
     assert cleanup["if"] == "inputs.scan_mode != 'quick' || inputs.build_enabled"
+
+
+@pytest.mark.parametrize(("threshold", "severity", "suppressed", "status", "message"), [
+    ("", "high", False, 0, "Build Gate Passed"),
+    ("1", None, False, 0, "Build Gate Passed"),
+    ("1", "high", False, 1, "1 high severity findings detected"),
+    ("1", "high", True, 0, "Build Gate Passed"),
+    ("1", "critical", False, 1, "1 critical severity findings detected"),
+    ("1.5", None, False, 1, "must be positive integers"),
+])
+def test_reusable_severity_thresholds(tmp_path, threshold, severity, suppressed, status, message):
+    workflow = yaml.safe_load((WORKFLOWS / "epyon-scan.yml").read_text())
+    inputs = workflow[True]["workflow_call"]["inputs"]
+    job_env = workflow["jobs"]["security-scan"]["env"]
+    for level in ("critical", "high"):
+        assert inputs[f"{level}_threshold"]["type"] == "string"
+        assert job_env[f"{level.upper()}_THRESHOLD"] == "${{ inputs." + level + "_threshold }}"
+
+    finding = {"tool": "trivy", "vulnerability_id": "TEST-1",
+               "package_name": "fixture-pkg", "package_version": "1.0"}
+    summary = {f"{level}_findings": [finding] if level == severity else []
+               for level in ("critical", "high", "medium", "low")}
+    (tmp_path / "security-findings-summary.json").write_text(json.dumps(summary))
+    if suppressed:
+        (tmp_path / ".epyon-ignore.yml").write_text(
+            "ignores:\n  - type: package\n    value: fixture-pkg@1.0\n"
+            "    reason: Synthetic fixture\n    approved_by: test\n    expires: '2099-12-31'\n"
+        )
+
+    result = subprocess.run(
+        [str(ROOT / "scripts/shell/check-severity-gate.sh")],
+        cwd=tmp_path, capture_output=True, text=True,
+        env={"PATH": os.environ["PATH"], "SCAN_DIR": str(tmp_path), "TARGET_DIR": str(tmp_path),
+             "CRITICAL_THRESHOLD": threshold, "HIGH_THRESHOLD": threshold},
+    )
+    assert result.returncode == status, result.stdout + result.stderr
+    assert message in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(("fail_on_critical", "threshold", "status"), [
+    ("false", "1", 0),
+    ("true", "1", 1),
+    ("true", "", 0),
+])
+def test_final_critical_check_honors_caller_policy(fail_on_critical, threshold, status):
+    workflow = yaml.safe_load((WORKFLOWS / "epyon-scan.yml").read_text())
+    step = next(step for step in workflow["jobs"]["security-scan"]["steps"]
+                if step["name"] == "Fail on Critical Vulnerabilities")
+    assert step["env"]["CRITICAL"] == "${{ steps.check-severity.outputs.critical }}"
+    result = subprocess.run(
+        ["bash", "-eu", "-c", step["run"]], capture_output=True, text=True,
+        env={"CRITICAL": "1", "CRITICAL_THRESHOLD": threshold,
+             "FAIL_ON_CRITICAL": fail_on_critical},
+    )
+    assert result.returncode == status, result.stdout + result.stderr
 
 
 @pytest.mark.parametrize("filename", [

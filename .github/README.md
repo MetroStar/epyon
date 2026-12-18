@@ -133,13 +133,11 @@ Manually scan any Git repository.
 
 Control when the workflow should fail based on security findings:
 
-**Default Behavior (Push/PR/Schedule):**
-- ✅ **ALWAYS fails on Critical** severity findings
-- ✅ **ALWAYS fails on High** severity findings  
+**Default behavior:**
+- Fails at 11 critical vulnerability findings or 51 high findings after suppressions.
+- Malware and secrets are zero-tolerance regardless of the vulnerability thresholds.
 - ℹ️ Reports **Medium** and **Low** findings
 - ℹ️ **Container vulnerabilities excluded** from build failures (informational only)
-
-**Important:** For automatic triggers (push, pull_request, schedule), the workflow will ALWAYS fail on both Critical and High severity findings to prevent vulnerable code from being merged.
 
 **Container Exclusion Logic:**
 - ❌ **Excluded from gates**: Grype image scans, Trivy base image scans
@@ -148,9 +146,13 @@ Control when the workflow should fail based on security findings:
 
 **Customization Options:**
 
-When running manually (workflow_dispatch), you can configure:
-- `fail_on_critical` - Fail build on critical findings (default: true)
+Callers of `epyon-scan.yml` can configure:
+- `fail_on_critical` - Fail build on critical findings (default: true).
+  `false` also turns off the malware and secret check.
 - `fail_on_high` - Fail build on high findings (default: true)
+- `critical_threshold` and `high_threshold` - First unsuppressed count that
+  fails. Pass a quoted positive integer of at most nine digits, such as `'1'`
+  for zero tolerance. Omit the inputs to keep the scanner defaults.
 - `warning_only` - Report all findings without failing build (default: false)
 
 **Warning-Only Mode:**
@@ -161,27 +163,34 @@ Set `warning_only: true` to:
 - ❌ Never fail the build regardless of findings
 - **Use case**: Initial adoption, exploratory scans, informational reports
 
-**For Scheduled/Push Scans:**
-
-Edit the workflow file to change defaults:
+**Example caller job:**
 
 ```yaml
-env:
-  SCAN_MODE: full
-  FAIL_ON_CRITICAL: true   # Fail on critical findings (default: true)
-  FAIL_ON_HIGH: true       # Fail on high findings (default: true)
-  WARNING_ONLY: false      # Report only without failing (default: false)
+jobs:
+  security-scan:
+    uses: MetroStar/epyon/.github/workflows/epyon-scan.yml@<pinned-sha>
+    with:
+      scan_mode: full
+      fail_on_critical: true   # default: true
+      fail_on_high: true       # default: true
+      high_threshold: '1'      # fail on the first unsuppressed HIGH
+      warning_only: false      # default: false
 ```
 
-**Automatic Trigger Behavior:**
-- **Push to main/develop**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)
-- **Pull Requests**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)  
-- **Scheduled scans**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)
-- **Manual runs**: Use workflow_dispatch inputs to customize behavior
+The workflow sets its gate environment from these inputs; a caller's own
+`env:` block does not reach the called workflow.
+
+**Caller Settings:**
+- `epyon-scan.yml` applies whatever its caller passes, on every trigger the
+  caller uses (push, pull request, schedule or manual dispatch). Set the gate
+  inputs in the `with:` block of the calling job.
+- `security-scan-template.yml` passes `fail_on_critical: true`,
+  `fail_on_high: true` and `warning_only: false`, and leaves the thresholds at
+  the scanner defaults.
 
 **Gate limits (IRIS-3376, approved by Ronnie Nelson):** up to 10 critical vulnerabilities and up to 50 high findings pass, counted separately (`CRITICAL_THRESHOLD=11`, `HIGH_THRESHOLD=51`; the gate fails at or above the threshold). Any malware or secret detection still fails the gate.
 
-**Security Rationale:** Automatic triggers enforce strict security standards to prevent vulnerable code from reaching production. Use manual workflow_dispatch with custom settings for exploratory scans or initial adoption.
+**Security Rationale:** Keep strict settings on the checks that protect your default branch so vulnerable code cannot reach production. Use `warning_only: true` for exploratory scans or initial adoption.
 
 **What's Checked:**
 - 🔴 **Critical**: CVE vulnerabilities, exposed secrets, critical IaC misconfigurations

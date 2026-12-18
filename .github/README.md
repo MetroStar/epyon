@@ -174,15 +174,17 @@ env:
   WARNING_ONLY: false      # Report only without failing (default: false)
 ```
 
-**Automatic Trigger Behavior:**
-- **Push to main/develop**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)
-- **Pull Requests**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)  
-- **Scheduled scans**: `FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true` (NOT configurable)
-- **Manual runs**: Use workflow_dispatch inputs to customize behavior
+**Caller Settings:**
+- `epyon-scan.yml` applies whatever its caller passes, on every trigger the
+  caller uses (push, pull request, schedule or manual dispatch). Set the gate
+  inputs in the `with:` block of the calling job.
+- `security-scan-template.yml` passes `fail_on_critical: true`,
+  `fail_on_high: true` and `warning_only: false`, and leaves the thresholds at
+  the scanner defaults.
 
 **Gate limits (IRIS-3376, approved by Ronnie Nelson):** up to 10 critical vulnerabilities and up to 50 high findings pass, counted separately (`CRITICAL_THRESHOLD=11`, `HIGH_THRESHOLD=51`; the gate fails at or above the threshold). Any malware or secret detection still fails the gate.
 
-**Security Rationale:** Automatic triggers enforce strict security standards to prevent vulnerable code from reaching production. Use manual workflow_dispatch with custom settings for exploratory scans or initial adoption.
+**Security Rationale:** Keep strict settings on the checks that protect your default branch so vulnerable code cannot reach production. Use `warning_only: true` for exploratory scans or initial adoption.
 
 **What's Checked:**
 - 🔴 **Critical**: CVE vulnerabilities, exposed secrets, critical IaC misconfigurations

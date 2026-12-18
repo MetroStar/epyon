@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Reusable scan callers can set the minimum unsuppressed critical or high count that fails the security gate without changing the scanner defaults (MID-5570).
 
+### Changed
+- `fail_on_critical: false` now also turns off the reusable workflow's final Critical check. Callers that pass it previously still failed at 11 or more Critical vulnerabilities; they now pass, as the input documents. Malware and secret detections are governed by the same flag in the severity gate.
+
 ## [3.93.1] - 2026-12-16
 
 ### Changed

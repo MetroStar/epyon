@@ -885,6 +885,20 @@ Configure these in your GitHub repo **Settings → Secrets and variables → Act
 | `ecr_role_to_assume` input | Optional | GitHub OIDC role ARN with pull-only access to the private ECR registry. Takes precedence over access-key secrets; the caller job must grant `id-token: write`. |
 | `ECR_SCAN_AWS_ACCESS_KEY_ID` + `ECR_SCAN_AWS_SECRET_ACCESS_KEY` | Optional | Pull-only IAM user keys for scanning images in a private Amazon ECR registry. Used when the caller sets `ecr_registry` and `ecr_region` but does not set `ecr_role_to_assume`; see [Scanning a private Amazon ECR registry](#scanning-a-private-amazon-ecr-registry). |
 
+##### GitHub token and PAT permissions
+
+A personal access token (PAT) is optional. The workflow uses `secrets.GH_TOKEN || github.token`, so the built-in `GITHUB_TOKEN` is used unless you add a `GH_TOKEN` secret.
+
+| Scenario | Token | Permissions |
+|---|---|---|
+| Scan the repository the workflow runs in | Built-in `GITHUB_TOKEN` | Caller job `permissions:` (see the ECR example below) (`contents: read`, `actions: read`, `pull-requests: write`, `issues: write`, `security-events: write`, `id-token: write`) |
+| Scan a different or private repository (`repository_url`) | PAT in the `GH_TOKEN` secret | Fine-grained: select the target repositories with **Contents: Read** and **Metadata: Read**. Classic: `repo` |
+| Post PR comments on that other repository | PAT in `GH_TOKEN` | Add **Pull requests: Read and write** |
+| STIG PR automation (`create-stig-pr.sh`) | `GITHUB_TOKEN` or `GH_PAT` | **Contents: Read and write** and **Pull requests: Read and write** (classic: `repo`). Without a token the step is skipped and never blocks the scan |
+| Web UI GitHub metrics sync | `GITHUB_TOKEN` or `GH_PAT` in the server environment | Read access to the tracked repositories (Contents, Pull requests, Issues) |
+
+Scans never need the `workflow` scope; it is only required to push changes to `.github/workflows/`. Prefer a fine-grained PAT limited to the repositories you scan, with an expiry, stored only as a repository or organization secret.
+
 ##### Scanning a private Amazon ECR registry
 
 ECR does not allow anonymous pulls, so scans of private ECR images need a login. Set the optional `ecr_registry` and `ecr_region` inputs and choose one authentication method: provide `ecr_role_to_assume` with `id-token: write` on the caller job, or configure the two `ECR_SCAN_AWS_*` secrets. OIDC is preferred; the workflow uses the role when set and otherwise falls back to access keys. It then runs `aws-actions/configure-aws-credentials` and `aws-actions/amazon-ecr-login` before image scans. Callers that do not set `ecr_registry` skip both steps.

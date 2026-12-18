@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.93.2] - 2026-12-18
+
+### Changed
+- README documents when a GitHub PAT is needed for scans and the permissions each scenario requires.
+
 ## [3.93.1] - 2026-12-16
 
 ### Changed

@@ -91,6 +91,24 @@ def test_reusable_severity_thresholds(tmp_path, threshold, severity, suppressed,
     assert message in result.stdout + result.stderr
 
 
+@pytest.mark.parametrize(("fail_on_critical", "threshold", "status"), [
+    ("false", "1", 0),
+    ("true", "1", 1),
+    ("true", "", 0),
+])
+def test_final_critical_check_honors_caller_policy(fail_on_critical, threshold, status):
+    workflow = yaml.safe_load((WORKFLOWS / "epyon-scan.yml").read_text())
+    step = next(step for step in workflow["jobs"]["security-scan"]["steps"]
+                if step["name"] == "Fail on Critical Vulnerabilities")
+    assert step["env"]["CRITICAL"] == "${{ steps.check-severity.outputs.critical }}"
+    result = subprocess.run(
+        ["bash", "-eu", "-c", step["run"]], capture_output=True, text=True,
+        env={"CRITICAL": "1", "CRITICAL_THRESHOLD": threshold,
+             "FAIL_ON_CRITICAL": fail_on_critical},
+    )
+    assert result.returncode == status, result.stdout + result.stderr
+
+
 @pytest.mark.parametrize("filename", [
     ".github/workflows/scan-private-repo.yml",
     ".github/workflows/scan-public-repo.yml",

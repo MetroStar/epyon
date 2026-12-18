@@ -1173,10 +1173,14 @@ jobs:
 
       - name: Fail on Critical Vulnerabilities
         if: always() && steps.check-severity.outputs.critical > 0
+        env:
+          CRITICAL: ${{ steps.check-severity.outputs.critical }}
         run: |
+          if [[ "$FAIL_ON_CRITICAL" != "true" ]]; then
+            exit 0
+          fi
           # Use the same caller policy and default as Check Severity Gate.
           # Malware and secrets are enforced by the Check Severity Gate step above.
-          CRITICAL="${{ steps.check-severity.outputs.critical }}"
           THRESHOLD="${CRITICAL_THRESHOLD:-11}"
           if [ "${CRITICAL:-0}" -lt "$THRESHOLD" ]; then
             echo "Critical findings ($CRITICAL) are within the allowed limit (fails at $THRESHOLD)."

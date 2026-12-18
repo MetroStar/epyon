@@ -147,7 +147,8 @@ Control when the workflow should fail based on security findings:
 **Customization Options:**
 
 Callers of `epyon-scan.yml` can configure:
-- `fail_on_critical` - Fail build on critical findings (default: true)
+- `fail_on_critical` - Fail build on critical findings (default: true).
+  `false` also turns off the malware and secret check.
 - `fail_on_high` - Fail build on high findings (default: true)
 - `critical_threshold` and `high_threshold` - First unsuppressed count that
   fails. Pass a quoted positive integer of at most nine digits, such as `'1'`
@@ -162,17 +163,22 @@ Set `warning_only: true` to:
 - ❌ Never fail the build regardless of findings
 - **Use case**: Initial adoption, exploratory scans, informational reports
 
-**For Scheduled/Push Scans:**
-
-Edit the workflow file to change defaults:
+**Example caller job:**
 
 ```yaml
-env:
-  SCAN_MODE: full
-  FAIL_ON_CRITICAL: true   # Fail on critical findings (default: true)
-  FAIL_ON_HIGH: true       # Fail on high findings (default: true)
-  WARNING_ONLY: false      # Report only without failing (default: false)
+jobs:
+  security-scan:
+    uses: MetroStar/epyon/.github/workflows/epyon-scan.yml@<pinned-sha>
+    with:
+      scan_mode: full
+      fail_on_critical: true   # default: true
+      fail_on_high: true       # default: true
+      high_threshold: '1'      # fail on the first unsuppressed HIGH
+      warning_only: false      # default: false
 ```
+
+The workflow sets its gate environment from these inputs; a caller's own
+`env:` block does not reach the called workflow.
 
 **Caller Settings:**
 - `epyon-scan.yml` applies whatever its caller passes, on every trigger the

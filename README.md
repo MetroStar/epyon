@@ -1075,6 +1075,7 @@ Quartz-Evaluator enriches CVE findings from **seven global vulnerability feeds**
 - Every scan gets a dashboard-only 🟢 PASS / 🔴 FAIL verdict that mirrors `scripts/shell/check-severity-gate.sh`'s default CI policy (`FAIL_ON_CRITICAL=true`, `FAIL_ON_HIGH=true`, `CRITICAL_THRESHOLD=11`, `HIGH_THRESHOLD=51`): up to 10 Critical vulnerabilities and up to 50 High findings pass, counted separately (limits approved by Ronnie Nelson, IRIS-3376). FAIL if there are 11 or more Critical vulnerabilities, any malware hit or secret/compromised-source finding (TruffleHog, Layer 7), or 51 or more High findings; PASS otherwise.
 - Shown on the Overview app cards, each application's scan timeline, and the Scan Details page header.
 - Does not affect GitHub Actions workflow exit codes or CI job status — this is a dashboard/API-only verdict (`gate_status` field on `GET /api/scans/{scan_id}` and `/api/applications`), computed from the scan's findings independently of the actual `check-severity-gate.sh` run for that scan.
+- Reusable workflow callers can override the CI thresholds with `critical_threshold` and `high_threshold`; the dashboard verdict still uses the scanner defaults. See [Build Gates](.github/README.md#build-gates-severity-thresholds).
 
 
 ## 📁 Directory Structure

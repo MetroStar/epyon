@@ -330,6 +330,52 @@ discover_dockerfile_base_images() {
     printf '%s\n' "${discovered[@]}" | sort -u
 }
 
+# ── Kubernetes / Compose manifest image auto-discovery ────────────────────────
+# Collects every `image:` value from Kubernetes manifests and Compose files in
+# $1, so images that are deployed straight from a registry (e.g. Keycloak from
+# `image: quay.io/keycloak/keycloak:26.8.2`) are baselined too, not only images
+# built from a Dockerfile. Only YAML files that look like a manifest (contain
+# `apiVersion:` or `services:`) are read; `.github/`, node_modules, tests and
+# `.epyon-ignore.yml` path exclusions are skipped. Values containing a template
+# or variable (`{{ }}`, `$VAR`) and `scratch` are dropped because they are not
+# real, pullable images. Output is deduplicated and sorted.
+# Usage: mapfile -t images < <(discover_manifest_images "$target")
+discover_manifest_images() {
+    local target_dir="${1:-}"
+    local find_exclude_args=(-not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/.github/*')
+    local pat pat_glob
+    while IFS= read -r pat; do
+        if [[ -n "$pat" ]]; then
+            pat_glob="${pat%/\*\*}"
+            find_exclude_args+=(-not -path "*/${pat_glob}/*")
+        fi
+    done < <(get_epyon_ignore_exclude_paths "$target_dir")
+
+    local manifest
+    while IFS= read -r manifest; do
+        [[ -z "$manifest" ]] && continue
+        grep -qE '^[[:space:]]*(apiVersion|services):' "$manifest" 2>/dev/null || continue
+        sed -nE 's/^[[:space:]]*-?[[:space:]]*image:[[:space:]]*([^#[:space:]]+).*/\1/p' "$manifest" | tr -d '"\047\r'
+    done < <(find "$target_dir" \( -name '*.yaml' -o -name '*.yml' \) "${find_exclude_args[@]}" -print0 2>/dev/null \
+        | python3 "$(dirname "${BASH_SOURCE[0]}")/epyon_test_paths.py" filter-null "$target_dir" 2>/dev/null \
+        | tr '\0' '\n' | sort) \
+        | grep -vE '[${}]|^scratch$|^$' | sort -u
+    return 0
+}
+
+# ── Combined image discovery (Dockerfiles + manifests) ────────────────────────
+# Dockerfile base images first (preserving the order callers that use only the
+# first entry rely on), then manifest images not already listed.
+# Usage: mapfile -t images < <(discover_target_images "$target")
+discover_target_images() {
+    local target_dir="${1:-}"
+    local img
+    {
+        discover_dockerfile_base_images "$target_dir"
+        discover_manifest_images "$target_dir"
+    } | awk 'NF && !seen[$0]++'
+}
+
 # ── Docker pull failure diagnosis ──────────────────────────────────────────────
 # Classifies a failed `docker pull`'s captured output (stdout+stderr) into a
 # specific, accurate reason, instead of always guessing "missing registry

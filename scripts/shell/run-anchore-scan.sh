@@ -786,12 +786,12 @@ scan_base_images() {
         # No mapfile: macOS ships Bash 3.2.
         while IFS= read -r _img; do
             [[ -n "$_img" ]] && _discovered_images+=("$_img")
-        done < <(discover_dockerfile_base_images "$REPO_PATH")
+        done < <(discover_target_images "$REPO_PATH")
 
         if [ ${#_discovered_images[@]} -gt 0 ]; then
             PRIMARY_BASELINE_IMAGE="${_discovered_images[0]}"
-            BASELINE_IMAGE_SOURCE="auto-discovered from Dockerfile"
-            log "📋 Auto-discovered baseline image from target's Dockerfile: $PRIMARY_BASELINE_IMAGE"
+            BASELINE_IMAGE_SOURCE="auto-discovered from Dockerfile or manifest"
+            log "📋 Auto-discovered baseline image from target Dockerfile or manifest: $PRIMARY_BASELINE_IMAGE"
         fi
     fi
 

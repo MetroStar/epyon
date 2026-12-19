@@ -237,3 +237,42 @@ DOCKERFILE
     [ "$status" -eq 0 ]
     [[ "$output" == *"not necessarily missing credentials"* ]]
 }
+
+# ── discover_manifest_images() / discover_target_images() ────────────────────
+
+@test "discover_manifest_images reads image: values from Kubernetes and Compose manifests only" {
+    local tmp_target
+    tmp_target="$(mktemp -d)"
+    mkdir -p "${tmp_target}/k8s" "${tmp_target}/.github/workflows"
+    cat > "${tmp_target}/k8s/kc.yaml" <<'YAML'
+apiVersion: apps/v1
+kind: Deployment
+spec:
+  template:
+    spec:
+      initContainers:
+        - image: "busybox:1.37" # init
+      containers:
+        - image: quay.io/keycloak/keycloak:26.8.2
+        - image: {{ .Values.img }}
+        - image: $VAR/x
+YAML
+    printf 'services:\n  db:\n    image: postgres:16\n' > "${tmp_target}/docker-compose.yml"
+    printf 'apiVersion: v1\nimage: ci-only:1\n' > "${tmp_target}/.github/workflows/a.yml"
+    printf 'foo:\n  image: not-a-manifest:1\n' > "${tmp_target}/other.yaml"
+    run bash -c "source '$SCRIPT_PATH' && discover_manifest_images '$tmp_target'"
+    rm -rf "$tmp_target"
+    [ "$status" -eq 0 ]
+    [[ "$output" == $'busybox:1.37\npostgres:16\nquay.io/keycloak/keycloak:26.8.2' ]]
+}
+
+@test "discover_target_images lists Dockerfile images first, then manifest images, without duplicates" {
+    local tmp_target
+    tmp_target="$(mktemp -d)"
+    printf 'FROM python:3.12-slim\n' > "${tmp_target}/Dockerfile"
+    printf 'apiVersion: v1\nkind: Pod\nspec:\n  containers:\n    - image: aaa/first:1\n    - image: python:3.12-slim\n' > "${tmp_target}/pod.yaml"
+    run bash -c "source '$SCRIPT_PATH' && discover_target_images '$tmp_target'"
+    rm -rf "$tmp_target"
+    [ "$status" -eq 0 ]
+    [[ "$output" == $'python:3.12-slim\naaa/first:1' ]]
+}

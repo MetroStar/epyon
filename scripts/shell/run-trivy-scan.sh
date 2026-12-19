@@ -349,11 +349,11 @@ if [ "$SCAN_MODE" != "filesystem" ]; then
         BASE_IMAGES=()
         while IFS= read -r _img; do
             [[ -n "$_img" ]] && BASE_IMAGES+=("$_img")
-        done < <(discover_dockerfile_base_images "$REPO_PATH")
+        done < <(discover_target_images "$REPO_PATH")
         if [ ${#BASE_IMAGES[@]} -gt 0 ]; then
-            echo -e "   ${GREEN}📋 Auto-discovered ${#BASE_IMAGES[@]} image(s) from Dockerfiles: ${BASE_IMAGES[*]}${NC}"
+            echo -e "   ${GREEN}📋 Auto-discovered ${#BASE_IMAGES[@]} image(s) from Dockerfiles and manifests: ${BASE_IMAGES[*]}${NC}"
         else
-            echo -e "   ${YELLOW}No Dockerfiles found. Set PRIMARY_BASELINE_IMAGE or configure approved-base-images.conf to enable container scanning.${NC}"
+            echo -e "   ${YELLOW}No Dockerfile or manifest images found. Set PRIMARY_BASELINE_IMAGE or configure approved-base-images.conf to enable container scanning.${NC}"
             BASE_IMAGES=()
         fi
     fi

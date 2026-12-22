@@ -229,12 +229,18 @@ jobs:
           from pathlib import Path
 
           output = Path(os.environ["OUTPUT_DIR"])
-          raw = (output / "scan-evidence-manifest.json").read_bytes()
+          manifest_path = output / "scan-evidence-manifest.json"
+          if output.is_symlink() or manifest_path.is_symlink():
+              raise ValueError("Final payload root or manifest became a symbolic link")
+          raw = manifest_path.read_bytes()
           if hashlib.sha256(raw).hexdigest() != os.environ["MANIFEST_SHA256"]:
               raise ValueError("Final manifest changed after finalization")
           manifest = json.loads(raw)
           expected = set(manifest["file_hashes"]) | {"scan-evidence-manifest.json"}
-          actual = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
+          paths = list(output.rglob("*"))
+          if any(path.is_symlink() for path in paths):
+              raise ValueError("Final payload contains a symbolic link")
+          actual = {path.relative_to(output).as_posix() for path in paths if path.is_file()}
           if expected != actual:
               raise ValueError("Final payload membership changed")
           for name, digest in manifest["file_hashes"].items():

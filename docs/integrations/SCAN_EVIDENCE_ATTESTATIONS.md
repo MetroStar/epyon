@@ -80,6 +80,8 @@ The established `actions/attest` action attests this final manifest. Afterward,
 the workflow rechecks all payload hashes and membership before copying the
 action's bundle as `scan-evidence-attestation.jsonl`. Neither the final manifest
 nor the bundle hashes itself; there is no circular signature/hash dependency.
+Payload-root, manifest, member and bundle symbolic links are refused, including
+dangling links that would otherwise be absent from a regular-file inventory.
 Only after all steps succeed is `attested-<original-artifact-name>` uploaded.
 The original diagnostic artifact remains separate and unchanged.
 

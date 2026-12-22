@@ -230,8 +230,21 @@ def test_same_run_inventory_selects_authenticated_id_and_digest(tmp_path):
     )
 
 
+def test_inventory_accepts_exactly_one_selected_artifact_at_100_entry_bound(tmp_path):
+    data = inventory()
+    for index in range(99):
+        item = dict(data["artifacts"][0], id=124 + index, name=f"other-{index}")
+        data["artifacts"].append(item)
+    data["total_count"] = 100
+    env = inventory_fixture(tmp_path, data)
+    result = execute("Select bounded same-run artifact", env)
+    assert result.returncode == 0, result.stderr
+    assert Path(env["GITHUB_OUTPUT"]).read_text().startswith("artifact_id=123\n")
+
+
 @pytest.mark.parametrize("change", [
-    "missing", "ambiguous", "incomplete", "expired", "oversized", "invalid_digest", "wrong_run", "invalid_id",
+    "missing", "ambiguous", "incomplete", "too_many", "expired", "oversized",
+    "invalid_digest", "wrong_run", "invalid_id",
 ])
 def test_inventory_refuses_unavailable_or_inconsistent_source(tmp_path, change):
     data = inventory()
@@ -242,6 +255,9 @@ def test_inventory_refuses_unavailable_or_inconsistent_source(tmp_path, change):
         data["artifacts"].append(dict(item))
         data["total_count"] = 2
     elif change == "incomplete":
+        data["total_count"] = 101
+    elif change == "too_many":
+        data["artifacts"].extend(dict(item, id=124 + index, name=f"other-{index}") for index in range(100))
         data["total_count"] = 101
     elif change == "expired":
         item["expired"] = True
@@ -270,7 +286,11 @@ def test_inventory_rejects_bad_inputs_before_api_call(tmp_path, field, value):
     assert not Path(env["GITHUB_OUTPUT"]).exists()
 
 
-@pytest.mark.parametrize("change", ["manifest", "report", "extra", "missing_bundle", "empty_bundle", "oversized_bundle"])
+@pytest.mark.parametrize("change", [
+    "manifest", "report", "extra", "missing_report", "manifest_symlink", "report_symlink",
+    "dangling_symlink", "root_symlink", "bundle_symlink",
+    "missing_bundle", "empty_bundle", "oversized_bundle",
+])
 def test_freeze_refuses_payload_mutations_and_unavailable_bundles(tmp_path, change):
     env = prepare(tmp_path)
     assert finalize(env).returncode == 0
@@ -289,6 +309,23 @@ def test_freeze_refuses_payload_mutations_and_unavailable_bundles(tmp_path, chan
         (output / "security-findings-summary.json").write_bytes(b"{}")
     if change == "extra":
         (output / "extra.json").write_bytes(b"{}")
+    if change == "missing_report":
+        (output / "security-findings-summary.json").unlink()
+    if change in ("manifest_symlink", "report_symlink"):
+        path = manifest if change == "manifest_symlink" else output / "security-findings-summary.json"
+        original = tmp_path / "original-payload"
+        path.rename(original)
+        path.symlink_to(original)
+    if change == "dangling_symlink":
+        (output / "extra.json").symlink_to(tmp_path / "absent")
+    if change == "root_symlink":
+        original = tmp_path / "original-output"
+        output.rename(original)
+        output.symlink_to(original, target_is_directory=True)
+    if change == "bundle_symlink":
+        original = tmp_path / "original-bundle"
+        bundle.rename(original)
+        bundle.symlink_to(original)
     result = execute("Freeze payload and retain bundle", env)
     assert result.returncode != 0
     assert not (output / "scan-evidence-attestation.jsonl").exists()

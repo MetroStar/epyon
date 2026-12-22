@@ -40,6 +40,11 @@ These are placeholders, not an activated caller configuration. Supply the actual
 completed scan's artifact name. Do not use `always()` or `continue-on-error` to
 misrepresent a failed scan as a successful assessment.
 
+The existing scanner reusable workflow does not expose its generated scan ID as
+a workflow-call output. Selecting that same-run artifact name therefore needs a
+separately reviewed caller/orchestration change; this example neither invents an
+output nor activates automatic discovery.
+
 ## Payload contract
 
 Only GitHub.com and same-run artifacts are supported. Inventory is bounded to

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.96.0] - 2026-12-22
+
+### Added
+- Optional isolated reusable workflow to finalize bounded same-run scan evidence and attest every consumed report through a signed final manifest. Existing scanner jobs and callers are unchanged; consumer verification and actual signed-positive validation remain required.
+
 ## [3.95.0] - 2026-12-18
 
 ### Added

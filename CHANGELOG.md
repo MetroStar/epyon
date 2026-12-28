@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.95.0] - 2026-12-18
 
 ### Added
-- Layer 16 baseline discovery now also collects `image:` references from Kubernetes manifests and Compose files, so images deployed straight from a registry (for example Keycloak) are scanned by Trivy and Anchore alongside Dockerfile base images. New `discover_manifest_images()` and `discover_target_images()` in `scan-directory-template.sh`.
+- Layer 16 baseline discovery now also collects `image:` references from Kubernetes manifests and Compose files, so images deployed straight from a registry (for example Keycloak) are scanned by Trivy and Anchore alongside Dockerfile base images. New `discover_manifest_images()` and `discover_target_images()` in `scan-directory-template.sh`. Images matching a `type: path` glob in `.epyon-ignore.yml` (for example `registry.example/*`) are left out.
 
 ## [3.94.0] - 2026-12-17
 

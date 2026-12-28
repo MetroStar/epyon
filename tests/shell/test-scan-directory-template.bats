@@ -276,3 +276,22 @@ YAML
     [ "$status" -eq 0 ]
     [[ "$output" == $'python:3.12-slim\naaa/first:1' ]]
 }
+
+@test "discover_manifest_images drops images matching a non-expired path ignore glob" {
+    local tmp_target
+    tmp_target="$(mktemp -d)"
+    printf 'apiVersion: v1\nkind: Pod\nspec:\n  containers:\n    - image: ecr.example.com/app/api:1\n    - image: quay.io/keycloak/keycloak:26.8.2\n' > "${tmp_target}/pod.yaml"
+    cat > "${tmp_target}/.epyon-ignore.yml" <<'YAML'
+version: "1.0"
+ignores:
+  - type: path
+    value: "ecr.example.com/*"
+    reason: "not pulled"
+    approved_by: "ISSO"
+    expires: "2999-01-01"
+YAML
+    run bash -c "source '$SCRIPT_PATH' && discover_manifest_images '$tmp_target'"
+    rm -rf "$tmp_target"
+    [ "$status" -eq 0 ]
+    [[ "$output" == "quay.io/keycloak/keycloak:26.8.2" ]]
+}

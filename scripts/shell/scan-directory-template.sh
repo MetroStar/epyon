@@ -336,7 +336,8 @@ discover_dockerfile_base_images() {
 # `image: quay.io/keycloak/keycloak:26.8.2`) are baselined too, not only images
 # built from a Dockerfile. Only YAML files that look like a manifest (contain
 # `apiVersion:` or `services:`) are read; `.github/`, node_modules, tests and
-# `.epyon-ignore.yml` path exclusions are skipped. Values containing a template
+# `.epyon-ignore.yml` path exclusions are skipped, and an image whose name matches
+# a non-expired `type: path` ignore glob is dropped. Values containing a template
 # or variable (`{{ }}`, `$VAR`) and `scratch` are dropped because they are not
 # real, pullable images. Output is deduplicated and sorted.
 # Usage: mapfile -t images < <(discover_manifest_images "$target")
@@ -359,7 +360,17 @@ discover_manifest_images() {
     done < <(find "$target_dir" \( -name '*.yaml' -o -name '*.yml' \) "${find_exclude_args[@]}" -print0 2>/dev/null \
         | python3 "$(dirname "${BASH_SOURCE[0]}")/epyon_test_paths.py" filter-null "$target_dir" 2>/dev/null \
         | tr '\0' '\n' | sort) \
-        | grep -vE '[${}]|^scratch$|^$' | sort -u
+        | grep -vE '[${}]|^scratch$|^$' | sort -u \
+        | while IFS= read -r img; do
+            # A `type: path` ignore whose value is a glob over an image name
+            # (e.g. "registry.example/*") also keeps that image out of the scan.
+            local skip=false
+            while IFS= read -r pat; do
+                # shellcheck disable=SC2053
+                [[ -n "$pat" && "$img" == $pat ]] && { skip=true; break; }
+            done < <(get_epyon_ignore_exclude_paths "$target_dir")
+            [[ "$skip" == true ]] || printf '%s\n' "$img"
+        done
     return 0
 }
 

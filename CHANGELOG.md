@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.96.1] - 2026-12-28
+
+### Fixed
+- `type: path` rules in `.epyon-ignore.yml` now also match a finding's image reference (`target` or `container_image`) when the finding's preferred path is a file inside the image, as with Grype and some Trivy findings. Image-name rules such as `docker.io/grafana/grafana:*` now suppress those findings in the severity gate.
+
 ## [3.96.0] - 2026-12-22
 
 ### Added

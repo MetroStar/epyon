@@ -232,6 +232,18 @@ if [[ -f "$FINDINGS_SUMMARY" ]]; then
                     suppressed=true
                 fi
             fi
+
+            # A finding whose preferred path is a file inside an image (Grype,
+            # Trivy) must still match rules written against the image name.
+            if [[ "$suppressed" == "false" ]] && declare -f is_path_ignored >/dev/null 2>&1; then
+                while IFS= read -r image_ref; do
+                    [[ -z "$image_ref" || "$image_ref" == "$file_path" ]] && continue
+                    if is_path_ignored "$image_ref" "$tool" 2>/dev/null; then
+                        suppressed=true
+                        break
+                    fi
+                done < <(echo "$finding" | jq -r '[.target, .container_image] | map(select(. != null and . != "")) | .[]')
+            fi
             
             if [[ "$suppressed" == "true" ]]; then
                 echo "$fingerprint" >> "$SUPPRESSED_FINGERPRINTS"

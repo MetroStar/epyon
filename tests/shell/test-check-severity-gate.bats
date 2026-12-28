@@ -253,3 +253,42 @@ _gate_summary() {
         [ "$status" -eq 1 ]
         rm -rf "$scan_dir" "$target_dir"
 }
+
+@test "check-severity-gate.sh suppresses a file-path finding by an image-name path rule" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d)
+        target_dir=$(mktemp -d)
+
+        printf '%s\n' \
+            'ignores:' \
+            '  - type: path' \
+            '    value: "docker.io/grafana/grafana:*"' \
+            '    reason: Upstream image' \
+            '    approved_by: rnelson' \
+            '    expires: "2099-12-31"' \
+            > "$target_dir/.epyon-ignore.yml"
+        cat > "$scan_dir/security-findings-summary.json" << 'EOF'
+{
+    "critical_findings": [{
+        "tool": "grype",
+        "vulnerability_id": "CVE-2026-0001",
+        "package_name": "grafana",
+        "package_version": "1.0",
+        "file_path": "usr/share/grafana/bin/grafana",
+        "target": "docker.io/grafana/grafana:11.0.0"
+    }],
+    "high_findings": [],
+    "medium_findings": [],
+    "low_findings": [],
+    "summary": {}
+}
+EOF
+
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" WARNING_ONLY=true "$SCRIPT_PATH"
+        [ "$status" -eq 0 ]
+
+        run jq -e '.critical_findings | length == 0' "$scan_dir/security-findings-filtered.json"
+        [ "$status" -eq 0 ]
+
+        rm -rf "$scan_dir" "$target_dir"
+}

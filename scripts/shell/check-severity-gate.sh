@@ -152,7 +152,7 @@ FILTERED_SUMMARY="$SCAN_DIR/security-findings-filtered.json"
 # For now, start with the raw summary
 if [[ -f "$FINDINGS_SUMMARY" ]]; then
     echo -e "${CYAN}📊 Using deduplicated security findings summary${NC}"
-    echo -e "${CYAN}ℹ️  Checkov & TruffleHog findings excluded from CVE gate (they are misconfigurations, not vulnerabilities)${NC}"
+    echo -e "${CYAN}ℹ️  Checkov & TruffleHog findings are counted unless a non-expired .epyon-ignore.yml rule suppresses them${NC}"
     echo ""
 
     # Build a jq select filter that excludes findings from any tool suppressed via .epyon-ignore.yml.
@@ -188,7 +188,7 @@ if [[ -f "$FINDINGS_SUMMARY" ]]; then
             # ("filesystem" or an image name) wins before package_path is
             # even considered, breaking path-type suppression for Anchore
             # dependency findings.
-            file_path=$(echo "$finding" | jq -r '[.file_path, .package_path, .target, .container_image] | map(select(. != null and . != "")) | (.[0] // "")')
+            file_path=$(echo "$finding" | jq -r '[.file_path, .package_path, .file, .target, .container_image] | map(select(. != null and . != "")) | (.[0] // "")')
             cve=$(echo "$finding" | jq -r '.vulnerability_id // .id // ""')
             package=$(echo "$finding" | jq -r '.package_name // .package // ""')
             version=$(echo "$finding" | jq -r '.package_version // .version // ""')
@@ -262,7 +262,7 @@ if [[ -f "$FINDINGS_SUMMARY" ]]; then
         # (file_path=...) that builds SUPPRESSED_FINGERPRINTS - any
         # divergence between the two means a bash-confirmed suppression
         # will never match here and silently fail to filter the finding.
-        (([.file_path, .package_path, .target, .container_image] | map(select(. != null and . != ""))) [0] // "") as $path |
+        (([.file_path, .package_path, .file, .target, .container_image] | map(select(. != null and . != ""))) [0] // "") as $path |
         [
             (.tool // ""),
             (.detector // ""),
@@ -273,22 +273,18 @@ if [[ -f "$FINDINGS_SUMMARY" ]]; then
             (.line_number // "")
         ] | join("|");
     
-    # Helper to check if finding is a misconfiguration (Checkov/TruffleHog)
-    def is_misconfiguration:
-        (.tool // "" | ascii_downcase) as $tool |
-        ($tool == "checkov" or $tool == "trufflehog");
-    
-    # Filter findings: exclude suppressions AND misconfigurations (they belong in a separate section)
+    # Filter findings: exclude only those suppressed by a non-expired rule. IaC and secret
+    # findings count toward the gate like any other finding.
     {
-        critical_findings: [.critical_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))],
-        high_findings: [.high_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))],
-        medium_findings: [.medium_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))],
-        low_findings: [.low_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))],
+        critical_findings: [.critical_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))],
+        high_findings: [.high_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))],
+        medium_findings: [.medium_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))],
+        low_findings: [.low_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))],
         summary: {
-            total_critical: ([.critical_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))] | length),
-            total_high: ([.high_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))] | length),
-            total_medium: ([.medium_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))] | length),
-            total_low: ([.low_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not) and (is_misconfiguration | not))] | length)
+            total_critical: ([.critical_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))] | length),
+            total_high: ([.high_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))] | length),
+            total_medium: ([.medium_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))] | length),
+            total_low: ([.low_findings[]? | select((fingerprint as $fp | $suppressed_fingerprints | index($fp) | not))] | length)
         },
         scan_metadata: .scan_metadata
     }

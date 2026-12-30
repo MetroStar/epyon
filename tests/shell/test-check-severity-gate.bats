@@ -292,3 +292,83 @@ EOF
 
         rm -rf "$scan_dir" "$target_dir"
 }
+
+@test "check-severity-gate.sh counts Checkov findings unless a live rule suppresses them" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d); target_dir=$(mktemp -d)
+        printf '%s\n' \
+            'ignores:' \
+            '  - type: cve' \
+            '    value: CKV_GHA_7' \
+            '    reason: Expired rule' \
+            '    approved_by: rnelson' \
+            '    expires: "2020-01-01"' \
+            '  - type: cve' \
+            '    value: CKV_OPENAPI_4' \
+            '    reason: Live rule' \
+            '    approved_by: rnelson' \
+            '    expires: "2099-12-31"' \
+            '  - type: path' \
+            '    value: "/docs/ignored/*"' \
+            '    reason: Live path rule' \
+            '    approved_by: rnelson' \
+            '    expires: "2099-12-31"' \
+            > "$target_dir/.epyon-ignore.yml"
+        cat > "$scan_dir/security-findings-summary.json" << 'EOF'
+{
+    "critical_findings": [],
+    "high_findings": [
+        {"tool": "Checkov", "id": "CKV_GHA_7", "file": ".github/workflows/sync.yml"},
+        {"tool": "Checkov", "id": "CKV_K8S_15", "file": "deploy/deployment.yaml"},
+        {"tool": "Checkov", "id": "CKV_OPENAPI_4", "file": "docs/api.json"},
+        {"tool": "Checkov", "id": "CKV_K8S_21", "file": "docs/ignored/service.yaml"}
+    ],
+    "medium_findings": [],
+    "low_findings": [],
+    "summary": {}
+}
+EOF
+
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" WARNING_ONLY=true "$SCRIPT_PATH"
+        [ "$status" -eq 0 ]
+
+        run jq -r '[.high_findings[].id] | join(",")' "$scan_dir/security-findings-filtered.json"
+        [ "$output" = "CKV_GHA_7,CKV_K8S_15" ]
+        run jq -r '.summary.total_high' "$scan_dir/security-findings-filtered.json"
+        [ "$output" = "2" ]
+
+        rm -rf "$scan_dir" "$target_dir"
+}
+
+@test "check-severity-gate.sh applies a live GHSA ignore to a Grype finding while counting a Checkov finding beside it" {
+        local scan_dir target_dir
+        scan_dir=$(mktemp -d); target_dir=$(mktemp -d)
+        printf '%s\n' \
+            'ignores:' \
+            '  - type: cve' \
+            '    value: GHSA-98qh-xjc8-98pq' \
+            '    reason: Test fixture only' \
+            '    approved_by: rnelson' \
+            '    expires: "2099-01-31"' \
+            > "$target_dir/.epyon-ignore.yml"
+        cat > "$scan_dir/security-findings-summary.json" << 'EOF'
+{
+    "critical_findings": [],
+    "high_findings": [
+        {"tool": "grype", "vulnerability_id": "GHSA-98qh-xjc8-98pq", "package_name": "postgresql", "package_version": "42.5.5", "package_path": "tests/fixtures/sample_java/pom.xml"},
+        {"tool": "Checkov", "id": "CKV_K8S_15", "file": "deploy/deployment.yaml"}
+    ],
+    "medium_findings": [],
+    "low_findings": [],
+    "summary": {}
+}
+EOF
+
+        run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" WARNING_ONLY=true "$SCRIPT_PATH"
+        [ "$status" -eq 0 ]
+
+        run jq -r '[.high_findings[] | (.vulnerability_id // .id)] | join(",")' "$scan_dir/security-findings-filtered.json"
+        [ "$output" = "CKV_K8S_15" ]
+
+        rm -rf "$scan_dir" "$target_dir"
+}

@@ -1006,7 +1006,11 @@ EOF
     jq '
     # Helper function to create unique key for vulnerabilities
     def vuln_key:
-        if .vulnerability_id or .id then 
+        if .type == "iac_misconfiguration" then
+            # A rule failing in several files, or on several resources, is several findings;
+            # keying on the rule id alone would keep one and hide the rest from the gate.
+            ((.id // "") + "|" + (.file // "") + "|" + ((.line // "unknown") | tostring))
+        elif .vulnerability_id or .id then 
             ((.vulnerability_id // .id) + "|" + (.package_name // .package // "") + "|" + (.package_version // .version // ""))
         elif .detector then
             ((.detector // "") + "|" + (.file_path // .file // "") + "|" + ((.line_number // .line // "unknown") | tostring))

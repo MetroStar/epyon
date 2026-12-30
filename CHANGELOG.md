@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.96.2] - 2026-12-30
+
+### Fixed
+- The severity gate now counts Checkov and TruffleHog findings unless a live `.epyon-ignore.yml` rule suppresses them, and the findings summary keeps one Checkov finding per rule, file and line instead of collapsing a rule that fails in several files into one. A path ignore for one file can no longer hide the same rule failing in another.
+
 ## [3.96.1] - 2026-12-28
 
 ### Fixed

@@ -195,3 +195,36 @@ JSON
 
     rm -f "$OUTPUT_FILE" "${OUTPUT_FILE}.fn" "${OUTPUT_FILE}.big"
 }
+
+@test "generate-scan-findings-summary.sh keeps one Checkov finding per file so a path ignore cannot hide another file" {
+    local root scan_dir target_dir
+    root=$(mktemp -d); target_dir=$(mktemp -d)
+    scan_dir="$root/scans/scan1"
+    mkdir -p "$scan_dir/checkov"
+    cat > "$scan_dir/checkov/k8s-results.json" << 'JSON'
+{"results": {"failed_checks": [
+  {"check_id": "CKV_K8S_15", "check_name": "Image pull policy", "file_path": "/ignored/deployment.yaml", "file_line_range": [1, 20]},
+  {"check_id": "CKV_K8S_15", "check_name": "Image pull policy", "file_path": "/production/deployment.yaml", "file_line_range": [1, 20]}
+]}}
+JSON
+    printf '%s\n' \
+        'ignores:' \
+        '  - type: path' \
+        '    value: "/ignored/*"' \
+        '    reason: Test fixture only' \
+        '    approved_by: rnelson' \
+        '    expires: "2099-12-31"' \
+        > "$target_dir/.epyon-ignore.yml"
+
+    run "$SCRIPT_PATH" scan1 "$target_dir" "$root"
+    [ "$status" -eq 0 ]
+    run jq -r '.high_findings | length' "$scan_dir/security-findings-summary.json"
+    [ "$output" = "2" ]
+
+    run env SCAN_DIR="$scan_dir" TARGET_DIR="$target_dir" WARNING_ONLY=true "${SCRIPT_DIR}/check-severity-gate.sh"
+    [ "$status" -eq 0 ]
+    run jq -r '[.high_findings[].file] | join(",")' "$scan_dir/security-findings-filtered.json"
+    [ "$output" = "/production/deployment.yaml" ]
+
+    rm -rf "$root" "$target_dir"
+}
